@@ -1,0 +1,11 @@
+{
+  "name": "courtside",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "node build.js"
+  },
+  "devDependencies": {
+    "@fontsource/titillium-web": "^5.3.0"
+  }
+}

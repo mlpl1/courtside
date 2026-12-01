@@ -1,0 +1,645 @@
+// Render and behaviour checks in a real browser (system Chrome through Playwright).
+// Run: node test/render.mjs   -> prints one line per check, writes screenshots to shots/, exits 1 on any failure.
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const require = createRequire(import.meta.url);
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const VB = require('../src/core.js');
+
+const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const url = 'file://' + path.join(root, 'dist/index.html');
+const shots = path.join(root, 'shots');
+fs.mkdirSync(shots, { recursive: true });
+
+// node test/render.mjs contrast   -> runs only the sections whose name contains that word
+const only = process.argv[2] || '';
+const want = name => !only || name.includes(only);
+const results = [];
+const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || detail === undefined ? '' : '   -> ' + JSON.stringify(detail))); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--force-prefers-reduced-motion=0'] });
+
+async function open(opts, hash) {
+  const ctx = await browser.newContext({
+    viewport: { width: opts.w, height: opts.h }, deviceScaleFactor: opts.dpr || 1,
+    isMobile: !!opts.mobile, hasTouch: !!opts.mobile, colorScheme: opts.dark ? 'dark' : 'light', locale: opts.locale || 'en-GB'
+  });
+  await ctx.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  await page.goto(url + (hash ? '#' + hash : ''));
+  await page.waitForSelector('#court g.puck');
+  await page.evaluate(() => document.fonts.ready);
+  await sleep(350);
+  return { ctx, page, errors };
+}
+// client pixel position of a court point given in metres
+async function mapper(page) {
+  const m = await page.evaluate(() => {
+    const s = document.getElementById('court'), r = s.getBoundingClientRect(), vb = s.viewBox.baseVal;
+    const k = Math.min(r.width / vb.width, r.height / vb.height);
+    return { k, ox: r.left + (r.width - vb.width * k) / 2, oy: r.top + (r.height - vb.height * k) / 2, vx: vb.x, vy: vb.y, w: vb.width * k, h: vb.height * k, top: r.top, bottom: r.bottom };
+  });
+  return { ...m, px: p => ({ x: m.ox + (p[0] * 100 - m.vx) * m.k, y: m.oy + (p[1] * 100 - m.vy) * m.k }) };
+}
+const puck = (page, id) => page.evaluate(id => {
+  const g = document.querySelector(`#court g.puck[data-id="${id}"]`);
+  const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(g.getAttribute('transform') || '');
+  return { shown: g.getAttribute('display') !== 'none', opacity: +g.getAttribute('opacity'), p: m ? [m[1] / 100, m[2] / 100] : null, label: g.querySelector('.code').textContent, name: g.querySelector('.name').textContent, feet: +g.querySelector('.foot').getAttribute('opacity'), cls: g.getAttribute('class') };
+}, id);
+const state = page => page.evaluate(() => ({
+  verdict: document.getElementById('verdict').dataset.state, text: document.getElementById('stageText').textContent,
+  title: document.getElementById('stageTitle').textContent, badge: document.getElementById('badge').textContent,
+  us: document.getElementById('scoreUs').textContent, them: document.getElementById('scoreThem').textContent,
+  rot: [...document.querySelectorAll('#rots button')].findIndex(b => b.getAttribute('aria-pressed') === 'true'),
+  serve: document.getElementById('serveSwitch').getAttribute('aria-checked') === 'true',
+  scrub: +document.getElementById('scrub').value, max: +document.getElementById('scrub').max,
+  lang: document.documentElement.lang, sheet: (document.querySelector('.sheet.open') || {}).id || null
+}));
+const saved = page => page.evaluate(() => JSON.parse(localStorage.getItem('vrb3') || 'null'));
+const LIFT = 46;                                   // px a touched puck rides above the finger
+async function touchDrag(page, from, to, opts = {}) {
+  const cdp = await page.context().newCDPSession(page);
+  const pt = p => [{ x: Math.round(p.x), y: Math.round(p.y), id: 1, radiusX: 8, radiusY: 8, force: 1 }];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt(from) });
+  const steps = opts.steps || 14;
+  for (let i = 1; i <= steps; i++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pt({ x: from.x + (to.x - from.x) * i / steps, y: from.y + (to.y - from.y) * i / steps }) });
+    await sleep(22);
+  }
+  await sleep(120);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pt(to) });
+  await sleep(60);
+  if (opts.during) await opts.during();
+  await cdp.send('Input.dispatchTouchEvent', { type: opts.cancel ? 'touchCancel' : 'touchEnd', touchPoints: [] });
+  await cdp.detach();
+  await sleep(120);
+}
+// drag a puck so that it lands on a court point (metres), allowing for the lift under a finger
+async function dragPuckTo(page, id, target, opts) {
+  const m = await mapper(page), a = (await puck(page, id)).p, from = m.px(a), to = m.px(target);
+  await touchDrag(page, from, { x: to.x, y: to.y + LIFT }, opts);
+}
+const near = (a, b, tol) => !!a && Math.abs(a[0] - b[0]) <= tol && Math.abs(a[1] - b[1]) <= tol;
+
+/* ================= phone, light ================= */
+if (want('phone light')) {
+  const { ctx, page, errors } = await open({ w: 390, h: 740, dpr: 3, mobile: true });
+  await page.screenshot({ path: path.join(shots, 'phone-light-serve.png') });
+  const lay = await page.evaluate(() => {
+    const rect = id => { const r = document.getElementById(id).getBoundingClientRect(); return { t: r.top, b: r.bottom, l: r.left, r: r.right, w: r.width, h: r.height }; };
+    const de = document.documentElement;
+    const small = [...document.querySelectorAll('.transport button, .controls button, .nav button, #verdict')].filter(b => b.offsetParent).map(b => { const r = b.getBoundingClientRect(); return { id: b.id || b.dataset.step || b.dataset.scen || b.dataset.sheet, w: Math.round(r.width), h: Math.round(r.height) }; }).filter(b => b.w < 40 || b.h < 36);
+    return { iw: innerWidth, ih: innerHeight, sw: de.scrollWidth, sh: de.scrollHeight, court: rect('courtWrap'), verdict: rect('verdict'), play: rect('btnPlay'), scrub: rect('scrub'), rots: rect('rots'), score: rect('score'), nav: rect('nav'), scen: rect('scen'), small };
+  });
+  const m = await mapper(page);
+  check('phone: no page scroll in either direction', lay.sw <= lay.iw && lay.sh <= lay.ih, { sw: lay.sw, sh: lay.sh, iw: lay.iw, ih: lay.ih });
+  check('phone: court is the first thing on the page', lay.court.t < 12 && ['verdict', 'play', 'rots', 'score', 'nav', 'scen'].every(k => lay[k].t >= lay.court.b - 1), lay.court);
+  check('phone: verdict, transport, rotation, score and tabs are all on the first screen', ['verdict', 'play', 'scrub', 'rots', 'score', 'nav', 'scen'].every(k => lay[k].t >= 0 && lay[k].b <= lay.ih + 0.5));
+  check('phone: drawn court is at least 300 px wide', m.w >= 300, Math.round(m.w));
+  check('phone: no control smaller than 40 x 36 px', lay.small.length === 0, lay.small);
+  const sizes = await page.evaluate(() => { const g = document.querySelector('#court g.puck[data-id="OH1"]'); const d = g.querySelector('.disc').getBoundingClientRect(), tx = g.querySelector('.code').getBoundingClientRect(); return { disc: d.width, text: tx.height }; });
+  check('phone: pucks are at least 34 px across and their labels at least 10 px tall', sizes.disc >= 34 && sizes.text >= 10, sizes);
+  const selectable = await page.evaluate(() => [...document.querySelectorAll('button')].filter(b => getComputedStyle(b).userSelect !== 'none').map(b => b.id || b.textContent.slice(0, 12)));
+  check('phone: a long press on a control cannot start a text selection', selectable.length === 0, selectable.slice(0, 6));
+  let s = await state(page);
+  check('start: S1, our serve, free under the 2025-28 rule', s.rot === 0 && s.serve && s.verdict === 'free' && s.title === 'Whistle', s);
+  const onCourt = async () => { const out = {}; for (const id of VB.IDS) out[id] = await puck(page, id); return out; };
+  let pk = await onCourt();
+  check('start: six pucks on court, the replaced middle waits on the bench', VB.IDS.filter(id => pk[id].shown && pk[id].opacity === 1).length === 6 && pk.MB2.opacity < 1 && pk.L.opacity === 1, Object.fromEntries(VB.IDS.map(id => [id, pk[id].opacity])));
+
+  await page.tap('#serveSwitch'); await sleep(900);
+  s = await state(page);
+  check('receive: all nine pairs clear in the default S1 formation', !s.serve && s.verdict === 'clear' && /9/.test(s.text), s);
+  await page.screenshot({ path: path.join(shots, 'phone-light-receive.png') });
+  pk = await onCourt();
+  check('receive: feet stay hidden until a puck is dragged', pk.S.feet === 0 && pk.OH1.feet === 0);
+
+  // drag the setter in front of the outside of her column: legal area shows while dragging, fault after
+  let during = null;
+  await dragPuckTo(page, 'S', [8.4, 4.0], { during: async () => {
+    during = await page.evaluate(() => ({ clear: document.querySelectorAll('#court .reg-clear').length, level: document.querySelectorAll('#court .reg-level').length, state: document.getElementById('verdict').dataset.state, feet: ['S', 'OH1', 'OPP'].map(id => +document.querySelector(`#court g.puck[data-id="${id}"] .foot`).getAttribute('opacity')) }));
+    await page.screenshot({ path: path.join(shots, 'phone-drag.png') });
+  } });
+  check('drag: the clear area and the level band are shaded while a puck is dragged', during && during.clear === 1 && during.level === 1, during);
+  check('drag: feet show on the dragged puck and on the players it is judged against, not on the others', during && during.feet[0] > 0.9 && during.feet[1] > 0.9 && during.feet[2] === 0, during);
+  s = await state(page); pk = await onCourt();
+  check('drag: setter ahead of her front-row player is a fault, named in plain words', s.verdict === 'fault' && /S \(zone 1\)/.test(s.text) && /OH1 \(zone 2\)/.test(s.text), s);
+  check('drag: the puck lands where it was dropped (touch lift allowed for)', near(pk.S.p, [8.4, 4.0], 0.25), pk.S.p);
+  check('drag: both pucks of the faulty pair are marked', /is-fault/.test(pk.S.cls) && /is-fault/.test(pk.OH1.cls));
+  await sleep(350);
+  let st = await saved(page);
+  check('drag: the formation is saved for S1 receive', st && st.wf['0r'] && near(st.wf['0r'].S, [8.4, 4.0], 0.25), st && st.wf);
+  await page.screenshot({ path: path.join(shots, 'phone-fault.png') });
+
+  // level band: same depth as the front player
+  await dragPuckTo(page, 'S', [8.5, 5.1]);
+  s = await state(page);
+  check('drag: level with the front-row player is legal but flagged as tight', s.verdict === 'level', s);
+
+  // an interrupted drag must not leave anything stuck
+  await dragPuckTo(page, 'OPP', [2.5, 4.0], { cancel: true });
+  const stuck = await page.evaluate(() => document.querySelectorAll('#court .reg-clear, #court .reg-level').length);
+  s = await state(page);
+  check('drag: a cancelled touch leaves no shading behind and the check still runs', stuck === 0 && ['clear', 'level', 'fault'].includes(s.verdict), { stuck, v: s.verdict });
+
+  await page.reload(); await page.waitForSelector('#court g.puck'); await sleep(500);
+  s = await state(page); pk = await onCourt();
+  check('reload: serve/receive and the dragged formation come back', !s.serve && near(pk.S.p, [8.5, 5.1], 0.25), pk.S.p);
+
+  await page.tap('#tab-rally'); await sleep(350);
+  const sheet = await page.evaluate(() => { const r = document.getElementById('sheet-rally').getBoundingClientRect(); return { t: r.top, b: r.bottom, open: document.getElementById('sheet-rally').classList.contains('open'), disabled: document.querySelector('[data-act="resetW"]').disabled }; });
+  check('sheet: Rally opens above the tab bar, inside the screen, with reset enabled', sheet.open && sheet.t > 100 && sheet.b <= 740 - 50 && !sheet.disabled, sheet);
+  await page.screenshot({ path: path.join(shots, 'phone-sheet-rally.png') });
+  await page.tap('[data-act="resetW"]'); await sleep(700);
+  s = await state(page);
+  check('reset: "Reset this formation" restores the default, which is clear', s.verdict === 'clear', s);
+  await page.tap('#tab-rally'); await sleep(300);
+  check('sheet: tapping the tab again closes it', (await state(page)).sheet === null);
+
+  // play the receive rally to the end
+  await page.tap('#btnPlay');
+  let end = null;
+  for (let i = 0; i < 60; i++) { await sleep(200); end = await state(page); if (end.scrub >= end.max - 0.001) break; }
+  check('play: the rally runs to base defence and stops', end.scrub === end.max && end.max === 4 && end.title === 'Base defence' && end.verdict === 'play', end);
+  await page.tap('#btnPrev'); await sleep(1100);
+  s = await state(page);
+  check('step: previous goes back one moment', s.scrub === 3 && s.title === 'Attack and cover', s);
+  await page.screenshot({ path: path.join(shots, 'phone-attack.png') });
+  await page.tap('#btnNext'); await sleep(1100);
+  check('step: next goes forward one moment', (await state(page)).scrub === 4);
+
+  // a spot that only carries on from the moment before cannot be dragged, and the board says where to move it instead
+  for (let i = 0; i < 3; i++) { await page.tap('#btnPrev'); await sleep(1100); }
+  const held = (await puck(page, 'OH2')).p;
+  await dragPuckTo(page, 'OH2', [3.0, 7.5]); await sleep(300);
+  s = await state(page);
+  check('edit after the whistle: a passer who holds the whistle spot stays put, and the board says where to move him', s.scrub === 1 && near((await puck(page, 'OH2')).p, held, 0.01) && /moment before/.test(s.text), { scrub: s.scrub, text: s.text });
+
+  // they attack
+  await page.tap('#scen button[data-scen="attack"]'); await sleep(900);
+  s = await state(page);
+  check('scenario: "They attack" has six moments starting from base defence', s.max === 5 && s.scrub === 0 && s.title === 'Base defence', s);
+  await page.tap('#btnNext'); await sleep(1200);
+  s = await state(page);
+  check('scenario: block and defence against their zone 4', s.title === 'Block and defence' && /zone 4/.test(s.text), s);
+  await page.screenshot({ path: path.join(shots, 'phone-block.png') });
+  const before = (await puck(page, 'L')).p;
+  await dragPuckTo(page, 'L', [2.6, 7.0]); await sleep(400);
+  st = await saved(page); pk = await onCourt();
+  check('edit after the whistle: a dragged defender is saved by role for every rotation', st.pat['defR.BL'] && near(st.pat['defR.BL'], [2.6, 7.0], 0.25) && !near(before, [2.6, 7.0], 0.25), st.pat);
+  await page.tap('#rots button[data-step="3"]'); await sleep(900);
+  await page.tap('#btnNext'); await sleep(1200);
+  pk = await onCourt();
+  check('edit after the whistle: the same spot shows in another rotation', near(pk.L.p, [2.6, 7.0], 0.25), pk.L.p);
+  await page.tap('#scen button[data-scen="attack"]'); await sleep(900);
+  const tag = await page.evaluate(() => document.querySelector('#scen .zone-tag').textContent);
+  check('scenario: tapping "They attack" again moves their attack to the middle', /3/.test(tag), tag);
+  await page.tap('#scen button[data-scen="free"]'); await sleep(900);
+  await page.tap('#btnNext'); await sleep(1200);
+  s = await state(page);
+  check('scenario: free ball has its own shape', s.max === 5 && s.title === 'Free ball', s);
+  await page.screenshot({ path: path.join(shots, 'phone-free.png') });
+  await page.tap('#rots button[data-step="0"]'); await sleep(900);
+
+  // score and rotation
+  await page.tap('#btnThem'); await sleep(900);
+  s = await state(page);
+  check('score: they win on their serve: point to them, no rotation, back to rally start', s.them === '1' && s.rot === 0 && !s.serve && s.title === 'Whistle', s);
+  check('score: the reason for the rally result shows under the court', /Point to them/.test(s.text), s.text);
+  await page.tap('#btnUs'); await sleep(900);
+  s = await state(page);
+  check('score: we win on their serve: side-out, rotate to S6, we serve', s.us === '1' && s.rot === 1 && s.serve, s);
+  await page.tap('#btnUs'); await sleep(900);
+  s = await state(page);
+  check('score: we win on our serve: point, no rotation', s.us === '2' && s.rot === 1 && s.serve, s);
+  await page.tap('#btnUndo'); await sleep(700); await page.tap('#btnUndo'); await sleep(700); await page.tap('#btnUndo'); await sleep(900);
+  s = await state(page);
+  const undoOff = await page.evaluate(() => document.getElementById('btnUndo').disabled);
+  check('undo: three undos return to 0-0 in S1 on receive, then undo is off', s.us === '0' && s.them === '0' && s.rot === 0 && !s.serve && undoOff, s);
+
+  // house rule: S5 on our serve
+  await page.tap('#serveSwitch'); await sleep(300);
+  await page.tap('#rots button[data-step="2"]'); await sleep(900);
+  pk = await onCourt();
+  check('house rule: in S5 on our serve the middle is on court and the libero on the bench', pk.MB1.opacity === 1 && pk.MB2.opacity === 1 && pk.L.opacity < 1, { MB1: pk.MB1.opacity, L: pk.L.opacity });
+  await page.tap('#btnPlay'); await sleep(1700);
+  pk = await onCourt();
+  check('house rule: after serving he defends zone 5 and the outside takes zone 6', near(pk.MB1.p, VB.ANCHORS['base.BL'], 0.05) && near(pk.OH1.p, VB.ANCHORS['base.BM'], 0.05), { MB1: pk.MB1.p, OH1: pk.OH1.p });
+  await page.screenshot({ path: path.join(shots, 'phone-mb-serve.png') });
+  await page.tap('#btnThem'); await sleep(900);
+  pk = await onCourt();
+  check('house rule: when the serve is lost the libero comes in for him', pk.L.opacity === 1 && pk.MB1.opacity < 1);
+  await page.tap('#tab-score'); await sleep(350);
+  const log = await page.evaluate(() => [...document.querySelectorAll('#log li')].map(li => li.textContent));
+  check('log: the rally is logged with its reason and the libero change', log.length === 1 && /Serve lost/.test(log[0]) && /Libero in for MB1/.test(log[0]), log);
+  await page.screenshot({ path: path.join(shots, 'phone-sheet-score.png') });
+  await page.tap('#tab-score'); await sleep(250);
+
+  // Italian
+  await page.tap('#langBtn'); await sleep(400);
+  s = await state(page); pk = await onCourt();
+  const it = await page.evaluate(() => ({ rots: [...document.querySelectorAll('#rots button')].map(b => b.textContent), scen: [...document.querySelectorAll('#scen button')].map(b => b.textContent), tabs: [...document.querySelectorAll('#nav .tab')].map(b => b.textContent), clipped: [...document.querySelectorAll('.controls button, .nav button')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent) }));
+  check('Italian: rotations P1..P2, pucks P / S1 / C1 / O, Italian stage names', s.lang === 'it' && it.rots.join() === 'P1,P6,P5,P4,P3,P2' && pk.S.label === 'P' && pk.OH1.label === 'S1' && pk.MB2.label === 'C2' && pk.OPP.label === 'O' && s.title === 'Al fischio', { it, title: s.title });
+  check('Italian: no control label is cut off on a phone', it.clipped.length === 0, it.clipped);
+  await page.screenshot({ path: path.join(shots, 'phone-it.png') });
+
+  // names and setup code
+  await page.tap('#tab-team'); await sleep(350);
+  await page.fill('#name-S', 'Marta'); await page.fill('#name-OH1', '<b>Gio</b>'); await sleep(350);
+  pk = await onCourt();
+  const code = await page.inputValue('#shareCode');
+  check('names: typed names show under the pucks as plain text', pk.S.name === 'Marta' && pk.OH1.name === '<b>Gio</b>' && (await page.evaluate(() => !document.querySelector('#court b'))), { S: pk.S.name, OH1: pk.OH1.name });
+  check('share: the setup code is letters and digits and decodes to this setup', /^vrb1[0-9A-Za-z]+$/.test(code) && VB.decodeSetup(code).ok && VB.decodeSetup(code).setup.names.S === 'Marta', code.length);
+  await page.screenshot({ path: path.join(shots, 'phone-sheet-team.png') });
+  await page.tap('[data-act="copy"]'); await sleep(300);
+  const clip = await page.evaluate(() => navigator.clipboard.readText()).catch(() => null);
+  check('share: "Copy the code" puts the code on the clipboard', clip === code, clip && clip.length);
+  check('phone, light: no script errors', errors.length === 0, errors);
+  await ctx.close();
+
+  /* ----- a teammate loads the code on a clean phone ----- */
+  const b = await open({ w: 390, h: 740, dpr: 3, mobile: true, locale: 'it-IT' });
+  check('language: an Italian phone starts in Italian', (await state(b.page)).lang === 'it');
+  await b.page.tap('#tab-team'); await sleep(350);
+  await b.page.fill('#importText', 'ciao'); await b.page.tap('[data-act="read"]'); await sleep(200);
+  const bad = await b.page.evaluate(() => { const n = document.getElementById('importPreview'); return n && n.classList.contains('bad') && n.textContent; });
+  check('import: text that is not a code is refused with a reason', !!bad, bad);
+  await b.page.fill('#importText', '  ' + code.slice(0, 30) + '\n' + code.slice(30) + ' '); await b.page.tap('[data-act="read"]'); await sleep(200);
+  const prev = await b.page.evaluate(() => { const n = document.getElementById('importPreview'); return n && !n.classList.contains('bad') && n.textContent; });
+  check('import: a pasted code (with a line break) is read and summarised before anything changes', !!prev && /2/.test(prev) && (await puck(b.page, 'S')).name === '', prev);
+  await b.page.tap('[data-act="replace"]'); await sleep(900);
+  check('import: "Replace my setup" loads names and formations', (await puck(b.page, 'S')).name === 'Marta' && (await saved(b.page)).pat['defR.BL'] !== undefined);
+  check('teammate phone: no script errors', b.errors.length === 0, b.errors);
+  await b.ctx.close();
+
+  /* ----- the same code in the page address ----- */
+  const c = await open({ w: 390, h: 740, dpr: 3, mobile: true }, code);
+  const banner = await c.page.evaluate(() => !document.getElementById('banner').hidden && document.getElementById('bannerText').textContent);
+  check('link: a setup code in the address is offered, not applied silently', !!banner && (await puck(c.page, 'S')).name === '', banner);
+  await c.page.screenshot({ path: path.join(shots, 'phone-banner.png') });
+  await c.page.tap('#bannerLoad'); await sleep(900);
+  check('link: "Load it" applies the setup and hides the offer', (await puck(c.page, 'S')).name === 'Marta' && (await c.page.evaluate(() => document.getElementById('banner').hidden)));
+  check('link phone: no script errors', c.errors.length === 0, c.errors);
+  await c.ctx.close();
+}
+
+/* ================= quiz, phone ================= */
+if (want('quiz')) {
+  const { ctx, page, errors } = await open({ w: 390, h: 740, dpr: 3, mobile: true });
+  await page.tap('#tab-quiz'); await sleep(350);
+  await page.tap('[data-act="quizStart"]'); await sleep(500);
+  const vis = () => page.evaluate(() => [...document.querySelectorAll('#court g.puck')].filter(g => g.getAttribute('display') !== 'none').map(g => g.dataset.id));
+  let v = await vis();
+  const q1 = await page.evaluate(() => ({ q: document.getElementById('quizQ').textContent, checkOff: document.querySelector('[data-act="quizCheck"]').disabled, dim: getComputedStyle(document.querySelector('.controls')).pointerEvents }));
+  check('quiz: one puck is shown, the question names rotation and phase, Check waits for an answer', v.length === 1 && /S\d/.test(q1.q) && q1.checkOff && q1.dim === 'none', { v, q1 });
+  const m = await mapper(page), spot = m.px([4.5, 5.0]);
+  await page.touchscreen.tap(spot.x, spot.y); await sleep(250);
+  const placed = (await puck(page, v[0])).p;
+  check('quiz: tapping the court places the puck there', near(placed, [4.5, 5.0], 0.3) || placed[1] > 9, placed);
+  await page.screenshot({ path: path.join(shots, 'phone-quiz.png') });
+  await page.tap('[data-act="quizCheck"]'); await sleep(400);
+  v = await vis();
+  const q2 = await page.evaluate(() => ({ res: (document.getElementById('quizResult') || {}).textContent, score: document.getElementById('quizScore').textContent, ghost: document.querySelectorAll('#court .ghost').length }));
+  check('quiz: checking reveals everyone, marks the team spot and gives a verdict', v.length >= 6 && !!q2.res && q2.ghost === 1 && /1/.test(q2.score), q2);
+  await page.screenshot({ path: path.join(shots, 'phone-quiz-result.png') });
+  await page.tap('[data-act="quizNext"]'); await sleep(400);
+  check('quiz: next question hides everyone again', (await vis()).length === 1);
+  await page.tap('[data-act="quizStop"]'); await sleep(600);
+  check('quiz: leaving the quiz brings the board back', (await vis()).length === 7 && (await page.evaluate(() => getComputedStyle(document.querySelector('.controls')).pointerEvents)) !== 'none');
+  check('quiz: no script errors', errors.length === 0, errors);
+  await ctx.close();
+}
+
+/* ================= lanes, settings and match flow (laptop, mouse) ================= */
+if (want('laptop')) {
+  const { ctx, page, errors } = await open({ w: 1280, h: 800 });
+  const all = async () => { const out = {}; for (const id of VB.IDS) out[id] = await puck(page, id); return out; };
+  const ball = () => page.evaluate(() => { const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(document.getElementById('ball').getAttribute('transform')); return [m[1] / 100, m[2] / 100]; });
+  const step = async n => { for (let i = 0; i < n; i++) { await page.click('#btnNext'); await sleep(1150); } };
+  await page.click('#serveSwitch'); await sleep(900);                                   // S1, we receive
+  await page.click('[data-act="lane"][data-v="OH:L"]'); await sleep(700);
+  let lanes = await page.evaluate(() => [...document.querySelectorAll('[data-act="lane"][aria-pressed="true"]')].map(b => b.dataset.v));
+  check('lanes: sending the outside to the left swaps the opposite to the right', ['OH:L', 'MB:C', 'OPP:R', 'OHb:-'].every(v => lanes.includes(v)), lanes);
+  await step(3);
+  let pk = await all(), s = await state(page);
+  check('lanes: in S1 the outside now crosses and attacks from the left', s.title === 'Attack and cover' && near(pk.OH1.p, VB.ANCHORS['hit.L'], 0.05) && /on the left/.test(s.text), { p: pk.OH1.p, t: s.text });
+  await page.click('[data-act="setTo"][data-v="MB"]'); await sleep(700);
+  pk = await all();
+  check('set-to: choosing the middle sends the set to the quick', near(pk.MB1.p, VB.ANCHORS['hit.C'], 0.05) && near(pk.OH1.p, VB.ANCHORS['hit.L'], 0.05) === false, pk.MB1.p);
+  await page.click('#btnPrev'); await sleep(1100); await page.click('#btnPrev'); await sleep(1100);
+  await page.click('[data-act="passer"][data-v="OH2"]'); await sleep(700);
+  pk = await all(); let b = await ball();
+  check('serve-to: the serve can be sent to another passer', Math.hypot(b[0] - pk.OH2.p[0], b[1] - pk.OH2.p[1]) < 0.75, { b, oh2: pk.OH2.p });
+  await page.click('[data-act="resetL"]'); await sleep(700);
+  lanes = await page.evaluate(() => [...document.querySelectorAll('[data-act="lane"][aria-pressed="true"]')].map(b => b.dataset.v));
+  check('lanes: reset brings back the default (outside attacks from the side he passes on)', lanes.includes('OH:R') && lanes.includes('OPP:L'), lanes);
+  await page.evaluate(() => { const r = document.getElementById('scrub'); r.value = 2.5; r.dispatchEvent(new Event('input', { bubbles: true })); }); await sleep(250);
+  s = await state(page);
+  check('scrub: the slider can stop between two moments', Math.abs(s.scrub - 2.5) < 0.02 && s.verdict === 'play', s.scrub);
+
+  // serving rule: neutral reminder, then the pre-2025 rule
+  await page.click('#serveSwitch'); await sleep(900);
+  await page.click('#tab-team'); await sleep(200);
+  await page.click('#serve-order'); await sleep(900);
+  s = await state(page); pk = await all();
+  check('serve rule "rotation order, then switch": players start in order and the check is only a reminder', s.verdict === 'softok' && near(pk.OH1.p, [7.5, 1.3], 0.05) && near(pk.OPP.p, [1.5, 1.3], 0.05), { v: s.verdict, oh1: pk.OH1.p });
+  const m = await mapper(page);
+  const drag = async (id, to) => { const a = m.px((await puck(page, id)).p), z = m.px(to); await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move((a.x + z.x) / 2, (a.y + z.y) / 2, { steps: 5 }); await page.mouse.move(z.x, z.y, { steps: 5 }); await page.mouse.up(); await sleep(250); };
+  await drag('OH1', [2.0, 1.3]);
+  s = await state(page);
+  check('serve rule reminder: out of order is reported without calling it a fault', s.verdict === 'softoff' && /Not a fault/.test(s.text), s);
+  await page.click('#serve-old'); await sleep(900);
+  s = await state(page);
+  check('serve rule "pre-2025": the same formation is now a fault', s.verdict === 'fault', s);
+  await page.click('#tab-rally'); await sleep(200); await page.click('[data-act="resetW"]'); await sleep(800);
+  s = await state(page);
+  check('serve rule "pre-2025": rotation order is clear and the server is exempt', s.verdict === 'clear' && /6/.test(s.text) && /server is exempt/.test(s.text), s);
+  await drag('S', [4.0, 5.0]);
+  pk = await all();
+  check('serve: the server cannot be dragged into the court before the hit', pk.S.p[1] > 9.1 && near(pk.S.p, [4.0, 9.17], 0.1), pk.S.p);
+  await page.click('#tab-team'); await sleep(200); await page.click('#serve-free'); await sleep(900);
+  check('serve rule back to "free": nothing is checked', (await state(page)).verdict === 'free');
+
+  // libero settings
+  await page.click('[data-act="libZone"][data-v="6"]'); await sleep(600);
+  await page.click('#btnNext'); await sleep(1200);
+  pk = await all();
+  check('setting "libero defends in zone 6": libero middle back, outside left back', near(pk.L.p, VB.ANCHORS['base.BM'], 0.05) && near(pk.OH2.p, VB.ANCHORS['base.BL'], 0.05), { L: pk.L.p, OH2: pk.OH2.p });
+  await page.click('[data-act="libZone"][data-v="5"]'); await sleep(600);
+  await page.click('[data-act="libero"]'); await sleep(900);
+  pk = await all();
+  check('setting "play with a libero" off: both middles on court, no libero puck', !pk.L.shown && pk.MB1.opacity === 1 && pk.MB2.opacity === 1);
+  await page.click('[data-act="libero"]'); await sleep(900);
+
+  // a short set to 15, started in S4 on receive
+  await page.click('#tab-score'); await sleep(200);
+  await page.click('[data-act="nsStep"][data-v="3"]'); await page.click('[data-act="nsServe"][data-v="them"]'); await page.click('[data-act="nsTarget"][data-v="15"]');
+  await page.click('[data-act="newSet"]'); await sleep(900);
+  s = await state(page);
+  check('new set: starts in the chosen rotation, on receive', s.rot === 3 && !s.serve && s.us === '0', s);
+  for (let i = 0; i < 15; i++) { await page.click('#btnUs'); await sleep(120); }
+  await sleep(900);
+  s = await state(page);
+  const over = await page.evaluate(() => ({ off: document.getElementById('btnUs').disabled && document.getElementById('btnThem').disabled, cap: document.getElementById('serveCap').textContent, first: document.querySelector('#log li').textContent, n: document.querySelectorAll('#log li').length }));
+  check('set end: the text under the court points to the next set', /Set won 15-0/.test(s.text) && /Score/.test(s.text), s.text);
+  check('set end: 15-0 ends a set to 15 (one side-out from S4 to S3, then our serve), scoring stops, the log says so', s.us === '15' && s.rot === 4 && s.serve && over.off && over.cap === 'Set won' && /Set won 15-0/.test(over.first) && over.n === 16, { s, over });
+  await page.click('#btnUndo'); await sleep(700);
+  s = await state(page);
+  check('set end: undo steps back into the set', s.us === '14' && !(await page.evaluate(() => document.getElementById('btnUs').disabled)), s.us);
+
+  // share through the address, then reset everything
+  await page.click('#tab-team'); await sleep(200);
+  await page.fill('#name-L', 'Bea'); await sleep(300);
+  const code = await page.inputValue('#shareCode');
+  await page.click('[data-act="link"]'); await sleep(300);
+  const linked = await page.evaluate(() => ({ hash: location.hash, banner: document.getElementById('banner').hidden, note: document.getElementById('shareNote').textContent }));
+  check('share: "Put it in the link" writes the code to the page address without re-importing it', linked.hash === '#' + code && linked.banner && /address/.test(linked.note), linked);
+  await page.click('[data-act="resetAll"]'); await sleep(200);
+  const armed = await page.evaluate(() => document.querySelector('[data-act="resetAll"]').textContent);
+  await page.click('[data-act="resetAll"]'); await sleep(900);
+  const after = await saved(page);
+  check('reset: needs a second tap, then clears names, formations, spots and lanes', /again/.test(armed) && Object.keys(after.names).length === 0 && Object.keys(after.wf).length === 0 && Object.keys(after.pat).length === 0 && after.set.serveMode === 'free', { armed, names: after.names });
+  check('laptop flow: no script errors', errors.length === 0, errors);
+  await ctx.close();
+}
+
+/* ================= kept across a republish in the Claude viewer (hot reload hooks, simulated) ================= */
+if (want('hot reload')) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 740 }, isMobile: true, hasTouch: true });
+  await ctx.addInitScript(() => {
+    window.claude = { hot: { snapshot(fn) { window.__snap = fn; }, ready(fn) { fn({ v: 1, lang: 'en', names: { S: 'Kept' }, match: { step: 2, weServe: false, us: 7, them: 5, target: 25, sets: { us: 0, them: 0 }, n: 12, log: [], hist: [] } }); } } };
+  });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(url); await page.waitForSelector('#court g.puck'); await sleep(400);
+  const s = await state(page);
+  const snap = await page.evaluate(() => typeof window.__snap === 'function' && window.__snap());
+  check('hot reload: the board boots from the viewer snapshot and offers its own', errors.length === 0 && s.us === '7' && s.rot === 2 && !s.serve && snap && snap.v === 1 && snap.match.us === 7 && snap.names.S === 'Kept', { s, errors });
+  await page.tap('#verdict'); await sleep(350);
+  check('phone: tapping the text under the court opens the full explanation', (await state(page)).sheet === 'sheet-rally');
+  await page.touchscreen.tap(195, 120); await sleep(350);
+  check('phone: tapping outside a sheet closes it', (await state(page)).sheet === null);
+  await ctx.close();
+}
+
+/* ================= other sizes and dark theme ================= */
+if (want('sizes')) for (const v of [
+  { name: 'phone-dark', w: 390, h: 740, dpr: 3, mobile: true, dark: true },
+  { name: 'phone-small', w: 360, h: 640, dpr: 3, mobile: true },
+  { name: 'phone-small-it', w: 360, h: 640, dpr: 3, mobile: true, locale: 'it-IT' },
+  { name: 'phone-short', w: 375, h: 560, dpr: 2, mobile: true },
+  { name: 'phone-large', w: 430, h: 830, dpr: 3, mobile: true, dark: true },
+  { name: 'tablet', w: 820, h: 1100, dpr: 2, mobile: true },
+  { name: 'tablet-landscape', w: 1100, h: 780, dpr: 2, mobile: true },
+  { name: 'phone-landscape', w: 844, h: 390, dpr: 3, mobile: true },
+  { name: 'desktop-light', w: 1280, h: 800 },
+  { name: 'desktop-dark', w: 1280, h: 800, dark: true },
+  { name: 'desktop-wide', w: 1680, h: 1000 }
+]) {
+  const { ctx, page, errors } = await open(v);
+  if (v.mobile) await page.tap('#serveSwitch'); else await page.click('#serveSwitch');
+  await sleep(900);
+  await page.screenshot({ path: path.join(shots, v.name + '.png') });
+  const lay = await page.evaluate(() => {
+    const de = document.documentElement, r = id => document.getElementById(id).getBoundingClientRect();
+    const bg = getComputedStyle(document.body).backgroundColor, court = getComputedStyle(document.querySelector('.c-court')).fill;
+    const clipped = [...document.querySelectorAll('.stage *, .controls *, .nav *, .sheet.open *')].filter(e => e.children.length === 0 && e.offsetParent && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible').map(e => e.textContent);
+    return { iw: innerWidth, ih: innerHeight, sw: de.scrollWidth, sh: de.scrollHeight, court: r('court'), side: r('score'), nav: r('nav'), verdict: r('verdict'), bg, courtFill: court, open: (document.querySelector('.sheet.open') || {}).id || null, clipped };
+  });
+  check(`${v.name}: no label is cut off`, lay.clipped.length === 0, lay.clipped);
+  const m = await mapper(page);
+  check(`${v.name}: no sideways scroll`, lay.sw <= lay.iw, { sw: lay.sw, iw: lay.iw });
+  const two = v.w >= 900 || (v.w >= 700 && v.h <= 600);
+  if (v.name === 'phone-short' || v.name === 'phone-landscape') check(`${v.name}: the page scrolls, with a court of usable size`, lay.sh > lay.ih && m.w >= 250, { sh: lay.sh, ih: lay.ih, w: Math.round(m.w) });
+  else check(`${v.name}: everything fits one screen`, lay.sh <= lay.ih + 1, { sh: lay.sh, ih: lay.ih });
+  if (v.dark) { const rgb = lay.bg.match(/\d+/g).map(Number); check(`${v.name}: dark palette applied to page and court`, rgb[0] + rgb[1] + rgb[2] < 120 && !/248, 250, 251/.test(lay.courtFill), { bg: lay.bg, court: lay.courtFill }); }
+  if (two) {
+    check(`${v.name}: court left, controls in a right rail, a panel already open`, lay.court.right <= lay.side.left + 1 && lay.open === 'sheet-rally' && m.w >= 250, { courtRight: lay.court.right, sideLeft: lay.side.left, open: lay.open, w: Math.round(m.w) });
+  } else check(`${v.name}: drawn court at least 270 px wide, nothing drawn outside it`, m.w >= 270 && lay.open === null, Math.round(m.w));
+  if (!v.mobile) {
+    // mouse drag: no lift, same rule
+    const a = m.px((await puck(page, 'S')).p), bq = m.px([8.4, 4.0]);
+    await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move((a.x + bq.x) / 2, (a.y + bq.y) / 2, { steps: 6 }); await page.mouse.move(bq.x, bq.y, { steps: 6 });
+    const shade = await page.evaluate(() => document.querySelectorAll('#court .reg-clear, #court .reg-level').length);
+    await page.mouse.up(); await sleep(200);
+    const s = await state(page);
+    check(`${v.name}: mouse drag shades the legal area and reports the fault`, shade === 2 && s.verdict === 'fault' && near((await puck(page, 'S')).p, [8.4, 4.0], 0.1), { shade, v: s.verdict });
+    await page.screenshot({ path: path.join(shots, v.name + '-fault.png') });
+    await page.keyboard.press('ArrowDown'); await sleep(900);
+    check(`${v.name}: arrow down moves to the next rotation`, (await state(page)).rot === 1);
+  }
+  check(`${v.name}: no script errors`, errors.length === 0, errors);
+  await ctx.close();
+}
+
+/* ================= every text fits: longest names, both languages, narrow phones ================= */
+if (want('text fits')) for (const [w, h, locale] of [[360, 640, 'it-IT'], [360, 640, 'en-GB'], [390, 740, 'it-IT'], [390, 740, 'en-GB']]) {
+  const { ctx, page, errors } = await open({ w, h, dpr: 2, mobile: true, locale });
+  const lang = locale.slice(0, 2), LONG = 'Massimiliano14';                 // 14 characters, the longest name the board accepts
+  const P = { A: LONG, B: LONG, S: LONG, MB: LONG, BM: LONG, FL: LONG, FM: LONG, FR: LONG, BL: LONG, BR: LONG, hitter: LONG, passer: LONG, digger: LONG, server: LONG, mb: LONG, name: LONG,
+    passers: [LONG, LONG, LONG, LONG].join(', '), za: VB.t(lang, 'zone', { z: 1 }), zb: VB.t(lang, 'zone', { z: 2 }), n: 9, rot: VB.t(lang, 'rot', { z: 6 }), phase: VB.t(lang, 'phase.recv'), us: 25, them: 23, dist: '10,5', at: VB.t(lang, 'at.BR') };
+  const T = k => VB.t(lang, k, P), first = x => { const i = x.indexOf('. '); return i < 0 ? x : x.slice(0, i + 1); };
+  const strip = [];
+  for (const k of Object.keys(VB.I18N.en)) {
+    if (/^v\./.test(k) && k !== 'v.more') strip.push([k, T(k) + (/fault|level/.test(k) ? ' ' + VB.t(lang, 'v.more', { n: 2 }) : '')]);
+    if (/^hint\./.test(k)) strip.push([k, T(k)]);
+    if (/^txt\./.test(k)) strip.push([k, first(T(k))]);
+    if (/^log\.(point|sideout|lost|their)$/.test(k)) strip.push([k + ' + libero out', T(k) + ' ' + T('log.libOut')], [k + ' + libero in', T(k) + ' ' + T('log.libIn')]);
+  }
+  strip.push(['set end', T('log.setwon') + ' ' + T('set.next')], ['quiz question', T('quiz.q') + ' ' + T('quiz.how')], ['quiz fault', T('quiz.fault') + ' ' + first(T('v.fault.col'))], ['quiz far', T('quiz.far')], ['quiz ok', T('quiz.ok')]);
+  const titles = Object.keys(VB.I18N.en).filter(k => /^stage\./.test(k)).map(k => [T(k), '']);
+  for (const b of ['clear', 'level', 'fault', 'free', 'softok', 'softoff']) titles.push([T('stage.whistle'), T('badge.' + b)]);
+  titles.push([T('tab.quiz') + ' 10/12', T('badge.fault')]);
+  const bad = await page.evaluate(({ strip, titles }) => {
+    const out = [], el = document.getElementById('stageText'), h2 = document.getElementById('stageTitle'), badge = document.getElementById('badge');
+    for (const [k, text] of strip) { el.textContent = text; if (el.scrollHeight > el.clientHeight + 1) out.push('strip ' + k + ' (' + text.length + ' characters)'); }
+    for (const [title, b] of titles) { h2.textContent = title; badge.textContent = b; badge.hidden = !b; if (h2.scrollWidth > h2.clientWidth + 1) out.push('title "' + title + '" beside badge "' + b + '"'); }
+    return out;
+  }, { strip, titles });
+  check(`${w} px, ${lang}: every sentence and title under the court fits with the longest names`, bad.length === 0, bad);
+
+  // sheets with the longest names: nothing is cut off sideways
+  await page.tap('#serveSwitch'); await sleep(300);
+  await page.tap('#tab-team'); await sleep(300);
+  for (const id of VB.IDS) await page.fill('#name-' + id, LONG);
+  await sleep(300);
+  const cut = () => page.evaluate(() => [...document.querySelectorAll('.sheet.open *, .controls *, .nav *')].filter(e => e.offsetParent && e.children.length === 0 && e.tagName !== 'TEXTAREA' && e.tagName !== 'INPUT' && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible').map(e => (e.textContent || e.tagName).slice(0, 40)));
+  const found = {};
+  found.team = await cut();
+  await page.tap('#tab-rally'); await sleep(300); found.rallyReceive = await cut();
+  await page.tap('#tab-rally'); await sleep(200);
+  await page.tap('#scen button[data-scen="attack"]'); await sleep(500);
+  await page.tap('#tab-rally'); await sleep(300); found.rallyAttack = await cut();
+  await page.tap('#tab-score'); await sleep(300); found.score = await cut();
+  await page.tap('#tab-quiz'); await sleep(300); found.quiz = await cut();
+  await page.tap('#tab-rules'); await sleep(300); found.rules = await cut();
+  const total = Object.values(found).reduce((n, a) => n + a.length, 0);
+  check(`${w} px, ${lang}: no label in any sheet is cut off with the longest names`, total === 0, found);
+  check(`${w} px, ${lang}: no script errors`, errors.length === 0, errors);
+  await ctx.close();
+}
+
+/* ================= contrast of every label, both palettes ================= */
+// WCAG 2.1 AA: 4.5:1 for text, 3:1 for large text (24 px, or 18.66 px bold). Controls that are switched off are skipped,
+// and so are the giant zone numbers, which are a watermark behind the pucks (the zones are named in words as well).
+const contrastAudit = page => page.evaluate(() => {
+  const parse = s => { const m = (s || '').match(/[\d.]+/g); return m && m.length >= 3 ? { c: m.slice(0, 3).map(Number), a: m.length > 3 ? +m[3] : 1 } : null; };
+  const over = (top, a, under) => top.map((v, i) => v * a + under[i] * (1 - a));
+  const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const need = (px, weight) => (px >= 24 || (px >= 18.66 && weight >= 700)) ? 3 : 4.5;
+  const bgOf = el => { const chain = []; for (let e = el; e; e = e.parentElement) chain.unshift(e); let c = [255, 255, 255]; for (const e of chain) { const p = parse(getComputedStyle(e).backgroundColor); if (p && p.a > 0) c = over(p.c, p.a, c); } return c; };
+  const dimmed = el => { for (let e = el; e; e = e.parentElement) { if (e.matches(':disabled') || +getComputedStyle(e).opacity < 1) return true; } return false; };
+  const out = [], seen = new Set();
+  const note = (what, text, r, min) => { if (r + 1e-6 < min) { const k = what + '|' + text; if (!seen.has(k)) { seen.add(k); out.push(`${what} "${text}" ${r.toFixed(2)} (needs ${min})`); } } };
+  for (const el of document.querySelectorAll('body *')) {
+    if (el.closest('svg') || el.closest('script,style')) continue;
+    if (!el.getClientRects().length) continue;
+    const text = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join(' ').trim();
+    const ph = (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') && !el.value ? el.placeholder : '';
+    if (!text && !(el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) continue;
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || dimmed(el)) continue;
+    const bg = bgOf(el), min = need(parseFloat(cs.fontSize), +cs.fontWeight);
+    if (text || el.value) { const f = parse(cs.color); note(el.tagName.toLowerCase() + (el.id ? '#' + el.id : el.className ? '.' + String(el.className).split(' ')[0] : ''), (text || el.value).slice(0, 28), ratio(over(f.c, f.a, bg), bg), min); }
+    if (ph) { const f = parse(getComputedStyle(el, '::placeholder').color); note('placeholder', ph.slice(0, 28), ratio(over(f.c, f.a, bg), bg), min); }
+  }
+  const svg = document.getElementById('court'), k = svg.getScreenCTM().a;
+  const fill = (el, prop) => { const p = parse(getComputedStyle(el)[prop || 'fill']); return p ? p.c : null; };
+  const px = el => parseFloat(el.getAttribute('font-size') || getComputedStyle(el).fontSize) * k;
+  const surfaces = ['.c-court', '.c-front', '.c-opp', '.c-free'].map(q => fill(svg.querySelector(q)));
+  for (const t of svg.querySelectorAll('text')) {
+    if (!t.textContent.trim() || t.classList.contains('c-zone') || !t.getClientRects().length) continue;
+    const cs = getComputedStyle(t);
+    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    const fg = fill(t), min = need(px(t), +cs.fontWeight);
+    let bgs;
+    if (t.classList.contains('code')) bgs = [fill(t.parentNode.querySelector('.disc'))];
+    else if (t.classList.contains('zt')) bgs = [fill(t.parentNode.querySelector('.zb'))];
+    else if (t.classList.contains('name')) bgs = [fill(t, 'stroke')];
+    else bgs = surfaces;
+    for (const b of bgs) note('court ' + (t.getAttribute('class') || 'text'), t.textContent.slice(0, 20), ratio(fg, b), min);
+  }
+  return out;
+});
+if (want('contrast')) for (const dark of [false, true]) {
+  const { ctx, page, errors } = await open({ w: 390, h: 740, dpr: 2, mobile: true, dark });
+  const pal = dark ? 'dark' : 'light', bad = {};
+  const add = async where => { const r = await contrastAudit(page); if (r.length) bad[where] = r; };
+  await add('our serve');
+  await page.tap('#serveSwitch'); await sleep(900);
+  await add('receive, legal');
+  await dragPuckTo(page, 'S', [8.4, 4.0]); await sleep(300);
+  check(`contrast, ${pal}: the fault is on screen while it is measured`, (await state(page)).verdict === 'fault');
+  await add('receive, fault');
+  await dragPuckTo(page, 'S', [8.5, 5.1]); await sleep(300);
+  check(`contrast, ${pal}: the tight verdict is on screen while it is measured`, (await state(page)).verdict === 'level');
+  await add('receive, level');
+  await page.tap('#tab-team'); await sleep(300);
+  await page.fill('#name-S', 'Anna'); await page.fill('#name-OH1', 'Bea'); await sleep(300);
+  await add('team');
+  for (const tab of ['rally', 'score', 'quiz', 'rules']) { await page.tap('#tab-' + tab); await sleep(300); await add(tab); }
+  await page.tap('#tab-rules'); await sleep(200);
+  await page.tap('#btnUs'); await sleep(700); await add('after a rally');
+  await page.tap('#scen button[data-scen="attack"]'); await sleep(600); await add('they attack');
+  // the offer shown when the link carries a setup, and the toast shown when that code is damaged
+  const withNames = VB.defaultStore(); withNames.names.S = 'Marta';
+  const good = VB.encodeSetup(withNames);
+  const b = await open({ w: 390, h: 740, dpr: 2, mobile: true, dark }, good);
+  check(`contrast, ${pal}: the setup offer is on screen while it is measured`, await b.page.evaluate(() => !document.getElementById('banner').hidden));
+  const offer = await contrastAudit(b.page); if (offer.length) bad['setup offer'] = offer;
+  await b.ctx.close();
+  const c = await open({ w: 390, h: 740, dpr: 2, mobile: true, dark }, good.slice(0, -4) + (good.endsWith('aaaa') ? 'bbbb' : 'aaaa'));
+  check(`contrast, ${pal}: the toast is on screen while it is measured`, await c.page.evaluate(() => document.getElementById('toast').classList.contains('on') && getComputedStyle(document.getElementById('toast')).opacity === '1'));
+  const toast = await contrastAudit(c.page); if (toast.length) bad.toast = toast;
+  await c.ctx.close();
+  check(`contrast, ${pal}: every label and every puck meets WCAG AA`, Object.keys(bad).length === 0, bad);
+  check(`contrast, ${pal}: no script errors`, errors.length === 0, errors);
+  await ctx.close();
+}
+
+/* ================= theme set by the viewer, broken saved data ================= */
+if (want('theme')) {
+  const { ctx, page, errors } = await open({ w: 390, h: 740, mobile: true });
+  const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number).reduce((a, b) => a + b, 0));
+  const light = await bg();
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+  const forcedDark = await bg();
+  await page.screenshot({ path: path.join(shots, 'phone-forced-dark.png') });
+  check('theme: data-theme="dark" on the root switches a light device to the dark palette', light > 600 && forcedDark < 120, { light, forcedDark });
+  await page.evaluate(() => { localStorage.setItem('vrb3', '{"v":1,"names":{"S":"Anna"},"wf":{"0r":{"S":["x",2]}},"match":{"step":99}'); });
+  await page.reload(); await page.waitForSelector('#court g.puck'); await sleep(400);
+  const s = await state(page);
+  check('saved data that is cut off or invalid is ignored and the board starts clean', errors.length === 0 && s.rot === 0 && s.us === '0' && (await puck(page, 'S')).name === '', { errors, s });
+  await ctx.close();
+  const d = await open({ w: 390, h: 740, mobile: true, dark: true });
+  await d.page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
+  check('theme: data-theme="light" on the root keeps a dark device on the light palette', (await d.page.evaluate(() => getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number).reduce((a, b) => a + b, 0))) > 600);
+  await d.ctx.close();
+}
+
+/* ================= storage switched off ================= */
+if (want('storage')) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 740 }, isMobile: true, hasTouch: true });
+  await ctx.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('denied'); } }); });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(url); await page.waitForSelector('#court g.puck'); await sleep(400);
+  await page.tap('#btnUs'); await sleep(600);
+  const s = await state(page);
+  check('no storage: the board still loads and scores, and says that nothing is kept', errors.length === 0 && s.us === '1' && /keep data/.test(await page.evaluate(() => document.getElementById('toast').textContent + document.body.textContent)), { errors, us: s.us });
+  await ctx.close();
+}
+
+await browser.close();
+const failed = results.filter(r => !r.ok);
+console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
+process.exit(failed.length ? 1 : 0);
