@@ -4,9 +4,9 @@
 
 **Goal:** Replace the hand-written DOM UI in `src/ui/` with an idiomatic SolidJS UI that looks and behaves exactly the same, shipped as the same single offline `index.html`.
 
-**Architecture:** A fresh Solid app in `src/app/` is built next to the legacy UI and imports the unchanged rules core (`src/core/`, converted to ES modules). Persisted data lives in a Solid store mutated through the existing core functions via `produce`. The 60 fps timeline and court drawing stay plain JavaScript writing SVG attributes through refs, exposing a few low-frequency signals to components. The legacy build keeps producing `dist/index.html` until the new build (`dist/solid/index.html`) matches its browser-suite results. At that point the new build takes over and the legacy files are deleted.
+**Architecture:** A fresh Solid app in `src/app/` is built next to the legacy UI and imports the unchanged rules core (`src/core/`, converted to ES modules). Persisted data lives in a Solid store mutated through the existing core functions inside Solid 2's draft setter. The 60 fps timeline and court drawing stay plain JavaScript writing SVG attributes through refs, exposing a few low-frequency signals to components. The legacy build keeps producing `dist/index.html` until the new build (`dist/solid/index.html`) matches its browser-suite results. At that point the new build takes over and the legacy files are deleted.
 
-**Tech Stack:** solid-js 1.9.20 (pinned; Solid 2.0's Vite plugin is still pre-release), vite 8.4.x, vite-plugin-solid 2.11.17, vite-plugin-singlefile 2.3.4, playwright 1.65.x (test only), Node 22.12+ built-in test runner.
+**Tech Stack:** solid-js 2.0.4 + @solidjs/web 2.0.4 (Michele's choice: learning project, latest major), @solidjs/vite-plugin 3.0.1 (+ its peers @babel/core, @solidjs/babel-plugin), vite 8.4.x, vite-plugin-singlefile 2.3.4, playwright 1.65.x (test only), Node 22.12+ built-in test runner.
 
 **Spec:** `docs/superpowers/specs/2026-12-03-solid-port-design.md`
 
@@ -18,7 +18,13 @@
 - Persisted data stays compatible: localStorage key `vrb3`, store shape `v: 1` from `VB.defaultStore()`, setup codes `vrb…`, `#hash` links.
 - DOM contract (ids, classes, attributes) as listed under "Constraints" in the spec. `data-act`/`data-v` stay on sheet buttons as plain attributes.
 - Vite config pins `build.cssMinify: false` (the build tests match `@media (prefers-color-scheme: dark)` and `[data-theme="light"]` literally; the CSS is small).
-- Build target `['es2020', 'safari14']`. Keep the `Intl.ListFormat` and `ResizeObserver` guards; `MediaQueryList.addListener` fallback may go.
+- Build target `['es2020', 'safari14']`.
+- **Solid 2 rules** (from the official 1.x→2 migration guide; differences from 1.x that matter here):
+  - imports: `createSignal, createMemo, createStore, createEffect, snapshot, flush, onSettled, onCleanup, Show, For` from `solid-js`; `render` from `@solidjs/web`. There is no `solid-js/web` or `solid-js/store`.
+  - store setter takes a draft callback (`setStore(d => { … })`); `produce` and path setters are gone. **If the callback returns a value, that value replaces the store**, so wrap calls to core functions in a block that returns nothing.
+  - writes are staged until a microtask; a read right after a write sees the old value. `flush(fn)` applies writes synchronously. The legacy code always reads right after writing (for example `VB.rally` then `changeScript()`), so `mutate()` must flush.
+  - `createEffect(compute, apply)` takes two functions; `onMount` → `onSettled`; `classList` → `class={{ … }}`; `unwrap` → `snapshot`; `Index` → `<For keyed={false}>`; no `batch`.
+  - writes inside component bodies or memo computations are rejected in dev; write only from event handlers, the rAF loop and `mutate()`. Keep the `Intl.ListFormat` and `ResizeObserver` guards; `MediaQueryList.addListener` fallback may go.
 - Keep the `window.claude.hot` snapshot/ready hooks (one browser check tests them).
 - Tests may change only for mechanics (how a file is loaded, located or parsed), never for what the user sees or can do. Every such edit is listed in `docs/superpowers/port-notes.md` under "Test mechanics changes".
 - Git: commit after each task on `chore/1-port-the-ui-to-solidjs-exact-port`. **Never push.** No `Co-Authored-By` trailers, no "Generated with" lines. End commit bodies with `Refs #1`.
@@ -98,7 +104,7 @@ npm scripts (final names, introduced in Tasks 2–3):
   - Section `reduced motion`, a context with `reducedMotion: 'reduce'`, check `reduced motion: next stage lands at once`. Press `#btnNext`, wait 120 ms, and assert `#scrub` value is `1`.
   - Section `rapid`, phone, check `rapid: pucks settle on the last rotation tapped during a glide`. Tap `#rots button[data-step="1"]`, then `2`, `3`, `4`, 60 ms apart, and wait 1200 ms. Assert every puck shown is within 0.05 m of its position after a fresh load with `store.match.step = 4`, which you get by opening a second page and tapping step 4 once.
 - [ ] **Step 3b:** Make partial runs report instead of crash: set `ctx.setDefaultTimeout(4000)` in `open()` (and on the other contexts), and wrap each `if (want(...)) { … }` section body in `try { … } catch (e) { check(`<section>: section crashed`, false, String(e).slice(0, 200)); }` closing any open context in `finally`. Make check names unique: if `check()` sees a name it already recorded, it appends ` #2`, ` #3`, … in order.
-- [ ] **Step 4 (👤 Michele writes):** `test/diff-results.mjs`. Claude prepares the file with argument parsing, JSON loading and output; Michele writes the 5–10 line comparison `newFailures(oldResults, newResults) -> string[]`. The choices are what counts as a regression: a check missing from the new run, a check that only exists in the new run, a check that failed in both runs.
+- [ ] **Step 4 (👤 Michele writes):** `test/diff-results.mjs`. Claude prepares the file with argument parsing, JSON loading and output; Michele writes the 5–10 line comparison `compare(oldResults, newResults) -> { failures: string[], missing: string[] }`. Michele's rule: a check that passed before and fails now is a failure. A check that is missing from the new run is **not** an automatic failure. It is listed under `missing` for review, and it counts as a failure only if the check still makes sense. The script exits 1 on failures only and prints `missing` as warnings.
 - [ ] **Step 5:** `npm run build:legacy` (or `node build.js` until Task 2 renames it), then `LABEL=legacy node test/render.mjs`. Expected: it finishes and writes `shots/legacy/results.json`. Record the totals and every failing check in `port-notes.md` under "Baseline". Classify each failure as **machine** (browser or fonts; fix it in the tooling now and re-run) or **app** (list it, leave it).
 - [ ] **Step 6:** Capture the fixture. In a scratch Playwright script against the legacy build: set names `S=Marta`, `OH1=Gio`, score 3 rallies won and 1 lost, switch to attack scenario side L, change one lane, drag one whistle puck. Then save `JSON.parse(localStorage.vrb3)` to `test/fixtures/legacy-store.json`.
 - [ ] **Step 7:** Copy `shots/legacy/results.json` to `docs/superpowers/baseline-results.json` so the baseline is versioned (`shots/` is gitignored). Commit: `test: run the browser suite locally and record the legacy baseline`.
@@ -116,13 +122,13 @@ npm scripts (final names, introduced in Tasks 2–3):
 - [ ] **Step 1:** Convert the three test files to ESM imports. Run `npm test`. Expected: FAIL, because `src/core.js` is still CommonJS.
 - [ ] **Step 2:** Convert `src/core.js` and the five core parts; rename and adapt the legacy build.
 - [ ] **Step 3:** `npm test`. Expected: 70 pass, the same count as before.
-- [ ] **Step 4:** `npm run build:legacy && LABEL=legacy-esm node test/render.mjs && node test/diff-results.mjs docs/superpowers/baseline-results.json shots/legacy-esm/results.json`. Expected: `no new failures`.
+- [ ] **Step 4:** `npm run build:legacy && LABEL=legacy-esm node test/render.mjs && node test/diff-results.mjs docs/superpowers/baseline-results.json shots/legacy-esm/results.json`. Expected: `no new failures`, and every `missing` line explained in port-notes.
 - [ ] **Step 5:** Note the test-mechanics changes in port-notes. Commit: `refactor: load the rules core as ES modules`.
 
 ### Task 3: Vite + Solid single-file toolchain
 
 **Files:**
-- Modify: `package.json`: devDependencies `vite@^8.4.1`, `vite-plugin-solid@2.11.17`, `vite-plugin-singlefile@2.3.4`; dependency `solid-js@1.9.20`; script `build`
+- Modify: `package.json`: devDependencies `vite@^8.4.1`, `@solidjs/vite-plugin@3.0.1`, `@babel/core`, `@solidjs/babel-plugin@^2`, `vite-plugin-singlefile@2.3.4`; dependencies `solid-js@2.0.4`, `@solidjs/web@2.0.4`; script `build`. Check the plugin's README for its default export and options before writing the config.
 - Create: `vite.config.js`, `src/app/index.html`, `src/app/fonts.css`, `src/app/main.jsx` (imports `VB` from `../core.js` and renders `<div class="app" id="app"><h1 id="appTitle">{VB.t('en', 'title')}</h1></div>` for now, so the bundle includes the core and passes the `js.length > 20000` check)
 - Modify: `test/build.test.js` → run the three existing tests once per build (`dist/index.html` from `build:legacy`, `dist/solid/index.html` from `build`)
 
@@ -142,18 +148,18 @@ npm scripts (final names, introduced in Tasks 2–3):
 **Interfaces:**
 - Produces (`state.js`):
   - `store`: Solid store proxy, shape `VB.defaultStore()`
-  - `mutate(fn: (draft) => void): void`, which is `setStore(produce(fn))`
+  - `mutate(fn: (draft) => T): T`, which runs `flush(() => setStore(d => { r = fn(d); }))` and returns `r`. It never lets `fn`'s result reach the setter, and the new state can be read as soon as it returns.
   - `replaceStore(data: object): void` (whole-store reset, used by load and reset-all)
   - `loadStore(snapshot?: object): void`, same rules as legacy `loadStore` in `src/ui/00-base.js`
   - `save(): void` (200 ms debounce) and `saveNow(): void`
   - `storageOk(): boolean`
-  - `snapshot(): object` (plain JSON copy via `unwrap`)
+  - `snapshot(): object` (plain JSON copy via Solid's `snapshot`)
 - Produces (`text.js`): `lang()`, `t(key, params)`, `code(id)`, `nameOf(id)`, `rotName(step)`, `phaseName(weServe)`, `listOf(items)`, `metres(v)`. Same behaviour as the functions of the same names in `src/ui/00-base.js`, but reactive because they read `store`.
 - Produces (`uiState.js`): `ui` store `{ sheet: null|'rally'|'score'|'team'|'quiz'|'rules', quiz: {on, who, q, p, res, right, total}, newSet: {step:0, weServe:true, target:25}, imp: {text:'', res:null, done:false}, armed: null, pending: null }`, `setUi`, and `isWide()` (signal from the `wide` `matchMedia` query in `src/ui/00-base.js`).
 
 - [ ] **Step 1:** Write `test/state.test.js`. It sets a `globalThis.localStorage` stub, imports `state.js`, and runs these tests:
   - `loads a store saved by the legacy app`: put `legacy-store.json` under `vrb3`, call `loadStore()`, and expect `snapshot()` to deep-equal `VB.sanitizeStore(fixture)`.
-  - `mutate runs core functions unchanged`: `mutate(d => VB.rally(d.match, true, d.set))` gives `store.match.us === fixture.match.us + 1`.
+  - `mutate runs core functions unchanged`: `const e = mutate(d => VB.rally(d.match, true, d.set))`. Then, synchronously, `store.match.us === fixture.match.us + 1`, `e.us === store.match.us`, and `store.v === 1` (the returned entry did not replace the store).
   - `saveNow writes vrb3`: after a mutation, `JSON.parse(localStorage.getItem('vrb3'))` deep-equals `snapshot()`.
   - `storage denied`: a stub whose `getItem` throws gives `storageOk() === false` and `loadStore()` returns defaults.
 - [ ] **Step 2:** `npm test`. Expected: FAIL (module missing).
@@ -182,7 +188,7 @@ npm scripts (final names, introduced in Tasks 2–3):
 
 **Files:**
 - Create: `src/app/engine.js`, `src/app/court/draw.js`
-- Modify: `src/app/court/Court.jsx` (start the engine `onReady`; `ResizeObserver` + `resize` → `applyScale`)
+- Modify: `src/app/court/Court.jsx` (start the engine in `onSettled`; `ResizeObserver` + `resize` → `applyScale`)
 
 **Interfaces:**
 - Consumes: `refs` and `applyScale` (Task 5), `store`/`mutate` (Task 4).
@@ -199,7 +205,7 @@ npm scripts (final names, introduced in Tasks 2–3):
 ### Task 7: Dragging
 
 **Files:**
-- Create: `src/app/court/drag.js` (port of `src/ui/30-drag.js`, attached in `Court`'s `onMount`, removed in `onCleanup`)
+- Create: `src/app/court/drag.js` (port of `src/ui/30-drag.js`, attached in `Court`'s `onSettled`, removed by the cleanup `onSettled` returns)
 
 **Interfaces:**
 - Consumes: `timeline`, `drawn`, `rebuild`, `showHint`, `setPlaying` (Task 6); `mutate` with `VB.setWhistle` / `VB.setAnchor` / `VB.clampWhistle`.
@@ -234,7 +240,7 @@ npm scripts (final names, introduced in Tasks 2–3):
 - Modify: `src/app/court/drag.js` only if the quiz tap-to-place path needs it
 
 **Mount policy (decided):** the five `<section>` elements are always in the DOM. Inside them, only the **last opened** sheet's content is mounted (`shownSheet()` = last non-null `ui.sheet`). So a closing sheet keeps its content while it slides away, and closed sheets do no work, which means no share-code recompute while dragging. Legacy keeps stale HTML in every sheet opened before; no check depends on that.
-- 👤 **Michele writes** the `shownSheet` memo (about 5 lines in `Sheets.jsx`). The choice is how it treats `null` and the quiz.
+- `shownSheet` is a `createMemo` that keeps the previous name when `ui.sheet` becomes `null` (Claude's call, since Michele was unsure).
 
 **Interfaces:**
 - Consumes: `actions.js` (Task 8), `VB.quizQuestion`, `VB.quizCheck`.
@@ -282,7 +288,7 @@ npm scripts (final names, introduced in Tasks 2–3):
 ### Task 12: Parity gate
 
 - [ ] **Step 1:** `npm test`. Expected: all pass.
-- [ ] **Step 2:** `npm run build:legacy && LABEL=legacy node test/render.mjs; npm run build && PAGE=dist/solid/index.html LABEL=solid node test/render.mjs; node test/diff-results.mjs shots/legacy/results.json shots/solid/results.json`. Expected: `no new failures`. Fix any difference in `src/app/`, never in the tests.
+- [ ] **Step 2:** `npm run build:legacy && LABEL=legacy node test/render.mjs; npm run build && PAGE=dist/solid/index.html LABEL=solid node test/render.mjs; node test/diff-results.mjs shots/legacy/results.json shots/solid/results.json`. Expected: `no new failures`, and every `missing` line explained in port-notes. Fix any difference in `src/app/`, never in the tests.
 - [ ] **Step 3:** Put `shots/legacy/` and `shots/solid/` (phone and laptop, light and dark) side by side, and ask Michele to compare them. **Stop until Michele approves the screenshots.**
 - [ ] **Step 4:** Commit any fixes: `fix(app): parity with the legacy board`.
 

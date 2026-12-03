@@ -45,7 +45,7 @@ It is not fixed during the port and not counted against the new build.
 
 ## Constraints
 
-- Node 22+ (this machine runs 26). Vite + `vite-plugin-solid` + `vite-plugin-singlefile`.
+- Node 22+ (this machine runs 26). Solid 2.0 (Michele's choice; this is a learning project) with `@solidjs/web`, Vite + `@solidjs/vite-plugin` + `vite-plugin-singlefile`.
 - The output still works from `file://` (the browser suite opens `dist/index.html` that way) and on GitHub Pages
   under `/courtside/`.
 - Titillium Web 400/600/700 (latin, woff2) is inlined as data URLs with the licence note, as today.
@@ -95,7 +95,7 @@ needed to keep building the old app until cutover.
 - The persisted store becomes a Solid `createStore` with the same shape, loaded through `VB.sanitizeStore` and saved
   (debounced 200 ms, plus on `pagehide` / hidden) exactly as today.
 - Core functions that mutate the store (`VB.rally`, `VB.setWhistle`, `VB.setAnchor`, `VB.setLane`, `VB.applySetup`,
-  resets, …) run unchanged inside `setStore(produce(draft => …))`.
+  resets, …) run unchanged inside Solid 2's draft setter, flushed at once so the next line reads the new state (Solid 2 otherwise applies writes on the next microtask).
 - UI-only state (open sheet, quiz, new-set form, import box, armed confirms, pending hash setup, hint, toast)
   lives in a second store or signals.
 - The rally script on screen (`cur`) is rebuilt explicitly by two actions, as today, not by an automatic memo:
@@ -112,7 +112,7 @@ needed to keep building the old app until cutover.
 - Per-frame attributes (puck `transform`, opacities, rings, feet, ball, and the pair / region / route / ghost overlays)
   are written by the draw loop through refs, as now. Sizing from `ResizeObserver` stays as is.
 - Dragging keeps today's pointer logic (nearest puck within the touch radius, 5 px threshold, lift under a finger,
-  pointer capture), attached to the SVG in `onMount`.
+  pointer capture), attached to the SVG in `onSettled`.
 
 **Controls and sheets.** Components for the header, banner, transport, verdict strip, scenario and rotation
 buttons, score bar, tab bar, and the five sheets (Rally, Score, Team, Quiz, Rules). Event handlers on the elements
