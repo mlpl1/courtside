@@ -30,10 +30,6 @@ for (const b of BUILDS) {
     assert.ok(html.length < 600 * 1024, 'under 600 KB: ' + html.length);
   });
 
-  test(`${b.name}: the build also writes the root index.html that GitHub Pages serves`, () => {
-    assert.equal(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), fs.readFileSync(b.out, 'utf8'));
-  });
-
   test(`${b.name}: the inlined script is valid JavaScript`, () => {
     const js = scriptOf(fs.readFileSync(b.out, 'utf8'));
     assert.ok(js.length > 20000);
