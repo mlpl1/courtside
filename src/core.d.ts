@@ -71,7 +71,6 @@ export interface Core {
   IDS: Id[]; STARTERS: Id[]; ROT_ZONES: Zone[]; BENCH: Pt; NAME_MAX: number;
   VIEW: { x0: number; y0: number; x1: number; y1: number };
   FRONT_LANES: LaneCode[]; BACK_LANES: LaneCode[];
-  I18N: Record<Lang, Record<string, string>>;
   PARTS: string[];
   normStep(step: number): number;
   roleOfId(id: Id): string;
@@ -102,7 +101,6 @@ export interface Core {
   setupSummary(setup: Setup): Record<string, string | number>;
   quizQuestion(store: Store, rnd: () => number, who: string): QuizQuestion;
   quizCheck(store: Store, q: QuizQuestion, p: Pt): QuizResult;
-  t(lang: Lang, key: string, params?: Record<string, unknown>): string;
 }
 declare const VB: Core;
 export default VB;

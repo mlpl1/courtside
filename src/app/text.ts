@@ -1,10 +1,14 @@
 // Texts in the page's language. They read the store, so anything shown with them follows a language or name change.
+import { translator, missingKeyAsPath } from '@solid-primitives/i18n';
 import VB from '../core.js';
-import type { Id, Pair, Script } from '../core.js';
+import type { Id, Lang, Pair, Script } from '../core.js';
 import { store } from './state.ts';
+import { catalogs, fill, type Catalog } from './i18n/catalogs.ts';
 
-export const lang = (): 'en' | 'it' => store.lang || ((navigator.language || 'en').toLowerCase().indexOf('it') === 0 ? 'it' : 'en');
-export const t = (key: string, params?: Record<string, unknown>): string => VB.t(lang(), key, params);
+export const lang = (): Lang => store.lang || ((navigator.language || 'en').toLowerCase().indexOf('it') === 0 ? 'it' : 'en');
+// The catalog follows lang(), which reads the store, so every text shown through t() updates on a language change.
+const typed = translator((): Catalog => catalogs[lang()], fill, missingKeyAsPath);
+export const t = typed as unknown as (key: string, params?: Record<string, unknown>) => string;   // typed keys: next step
 export const code = (id: Id): string => t('code.' + id);
 export const nameOf = (id: Id): string => store.names[id] || code(id);                 // how a player is called in sentences
 export const rotName = (step: number): string => t('rot', { z: VB.ROT_ZONES[VB.normStep(step)] });

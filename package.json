@@ -21,6 +21,7 @@
   },
   "type": "module",
   "dependencies": {
+    "@solid-primitives/i18n": "^3.0.1",
     "@solidjs/web": "^2.0.4",
     "solid-js": "^2.0.4"
   }
