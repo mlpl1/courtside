@@ -49,7 +49,13 @@ It is not fixed during the port and not counted against the new build.
 - The output still works from `file://` (the browser suite opens `dist/index.html` that way) and on GitHub Pages
   under `/courtside/`.
 - Titillium Web 400/600/700 (latin, woff2) is inlined as data URLs with the licence note, as today.
-- The Claude viewer hot-reload hooks (`window.claude.hot.snapshot` / `ready`) keep working; `render.mjs` tests them.
+- GitHub Pages is the only deployment that matters (Michele). The old Claude-artifact copy is not maintained and is
+  not republished at cutover. The viewer hot-reload hooks (`window.claude.hot.snapshot` / `ready`) are kept for the
+  port only because `render.mjs` checks them and they cost a few lines (Claude's call); they and that check can be
+  removed together after the port.
+- Browsers (Michele): no one needs iOS older than 14. Build target `es2020` + `safari14` (Claude's call; Vite's
+  default is newer). No WebKit test run; the suite stays on Chromium. Fallbacks for pre-14 Safari
+  (`MediaQueryList.addListener`) may be dropped; the `Intl.ListFormat` and `ResizeObserver` guards stay.
 - The DOM contract the browser suite relies on is kept exactly: ids (`#court`, `#verdict`, `#stageText`,
   `#stageTitle`, `#badge`, `#scoreUs`, `#scoreThem`, `#rots`, `#scen`, `#serveSwitch`, `#scrub`, `#btnPlay/Prev/Next`,
   `#btnUs/Them/Undo`, `#nav`, `#tab-*`, `#langBtn`, `#sheet-*`, `#log`, `#name-*`, `#serve-free/order/old`,
