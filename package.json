@@ -2,10 +2,26 @@
   "name": "courtside",
   "private": true,
   "scripts": {
-    "test": "node --test test/*.test.js",
-    "build": "node build.js"
+    "test": "tsc --noEmit && node --conditions=browser --test test/*.test.js",
+    "typecheck": "tsc --noEmit",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "render": "node test/render.mjs"
   },
   "devDependencies": {
-    "@fontsource/titillium-web": "^5.3.0"
+    "@babel/core": "^7.29.17",
+    "@fontsource/titillium-web": "^5.3.0",
+    "@solidjs/babel-plugin": "^2.0.3",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "playwright": "^1.65.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-singlefile": "^2.3.4"
+  },
+  "type": "module",
+  "dependencies": {
+    "@solidjs/web": "^2.0.4",
+    "solid-js": "^2.0.4"
   }
 }

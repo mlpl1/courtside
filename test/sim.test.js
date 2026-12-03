@@ -1,7 +1,6 @@
-'use strict';
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const VB = require('../src/core.js');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import VB from '../src/core.js';
 
 const SET = { libero: true, liberoZone: 5, serveMode: 'free', lines: true, target: 25 };
 function rng(seed) {

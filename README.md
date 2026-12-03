@@ -17,16 +17,23 @@ The tactical defaults (four passers, setter target, attack lanes, defence) are l
 
 ## Develop
 
-Requires Node 22.
+Requires Node 22 or newer.
 
 ```bash
-npm install          # fetches the Titillium Web font that gets inlined
-npm run build        # writes dist/index.html and index.html
-npm test             # 70 unit tests: rules, rotation, libero, 500 simulated sets, setup codes
-node test/render.mjs # browser checks with Playwright and Chrome (paths at the top of the file)
+npm install          # also fetches the Titillium Web font that gets inlined
+npm run dev          # dev server at http://localhost:5173/, reloads on save (`npm run dev -- --host` to open it from a phone)
+npm run build        # Vite writes dist/index.html and copies it to index.html
+npm test             # type check, then the unit tests: rules, rotation, libero, simulated sets, setup codes, store, build
+npm run render       # browser checks and screenshots in shots/board/ (Playwright)
 ```
 
-Source: `src/core/` holds the rules, rally scripts, match logic, setup codes and texts; `src/ui/` the board. Rebuild after any change and commit the new `index.html`.
+`npm run render` uses Playwright's own Chromium; run `npx playwright install chromium` once, or set `CHROME_PATH`
+to another Chrome. `PAGE` picks the HTML file to check and `LABEL` the output folder. To compare two runs:
+`node test/diff-results.mjs docs/superpowers/baseline-results.json shots/board/results.json`.
+
+Source: `src/core/` holds the rules, rally scripts, match logic, setup codes and texts (plain JavaScript, typed by
+`src/core.d.ts`); `src/app/` the board, in SolidJS and TypeScript; `src/styles.css` the look. Rebuild after any
+change and commit the new `index.html`.
 
 ## Publish on GitHub Pages
 

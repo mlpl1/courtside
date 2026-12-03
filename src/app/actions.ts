@@ -1,0 +1,96 @@
+// What the buttons, keys and sheets do. Each action changes the store or the UI state and tells the engine
+// whether the rally on screen changed (changeScript) or only its details (refreshScript).
+import { snapshot as plain } from 'solid-js';
+import VB from '../core.js';
+import type { Id, LogEntry, Scenario } from '../core.js';
+import type { SheetName } from './types.ts';
+import { store, mutate, save } from './state.ts';
+import { ui, setUi, isWide } from './uiState.ts';
+import { changeScript, resetTimeline, showHint, kick } from './engine.ts';
+import { t, nameOf, lang } from './text.ts';
+
+export function logLine(e: LogEntry): string {
+  let s = t('log.' + e.code, { rot: t('rot', { z: e.rot }), server: nameOf(e.server), us: e.us, them: e.them });
+  if (e.libero === 'out') s += ' ' + t('log.libOut', { server: nameOf(e.server) });
+  if (e.libero === 'in' && e.libFor) s += ' ' + t('log.libIn', { mb: nameOf(e.libFor) });
+  return s;
+}
+
+export function recordRally(weWin: boolean): void {
+  const e = mutate(s => VB.rally(s.match, weWin, s.set));
+  if (!e) return;
+  mutate(s => { s.view.scenario = 'start'; });
+  changeScript();
+  // the reason for the rotation (or for none) shows under the court
+  if (VB.setOver(store.match)) showHint(t(store.match.us > store.match.them ? 'log.setwon' : 'log.setlost', { us: e.us, them: e.them }) + ' ' + t('set.next'), 8000);
+  else showHint(logLine(e), 3600);
+}
+export function undoRally(): void {
+  if (!mutate(s => VB.undo(s.match))) return;
+  mutate(s => { s.view.scenario = 'start'; });
+  changeScript();
+}
+export function setStep(step: number): void { mutate(s => { s.match.step = ((step % 6) + 6) % 6; }); changeScript(); }
+export function toggleServe(): void { mutate(s => { s.match.weServe = !s.match.weServe; }); changeScript(); }
+export function chooseScenario(sc: Scenario): void {
+  mutate(s => {
+    const v = s.view;
+    if (sc === 'attack' && v.scenario === 'attack') v.side = ({ R: 'C', C: 'L', L: 'R' } as const)[v.side];   // tapping again moves their attack along the net
+    v.scenario = sc;
+  });
+  changeScript();
+}
+export function setLang(l: 'en' | 'it'): void { mutate(s => { s.lang = l; }); save(); kick(); }
+export const toggleLang = (): void => setLang(lang() === 'it' ? 'en' : 'it');
+
+/* ---------- sheets ---------- */
+export function leaveQuiz(): void { setUi(u => { u.quiz.on = false; u.quiz.q = null; u.quiz.p = null; u.quiz.res = null; }); }
+export function showSheet(name: SheetName | null): void {
+  const wasQuiz = ui.quiz.on && name !== 'quiz';
+  setUi(u => { u.sheet = name; });
+  if (wasQuiz) { leaveQuiz(); changeScript(false); }
+}
+export function closeSheet(): void { if (!isWide() && ui.sheet) showSheet(null); }
+export function toggleSheet(name: SheetName): void { if (!isWide() && ui.sheet === name) showSheet(null); else showSheet(name); }
+export function onWide(wide: boolean): void {
+  if (wide && !ui.sheet) showSheet('rally');
+  else if (!wide && ui.sheet && !ui.quiz.on) showSheet(null);
+}
+
+// A destructive button asks to be tapped again within 4 s.
+export function armed(name: string): boolean {
+  if (ui.armed === name) { setUi(u => { u.armed = null; }); return true; }
+  setUi(u => { u.armed = name; });
+  setTimeout(() => { if (ui.armed === name) setUi(u => { u.armed = null; }); }, 4000);
+  return false;
+}
+
+/* ---------- quiz ---------- */
+export function quizNext(): void {
+  const prev = ui.quiz.q ? { ...ui.quiz.q } : null;
+  let q = VB.quizQuestion(plain(store), Math.random, ui.quiz.who);
+  for (let i = 1; i < 6 && prev && q.step === prev.step && q.weServe === prev.weServe && q.id === prev.id; i++) q = VB.quizQuestion(plain(store), Math.random, ui.quiz.who);
+  setUi(u => { u.quiz.q = q; u.quiz.p = null; u.quiz.res = null; });
+  resetTimeline();
+}
+export function quizStart(): void { setUi(u => { u.quiz.on = true; u.quiz.right = 0; u.quiz.total = 0; }); quizNext(); }
+export function quizCheck(): void {
+  const q = ui.quiz;
+  if (!q.p || !q.q) { showHint(t('quiz.place')); return; }
+  const res = VB.quizCheck(plain(store), { ...q.q }, [q.p[0], q.p[1]]);
+  setUi(u => { u.quiz.res = res; u.quiz.total++; if (res.ok) u.quiz.right++; });
+  kick();
+}
+export function quizStop(): void { leaveQuiz(); changeScript(false); }
+
+/* ---------- team ---------- */
+export function setName(id: Id, raw: string): void {
+  const v = VB.cleanName(raw);
+  mutate(s => { if (v) s.names[id] = v; else delete s.names[id]; });
+  save(); kick();
+}
+export function resetAll(): void {
+  const d = VB.defaultStore();
+  mutate(s => { s.names = {}; s.set = d.set; s.wf = {}; s.pat = {}; s.lanes = {}; });
+  changeScript();
+}
