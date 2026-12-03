@@ -575,7 +575,7 @@
     "MB2"
    ],
    "q1": {
-    "q": "S5, we receive: where does MB2 stand at the whistle?",
+    "q": "S3, we serve: where does MB2 stand at the whistle?",
     "checkOff": true,
     "dim": "none"
    }
@@ -593,7 +593,7 @@
   "name": "quiz: checking reveals everyone, marks the team spot and gives a verdict",
   "ok": true,
   "detail": {
-   "res": "Positional fault. S (zone 5) has both feet in front of MB2 (zone 4). S must be level with MB2 or behind.",
+   "res": "Legal, but the team's spot is 4.2 m away. It is the dashed circle.",
    "score": "0 right out of 1",
    "ghost": 1
   }
@@ -1505,5 +1505,42 @@
   "name": "rapid: pucks settle on the last rotation tapped during a glide",
   "ok": true,
   "detail": []
+ },
+ {
+  "name": "load 390 px: pucks start on the spots the core gives",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "load 1280 px: pucks start on the spots the core gives",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "drag: a whistle puck can be moved and stays where it is dropped",
+  "ok": true,
+  "detail": {
+   "target": [
+    2.2,
+    0.9
+   ],
+   "after": [
+    2.21,
+    0.9
+   ],
+   "wf": {
+    "0sB": {
+     "OH1": [
+      2.21,
+      0.9
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "drag: the Rally sheet is not rebuilt while a puck is dragged",
+  "ok": true,
+  "detail": true
  }
 ]

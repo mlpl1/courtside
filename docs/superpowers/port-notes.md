@@ -14,6 +14,8 @@ Failing on legacy:
 |---|---|---|
 | `360 px, it: every sentence and title under the court fits with the longest names` | app | The Italian fault sentence `v.fault.row` with 14-character names (163 characters) overflows the strip under the court at 360 px on this Chromium. The ledger recorded 178/178 on system Chrome elsewhere, so it depends on the browser's text layout, but the text really is clipped here. Left as is; same result expected on the new build. |
 
+Refreshed after the UI port with the three checks added in Tasks 6–10 (`load`, `drag`, `probe`): legacy **184/185**, same single failure.
+
 ## Found during the port
 
 _Behaviour that looks like a bug in the legacy app. Not fixed in the port; offered for issue #1 at the end._
@@ -28,3 +30,9 @@ _Behaviour that looks like a bug in the legacy app. Not fixed in the port; offer
 - `test/core.test.js`, `test/sim.test.js`, `test/build.test.js`, `test/render.mjs`: `import` instead of `require` (the core is an ES module now); `build.test.js` runs `build-legacy.cjs`.
 - `test/build.test.js`: the three build checks run for both builds (`legacy` → `dist/index.html`, `solid` → `dist/solid/index.html`). The inline script is found with a regex (Vite writes `<script type="module" crossorigin>`), and its syntax is checked with `node --check` on a temporary `.mjs` file instead of `new Function` (module code). The checks themselves are unchanged.
 - Fonts under Vite: `src/app/fonts.css` points at the three woff2 files in `@fontsource/titillium-web`; Vite inlines them as data URLs (`assetsInlineLimit` 1 MB). Written without quotes inside `url(…)` so the build output matches `url(data:font/woff2;base64,`.
+- `test/render.mjs`: three more checks (pass on legacy): `load` (pucks start on the spots the core computes, phone and laptop), `drag` (a whistle puck moves and is saved), `probe` (the Rally sheet's buttons are the same DOM nodes during a drag).
+- `test/state.test.js` imports `src/app/state.ts` directly (Node 26 strips TypeScript types).
+
+## TypeScript
+
+Michele asked for TypeScript during Task 5. The app (`src/app/`) is strict TypeScript (`.ts`/`.tsx`), checked by `tsc --noEmit` as the first step of `npm test`. The core stays JavaScript; `src/core.d.ts` types the parts the UI uses.

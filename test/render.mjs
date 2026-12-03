@@ -693,6 +693,44 @@ if (want('rapid')) await section('rapid', async () => {
   await a.ctx.close(); await b.ctx.close();
 });
 
+/* ================= pucks start where the core puts them ================= */
+if (want('load')) await section('load', async () => {
+  for (const [w, h, mobile] of [[390, 740, true], [1280, 800, false]]) {
+    const { ctx, page } = await open({ w, h, mobile });
+    const S = VB.defaultStore(), cur = VB.buildScript(S, { step: 0, weServe: true, ...S.view });
+    const off = [];
+    for (const id of VB.IDS) {
+      const want = cur.L.court.includes(id) ? cur.poses[0][id].p : cur.bench[id];
+      const got = (await puck(page, id)).p;
+      if (want && !near(got, want, 0.01)) off.push({ id, want, got });
+    }
+    check(`load ${w} px: pucks start on the spots the core gives`, off.length === 0, off);
+    await ctx.close();
+  }
+});
+
+/* ================= dragging a puck at the whistle ================= */
+if (want('drag')) await section('drag', async () => {
+  const { ctx, page } = await open({ w: 390, h: 740, mobile: true });
+  const p = (await puck(page, 'OH1')).p, target = [p[0] + 1, p[1]];
+  await dragPuckTo(page, 'OH1', target);
+  await sleep(300);
+  const after = (await puck(page, 'OH1')).p, wf = (await saved(page) || {}).wf || {};
+  check('drag: a whistle puck can be moved and stays where it is dropped', near(after, target, 0.05) && Object.keys(wf).length === 1, { target, after, wf });
+  await ctx.close();
+});
+
+/* ================= the Rally sheet is not rebuilt while a puck moves ================= */
+if (want('probe')) await section('probe', async () => {
+  const { ctx, page } = await open({ w: 1280, h: 800, mobile: true });
+  await page.evaluate(() => { document.querySelector('#sheet-rally button').__probe = 1; });
+  const p = (await puck(page, 'OH1')).p;
+  let kept = null;
+  await dragPuckTo(page, 'OH1', [p[0] + 1, p[1]], { during: async () => { kept = await page.evaluate(() => [...document.querySelectorAll('#sheet-rally button')].some(b => b.__probe === 1 && b.isConnected)); } });
+  check('drag: the Rally sheet is not rebuilt while a puck is dragged', kept === true, kept);
+  await ctx.close();
+});
+
 await browser.close();
 fs.writeFileSync(path.join(shots, 'results.json'), JSON.stringify(results.map(({ name, ok, detail }) => ({ name, ok, detail })), null, 1));
 const failed = results.filter(r => !r.ok);
