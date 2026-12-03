@@ -12,11 +12,12 @@
 
 ## Global Constraints
 
-- Exact port: no visual or behavioural change. Anything that looks like a bug is appended to `docs/superpowers/port-notes.md` under "Found during the port", not fixed.
+- Exact port: no visual or behavioural change. Anything that looks like a bug is appended to `docs/superpowers/port-notes.md` under "Found during the port", not fixed. At the end that list is offered to Michele for posting on issue #1 (posting is Michele's call).
 - Output: one self-contained `index.html`, exactly one inline `<script>`, no `src=`/`href=` to scripts or stylesheets, no `fetch(`/`XMLHttpRequest`/`WebSocket`/`@import`, under 600 KB, works from `file://`.
 - Font: Titillium Web 400/600/700, latin, **woff2 only**, inlined as `url(data:font/woff2;base64,…)`, with the licence note kept as a `/*! … */` comment.
 - Persisted data stays compatible: localStorage key `vrb3`, store shape `v: 1` from `VB.defaultStore()`, setup codes `vrb…`, `#hash` links.
 - DOM contract (ids, classes, attributes) as listed under "Constraints" in the spec. `data-act`/`data-v` stay on sheet buttons as plain attributes.
+- Vite config pins `build.cssMinify: false` (the build tests match `@media (prefers-color-scheme: dark)` and `[data-theme="light"]` literally; the CSS is small).
 - Build target `['es2020', 'safari14']`. Keep the `Intl.ListFormat` and `ResizeObserver` guards; `MediaQueryList.addListener` fallback may go.
 - Keep the `window.claude.hot` snapshot/ready hooks (one browser check tests them).
 - Tests may change only for mechanics (how a file is loaded, located or parsed), never for what the user sees or can do. Every such edit is listed in `docs/superpowers/port-notes.md` under "Test mechanics changes".
@@ -25,10 +26,10 @@
 ## Review Focus
 
 1. **Data saved by the live (legacy) app**: a returning user's names, formations, lanes and score load unchanged in the new build. Task 1 captures a real legacy store as a fixture; Task 4 tests loading it.
-2. **Keyboard focus after using a sheet control**: legacy rebuilt the sheet and put focus back on the control just used. The new build must also keep focus on it, so keyboard users don't lose their place. Task 1 adds a browser check (passing on legacy); it gates Task 9.
-3. **Reduced motion** (`prefers-reduced-motion: reduce`): steps are instant (1 ms segments, 800 ms hold) and there is no glide between rallies. Task 1 adds a browser check (passing on legacy); it gates Task 6.
-4. **Rapid input during a glide**: tapping rotations quickly while pucks are still gliding must end with every puck at the new rally's whistle spots, with no puck stuck mid-way. Task 1 adds a browser check; it gates Task 6.
-5. **Dragging cost on a phone**: every pointer move rewrites the store. Only the dragged puck's position and the overlays may update, with no sheet re-render per move. Task 7 tests that the Rally sheet's DOM nodes are the same objects before and after a drag.
+2. **Keyboard focus after using a sheet control**: legacy rebuilt the sheet and put focus back on the control just used. The new build must also keep focus on it, so keyboard users don't lose their place. Task 1 adds a browser check (passing on legacy); it gates Task 10.
+3. **Reduced motion** (`prefers-reduced-motion: reduce`): steps are instant (1 ms segments, 800 ms hold) and there is no glide between rallies. Task 1 adds a browser check (passing on legacy); it gates Task 8.
+4. **Rapid input during a glide**: tapping rotations quickly while pucks are still gliding must end with every puck at the new rally's whistle spots, with no puck stuck mid-way. Task 1 adds a browser check; it gates Task 8.
+5. **Dragging cost on a phone**: every pointer move rewrites the store. Only the dragged puck's position and the overlays may update, with no sheet re-render per move. Task 10 adds a browser check that the Rally sheet's buttons are the same DOM nodes during a drag.
 
 ---
 
@@ -59,7 +60,7 @@ src/app/Nav.jsx                  tabs + language button
 src/app/keyboard.js              document keydown shortcuts
 src/app/actions.js               user actions shared by controls and sheets (rally, undo, sheets, quiz, share, reset)
 src/app/hash.js                  checkHash(), banner actions
-src/app/sheets/Sheets.jsx        five <section class="sheet"> + shared bits (Field, Seg, Chips, Btn, Toggle, SheetHead)
+src/app/sheets/Sheets.jsx        five <section class="sheet">, mount policy + shared bits (Field, Seg, Chips, Btn, Toggle, SheetHead)
 src/app/sheets/{Rally,Score,Team,Quiz,Rules}.jsx
 test/render.mjs                  PAGE/LABEL env, playwright from devDeps, results JSON
 test/diff-results.mjs            compares two results JSON files
@@ -82,7 +83,7 @@ npm scripts (final names, introduced in Tasks 2–3):
 ### Task 1: Browser-suite baseline on this machine
 
 **Files:**
-- Modify: `test/render.mjs:1-40` (loading, launch, output) and add three checks
+- Modify: `test/render.mjs` (header, `open()`, the section blocks, the end of the file) and add three checks
 - Create: `test/diff-results.mjs`, `test/fixtures/legacy-store.json`, `docs/superpowers/port-notes.md`
 - Modify: `package.json` (devDependency `playwright@1.65.2`)
 
@@ -96,7 +97,8 @@ npm scripts (final names, introduced in Tasks 2–3):
   - Section `focus`, phone 390×740, check `focus: a sheet control keeps keyboard focus after it is used`. Open the Rally sheet in the attack scenario, `focus()` the first `[data-act="lane"]` button, press Enter, wait 350 ms, and assert `document.activeElement` has the same `data-act` and `data-v`.
   - Section `reduced motion`, a context with `reducedMotion: 'reduce'`, check `reduced motion: next stage lands at once`. Press `#btnNext`, wait 120 ms, and assert `#scrub` value is `1`.
   - Section `rapid`, phone, check `rapid: pucks settle on the last rotation tapped during a glide`. Tap `#rots button[data-step="1"]`, then `2`, `3`, `4`, 60 ms apart, and wait 1200 ms. Assert every puck shown is within 0.05 m of its position after a fresh load with `store.match.step = 4`, which you get by opening a second page and tapping step 4 once.
-- [ ] **Step 4:** Write `test/diff-results.mjs` per the interface.
+- [ ] **Step 3b:** Make partial runs report instead of crash: set `ctx.setDefaultTimeout(4000)` in `open()` (and on the other contexts), and wrap each `if (want(...)) { … }` section body in `try { … } catch (e) { check(`<section>: section crashed`, false, String(e).slice(0, 200)); }` closing any open context in `finally`. Make check names unique: if `check()` sees a name it already recorded, it appends ` #2`, ` #3`, … in order.
+- [ ] **Step 4 (👤 Michele writes):** `test/diff-results.mjs`. Claude prepares the file with argument parsing, JSON loading and output; Michele writes the 5–10 line comparison `newFailures(oldResults, newResults) -> string[]`. The choices are what counts as a regression: a check missing from the new run, a check that only exists in the new run, a check that failed in both runs.
 - [ ] **Step 5:** `npm run build:legacy` (or `node build.js` until Task 2 renames it), then `LABEL=legacy node test/render.mjs`. Expected: it finishes and writes `shots/legacy/results.json`. Record the totals and every failing check in `port-notes.md` under "Baseline". Classify each failure as **machine** (browser or fonts; fix it in the tooling now and re-run) or **app** (list it, leave it).
 - [ ] **Step 6:** Capture the fixture. In a scratch Playwright script against the legacy build: set names `S=Marta`, `OH1=Gio`, score 3 rallies won and 1 lost, switch to attack scenario side L, change one lane, drag one whistle puck. Then save `JSON.parse(localStorage.vrb3)` to `test/fixtures/legacy-store.json`.
 - [ ] **Step 7:** Copy `shots/legacy/results.json` to `docs/superpowers/baseline-results.json` so the baseline is versioned (`shots/` is gitignored). Commit: `test: run the browser suite locally and record the legacy baseline`.
@@ -108,6 +110,7 @@ npm scripts (final names, introduced in Tasks 2–3):
 - Modify: `src/core.js` → ES module: static imports in the order `rules, play, match, setup, i18n`; `VB.PARTS = [...]`; `export default VB`
 - Rename: `build.js` → `build-legacy.cjs`, which turns each part's leading `export default function` into `module.exports = function` before wrapping (one `.replace(/^export default /m, 'module.exports = ')`)
 - Modify: `package.json` (`"type": "module"`, scripts `test`, `build:legacy`, `render`)
+- Modify: `test/render.mjs` (`require('../src/core.js')` → `import VB from '../src/core.js'`; drop `createRequire` if unused)
 - Modify: `test/core.test.js`, `test/sim.test.js`, `test/build.test.js` → `import` syntax; `build.test.js` uses `fileURLToPath(new URL('..', import.meta.url))` and runs `build-legacy.cjs`
 
 - [ ] **Step 1:** Convert the three test files to ESM imports. Run `npm test`. Expected: FAIL, because `src/core.js` is still CommonJS.
@@ -120,11 +123,11 @@ npm scripts (final names, introduced in Tasks 2–3):
 
 **Files:**
 - Modify: `package.json`: devDependencies `vite@^8.4.1`, `vite-plugin-solid@2.11.17`, `vite-plugin-singlefile@2.3.4`; dependency `solid-js@1.9.20`; script `build`
-- Create: `vite.config.js`, `src/app/index.html`, `src/app/fonts.css`, `src/app/main.jsx` (renders `<div class="app" id="app"></div>` for now)
+- Create: `vite.config.js`, `src/app/index.html`, `src/app/fonts.css`, `src/app/main.jsx` (imports `VB` from `../core.js` and renders `<div class="app" id="app"><h1 id="appTitle">{VB.t('en', 'title')}</h1></div>` for now, so the bundle includes the core and passes the `js.length > 20000` check)
 - Modify: `test/build.test.js` → run the three existing tests once per build (`dist/index.html` from `build:legacy`, `dist/solid/index.html` from `build`)
 
 **Interfaces:**
-- Produces: `npm run build` → `dist/solid/index.html`. `vite.config.js` settings: `root: 'src/app'`, `build.outDir: '../../dist/solid'`, `emptyOutDir: true`, `build.target: ['es2020', 'safari14']`, `build.modulePreload: { polyfill: false }` (the polyfill contains `fetch(`), plugins `[solid(), viteSingleFile()]`.
+- Produces: `npm run build` → `dist/solid/index.html`. `vite.config.js` settings: `root: 'src/app'`, `build.outDir: '../../dist/solid'`, `emptyOutDir: true`, `build.target: ['es2020', 'safari14']`, `build.modulePreload: { polyfill: false }` (the polyfill contains `fetch(`), `build.cssMinify: false`, plugins `[solid(), viteSingleFile()]`.
 
 - [ ] **Step 1:** Make `build.test.js` loop over both builds. Change the mechanics: find the script with `/<script\b[^>]*>([\s\S]*)<\/script>/`, and check validity by writing it to a temporary `.mjs` file and running `node --check` on it, instead of `new Function`. Run `npm test`. Expected: the `dist/solid` cases FAIL (no build yet).
 - [ ] **Step 2:** Add the dependencies, `vite.config.js`, `index.html` (copy the `<head>` of `src/index.template.html` minus the CSS/JS placeholders; `main.jsx` imports `./fonts.css` then `../styles.css`), and `fonts.css`. Its `@font-face` rules point at `@fontsource/titillium-web/files/titillium-web-latin-{400,600,700}-normal.woff2`. Set `font-display: swap` and keep the licence comment as `/*! … */`.
@@ -141,12 +144,12 @@ npm scripts (final names, introduced in Tasks 2–3):
   - `store`: Solid store proxy, shape `VB.defaultStore()`
   - `mutate(fn: (draft) => void): void`, which is `setStore(produce(fn))`
   - `replaceStore(data: object): void` (whole-store reset, used by load and reset-all)
-  - `loadStore(snapshot?: object): void`, same rules as legacy `loadStore` in `src/ui/00-base.js:24-33`
+  - `loadStore(snapshot?: object): void`, same rules as legacy `loadStore` in `src/ui/00-base.js`
   - `save(): void` (200 ms debounce) and `saveNow(): void`
   - `storageOk(): boolean`
   - `snapshot(): object` (plain JSON copy via `unwrap`)
-- Produces (`text.js`): `lang()`, `t(key, params)`, `code(id)`, `nameOf(id)`, `rotName(step)`, `phaseName(weServe)`, `listOf(items)`, `metres(v)`. Same behaviour as `src/ui/00-base.js:47-63`, but reactive because they read `store`.
-- Produces (`uiState.js`): `ui` store `{ sheet: null|'rally'|'score'|'team'|'quiz'|'rules', quiz: {on, who, q, p, res, right, total}, newSet: {step:0, weServe:true, target:25}, imp: {text:'', res:null, done:false}, armed: null, pending: null }`, `setUi`, and `isWide()` (signal from the `matchMedia` query in `src/ui/00-base.js:5`).
+- Produces (`text.js`): `lang()`, `t(key, params)`, `code(id)`, `nameOf(id)`, `rotName(step)`, `phaseName(weServe)`, `listOf(items)`, `metres(v)`. Same behaviour as the functions of the same names in `src/ui/00-base.js`, but reactive because they read `store`.
+- Produces (`uiState.js`): `ui` store `{ sheet: null|'rally'|'score'|'team'|'quiz'|'rules', quiz: {on, who, q, p, res, right, total}, newSet: {step:0, weServe:true, target:25}, imp: {text:'', res:null, done:false}, armed: null, pending: null }`, `setUi`, and `isWide()` (signal from the `wide` `matchMedia` query in `src/ui/00-base.js`).
 
 - [ ] **Step 1:** Write `test/state.test.js`. It sets a `globalThis.localStorage` stub, imports `state.js`, and runs these tests:
   - `loads a store saved by the legacy app`: put `legacy-store.json` under `vrb3`, call `loadStore()`, and expect `snapshot()` to deep-equal `VB.sanitizeStore(fixture)`.
@@ -167,8 +170,8 @@ npm scripts (final names, introduced in Tasks 2–3):
 **Interfaces:**
 - Consumes: Task 4 modules.
 - Produces: `App` renders the full `#app` tree of `src/index.template.html` with the same ids, classes and nesting. Elements that later tasks fill in render as empty placeholders with their final ids.
-- Produces: `Court` props `{ onReady(refs) }`. `refs = { svg, layers: {region, lines, routes, ghost, pucks, ball}, nodes: {[id]: {g, ring, shadow, disc, footL, footR, label, name, zb, zt}}, ballG, ballShadow, courtText: {them, zone, bench} }`. The static drawing and attributes are as in `src/ui/10-court.js:20-73`. Puck code, name, zone text and `aria-label` are reactive JSX. Zone text and the bench label read `script()` from Task 6, so until then they render empty.
-- Produces: `applyScale(refs, wrapEl)` in `geometry.js`, returning `{ scale, R, hitR, ballR }`. Same sizing as `10-court.js:79-101`.
+- Produces: `Court` props `{ onReady(refs) }`. `refs = { svg, layers: {region, lines, routes, ghost, pucks, ball}, nodes: {[id]: {g, ring, shadow, disc, footL, footR, label, name, zb, zt}}, ballG, ballShadow, courtText: {them, zone, bench} }`. The static drawing and attributes are as in `buildCourt` in `src/ui/10-court.js`. Puck code, name, zone text and `aria-label` are reactive JSX. Zone text and the bench label read `script()` from Task 6, so until then they render empty.
+- Produces: `applyScale(refs, wrapEl)` in `geometry.js`, returning `{ scale, R, hitR, ballR }`. Same sizing as `applyScale` in `src/ui/10-court.js`.
 - Produces: `toast(text, ms?)` and `showToast` state in `App`.
 
 - [ ] **Step 1:** Build the shell and the static court. `npm run build`.
@@ -187,25 +190,23 @@ npm scripts (final names, introduced in Tasks 2–3):
   - signals: `script()` (the current `VB.buildScript` result), `stage()` (rounded stage index), `playing()`, `info()` (`{state, badge, title, text}` with an equality check on all four fields), `version()`
   - actions: `changeScript(glide = true)` (700 ms glide), `refreshScript()` (450 ms, keeps stage), `setPlaying(on)`, `goStage(i)`, `showHint(text, ms = 2400)`, `scrubTo(t)`, `kick()`
   - for drag: `timeline` (plain object `{t, play, tween, morph, drag}`), `drawn` (current puck positions), `rebuild()`
-- Produces (`draw.js`): `draw(now, refs, ctx)`, which ports `draw`, `drawPairs`, `drawRegion`, `drawRoutes`, the ghost and the ball from `src/ui/10-court.js:190-320`. It returns the overlap result so the engine can compute `info()` with `infoModel` (also ported into `draw.js`).
+- Produces (`draw.js`): `draw(now, refs, ctx)`, which ports `draw`, `drawPairs`, `drawRegion`, `drawRoutes`, the ghost and the ball from `src/ui/10-court.js`. It returns the overlap result so the engine can compute `info()` with `infoModel` (also ported into `draw.js`).
 
 - [ ] **Step 1:** Implement the engine and draw. Text that depends on the stage (`stageTitle`, `stageText`) goes in `text.js` as functions of `(script, stageId)`.
-- [ ] **Step 2:** `npm run build && PAGE=dist/solid/index.html LABEL=solid node test/render.mjs "reduced motion" && PAGE=dist/solid/index.html LABEL=solid node test/render.mjs rapid`. Expected: both PASS.
+- [ ] **Step 2:** Add browser check `load: pucks start on the same spots as legacy` (section `load`, phone 390×740 and laptop 1280×800, passing on legacy). After `open()` with a fresh store, compute the expected spots in the test with `const S = VB.defaultStore(); const cur = VB.buildScript(S, { step: 0, weServe: true, ...S.view })`, and assert that every court puck is within 0.01 m of `cur.poses[0][id].p` and every benched puck is within 0.01 m of `cur.bench[id]`. Run it on legacy first, then: `npm run build && PAGE=dist/solid/index.html LABEL=solid node test/render.mjs load`. Expected: PASS.
 - [ ] **Step 3:** Commit: `feat(app): timeline engine and court drawing`.
 
 ### Task 7: Dragging
 
 **Files:**
 - Create: `src/app/court/drag.js` (port of `src/ui/30-drag.js`, attached in `Court`'s `onMount`, removed in `onCleanup`)
-- Modify: `test/render.mjs`: add check `drag: the Rally sheet is not rebuilt while a puck is dragged` (section `laptop`, also passing on legacy). With the laptop layout (Rally sheet open beside the court), tag the first `#sheet-rally button` with a property (`el.__probe = 1`), drag `OH1` at the whistle, and in `touchDrag`'s `during` callback (before the finger lifts) assert the same element is still in the document with the property set.
 
 **Interfaces:**
 - Consumes: `timeline`, `drawn`, `rebuild`, `showHint`, `setPlaying` (Task 6); `mutate` with `VB.setWhistle` / `VB.setAnchor` / `VB.clampWhistle`.
 
-- [ ] **Step 1:** Add the probe check. Run it on legacy. Expected: PASS (legacy rebuilds the sheet only when the finger lifts, which the check does not cover).
-- [ ] **Step 2:** Implement `drag.js`.
-- [ ] **Step 3:** `npm run build && PAGE=dist/solid/index.html LABEL=solid node test/render.mjs "phone light"` and `… laptop`. Expected: every drag check, including the probe, passes. Checks that need controls or sheets may still fail.
-- [ ] **Step 4:** Commit: `feat(app): drag pucks on the court`.
+- [ ] **Step 1:** Implement `drag.js`.
+- [ ] **Step 2:** Add browser check `drag: a whistle puck can be moved and stays where it is dropped` (section `drag`, phone, passing on legacy): `dragPuckTo(page, 'OH1', [p[0] + 1, p[1]])` from its load position, then assert `puck(page, 'OH1').p` is within 0.05 m of the target and `saved(page).wf` has one entry. Run it on legacy, then `npm run build && PAGE=dist/solid/index.html LABEL=solid node test/render.mjs drag`. Expected: PASS.
+- [ ] **Step 3:** Commit: `feat(app): drag pucks on the court`.
 
 ### Task 8: Controls, transport, verdict, tabs, shortcuts
 
@@ -215,29 +216,32 @@ npm scripts (final names, introduced in Tasks 2–3):
 
 **Interfaces:**
 - Consumes: engine signals and actions (Task 6), `ui`/`setUi`/`isWide` (Task 4).
-- Produces: `recordRally(weWin)`, `undoRally()`, `showSheet(name|null)`, `closeSheet()` in `src/app/actions.js`, with behaviour from `src/ui/40-panels.js:203-215, 216-224, 175-185`. Later sheets use these.
+- Produces: `recordRally(weWin)`, `undoRally()`, `showSheet(name|null)`, `closeSheet()` in `src/app/actions.js`, with behaviour from the functions of the same names in `src/ui/40-panels.js`. Later sheets use these.
 - Behaviour to port exactly:
   - tapping the attack scenario again cycles the side R→C→L
   - the verdict strip opens and closes Rally on a phone only
-  - `onWide` behaviour (`40-panels.js:178-183`)
+  - `onWide` and `syncSheets` behaviour (`40-panels.js`)
   - shortcut keys: ←/→ stage, ↑/↓ rotation, space play, w/l/u, Esc. They are ignored in text inputs and with modifier keys, and only Esc works during the quiz.
 
 - [ ] **Step 1:** Implement.
-- [ ] **Step 2:** `npm run build && PAGE=dist/solid/index.html LABEL=solid node test/render.mjs "phone light"` and `… laptop`. Expected: the checks that touch only these controls pass. Checks that need sheet content may still fail.
+- [ ] **Step 2:** `npm run build`, then with `PAGE=dist/solid/index.html LABEL=solid` run `node test/render.mjs "reduced motion"`, `… rapid`, `… "hot reload"`. Expected: all PASS. Then `… "phone light"` and `… laptop`: the checks that touch only these controls pass, and checks that need sheet content may still fail.
 - [ ] **Step 3:** Commit: `feat(app): transport, verdict strip, scenario/rotation/score controls and shortcuts`.
 
 ### Task 9: Sheets frame, Rules and Quiz
 
 **Files:**
-- Create: `src/app/sheets/Sheets.jsx` (five sections with the `open` class from `ui.sheet`, `#scrim` logic, the shared bits `SheetHead, Field, Seg, Chips, Btn, Toggle`, each emitting the same markup as the helpers in `40-panels.js:16-22`, including `data-act`/`data-v`/`aria-pressed`), `src/app/sheets/Rules.jsx` (with the feet figure), `src/app/sheets/Quiz.jsx`
+- Create: `src/app/sheets/Sheets.jsx` (five sections with the `open` class from `ui.sheet`, `#scrim` logic, the shared bits `SheetHead, Field, Seg, Chips, Btn, Toggle`, each emitting the same markup as `sheetHead`, `field`, `seg`, `chips`, `btn`, `toggle` in `40-panels.js`, including `data-act`/`data-v`/`aria-pressed`), `src/app/sheets/Rules.jsx` (with the feet figure), `src/app/sheets/Quiz.jsx`
 - Modify: `src/app/court/drag.js` only if the quiz tap-to-place path needs it
+
+**Mount policy (decided):** the five `<section>` elements are always in the DOM. Inside them, only the **last opened** sheet's content is mounted (`shownSheet()` = last non-null `ui.sheet`). So a closing sheet keeps its content while it slides away, and closed sheets do no work, which means no share-code recompute while dragging. Legacy keeps stale HTML in every sheet opened before; no check depends on that.
+- 👤 **Michele writes** the `shownSheet` memo (about 5 lines in `Sheets.jsx`). The choice is how it treats `null` and the quiz.
 
 **Interfaces:**
 - Consumes: `actions.js` (Task 8), `VB.quizQuestion`, `VB.quizCheck`.
 - Produces: `quizNext()`, `quizCheck()`, `leaveQuiz()` in `actions.js`.
 
 - [ ] **Step 1:** Implement.
-- [ ] **Step 2:** `npm run build && PAGE=dist/solid/index.html LABEL=solid node test/render.mjs quiz` and `… focus`. Expected: all PASS.
+- [ ] **Step 2:** `npm run build && PAGE=dist/solid/index.html LABEL=solid node test/render.mjs quiz`. Expected: all PASS.
 - [ ] **Step 3:** Commit: `feat(app): sheets frame, Rules and Quiz`.
 
 ### Task 10: Score and Rally sheets
@@ -248,13 +252,14 @@ npm scripts (final names, introduced in Tasks 2–3):
 **Interfaces:**
 - Consumes: `Field/Seg/Chips/Btn/Toggle` (Task 9); `changeScript`, `refreshScript`, `stage`, `script` (Task 6); `armed(name)` two-step confirm (4 s), which goes into `actions.js`.
 - Behaviour to port exactly:
-  - every `onSheetClick` case for `side, passer, setTo, lane, lines, resetW, resetP, resetL, nsStep, nsServe, nsTarget, newSet, resetMatch` (`40-panels.js:333-349`)
+  - every `onSheetClick` case for `side, passer, setTo, lane, lines, resetW, resetP, resetL, nsStep, nsServe, nsTarget, newSet, resetMatch` (`40-panels.js`)
   - the log in reverse order, with set-end rows marked `class="end"`
   - the Rally title and text follow the stage on screen
 
-- [ ] **Step 1:** Implement.
-- [ ] **Step 2:** `npm run build && PAGE=dist/solid/index.html LABEL=solid node test/render.mjs "phone light"` and `… laptop`. Expected: everything passes except checks that need the Team sheet.
-- [ ] **Step 3:** Commit: `feat(app): Score and Rally sheets`.
+- [ ] **Step 1:** Add browser check `drag: the Rally sheet is not rebuilt while a puck is dragged` (section `laptop`, Rally open beside the court). Tag the first `#sheet-rally button` with `el.__probe = 1`, drag `OH1` at the whistle, and in `touchDrag`'s `during` callback (before the finger lifts) assert that the element is still connected and has the property. Run it on legacy. Expected: PASS (legacy rebuilds the sheet only on lift).
+- [ ] **Step 2:** Implement.
+- [ ] **Step 3:** `npm run build`, then with `PAGE=dist/solid/index.html LABEL=solid` run `node test/render.mjs focus`, `… "phone light"`, `… laptop`. Expected: `focus` and the probe PASS; everything else passes except checks that need the Team sheet.
+- [ ] **Step 4:** Commit: `feat(app): Score and Rally sheets`.
 
 ### Task 11: Team sheet, sharing and import
 
