@@ -4,7 +4,7 @@ Tracking issue #1. Plan: `docs/superpowers/plans/2026-12-03-solid-port.md`.
 
 ## Baseline
 
-Legacy build (`node build.js`, commit 1d3843e), Playwright 1.65.2 with its bundled Chromium
+Legacy build (`node build.js`, commit b453028), Playwright 1.65.2 with its bundled Chromium
 (`~/.cache/ms-playwright/chromium-1255`), on this machine (WSL2). Full run: **180/181 checks pass**
 (178 original + 3 added in Task 1: `focus`, `reduced motion`, `rapid`). Results: `docs/superpowers/baseline-results.json`.
 
