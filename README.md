@@ -1,12 +1,12 @@
 # Courtside Rotation Board
 
-An interactive volleyball rotation board for a 5-1 team: a top-down half court with draggable players, a live overlap check judged by the feet, rally animations, score and rotation tracking, an Italian/English switch and a quiz. It is one self-contained page (`index.html`) that works offline on a phone or a laptop.
+An interactive volleyball rotation board for a 5-1 team: a top-down half court with draggable players, a live overlap check judged by the feet, rally animations, score and rotation tracking, an Italian/English switch and a quiz. It is one self-contained HTML page that works offline on a phone or a laptop.
 
 ## Use it
 
 **Live:** https://mlpl1.github.io/courtside/
 
-Or open `index.html` in a browser. Names, formations and the score are kept in that browser only. To move a setup to another phone, use **Team → Share this setup** and paste the code on the other device.
+To use it offline, save the page from the live site (or build it, see below) and open the file in a browser. Names, formations and the score are kept in that browser only. To move a setup to another phone, use **Team → Share this setup** and paste the code on the other device.
 
 ## Rules it follows
 
@@ -22,7 +22,7 @@ Requires Node 22 or newer.
 ```bash
 npm install          # also fetches the Titillium Web font that gets inlined
 npm run dev          # dev server at http://localhost:5173/, reloads on save (`npm run dev -- --host` to open it from a phone)
-npm run build        # Vite writes dist/index.html and copies it to index.html
+npm run build        # Vite writes the whole site to dist/index.html
 npm test             # type check, then the unit tests: rules, rotation, libero, simulated sets, setup codes, store, build
 npm run render       # browser checks and screenshots in shots/board/ (Playwright)
 ```
@@ -32,12 +32,14 @@ to another Chrome. `PAGE` picks the HTML file to check and `LABEL` the output fo
 `node test/diff-results.mjs docs/superpowers/baseline-results.json shots/board/results.json`.
 
 Source: `src/core/` holds the rules, rally scripts, match logic, setup codes and texts (plain JavaScript, typed by
-`src/core.d.ts`); `src/app/` the board, in SolidJS and TypeScript; `src/styles.css` the look. Rebuild after any
-change and commit the new `index.html`.
+`src/core.d.ts`); `src/app/` the board, in SolidJS and TypeScript; `src/styles.css` the look. The built page is not
+committed: GitHub builds it (see below).
 
 ## Publish on GitHub Pages
 
-The site is served from the `main` branch, folder `/ (root)`. Run `npm run build` and commit the new `index.html`; Pages redeploys on push.
+`.github/workflows/pages.yml` runs `npm ci`, `npm test` and `npm run build` on every pull request. On `main` it
+also publishes `dist/` to GitHub Pages, so a merged pull request goes live once its tests pass. Pages source:
+Settings → Pages → Source → **GitHub Actions**.
 
 ## Credits
 
