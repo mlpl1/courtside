@@ -1,4 +1,4 @@
-module.exports = function (VB) {
+export default function (VB) {
   'use strict';
 
   // What the court drawing shows, in metres (our half plus a strip of the opponent's court and the service zone).

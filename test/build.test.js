@@ -1,15 +1,15 @@
-'use strict';
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const { execFileSync } = require('node:child_process');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
-const root = path.join(__dirname, '..');
+const root = fileURLToPath(new URL('..', import.meta.url));
 const out = path.join(root, 'dist', 'index.html');
 
 test('the build writes one self-contained HTML document', () => {
-  execFileSync('node', [path.join(root, 'build.js')], { cwd: root });
+  execFileSync('node', [path.join(root, 'build-legacy.cjs')], { cwd: root });
   const html = fs.readFileSync(out, 'utf8');
   assert.ok(html.startsWith('<!DOCTYPE html>'));
   assert.match(html, /<title>[^<]+<\/title>/);

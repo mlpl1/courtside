@@ -1,4 +1,4 @@
-module.exports = function (VB) {
+export default function (VB) {
   'use strict';
 
   /* ---------- score, serve and rotation (rule 7.6) ---------- */

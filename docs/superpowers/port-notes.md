@@ -25,3 +25,4 @@ _Behaviour that looks like a bug in the legacy app. Not fixed in the port; offer
 - `test/render.mjs`: loads Playwright from the project (`playwright` devDependency) instead of `/opt/npm-tools`; uses Playwright's Chromium unless `CHROME_PATH` is set; `PAGE` and `LABEL` env select the page and the output folder `shots/<LABEL>/`; writes `results.json`.
 - `test/render.mjs`: each section runs inside `section()`. A crash records `<section>: section crashed` as a failed check instead of stopping the run, contexts get a 4 s default timeout and are always closed. Repeated check names get ` #2`, ` #3` suffixes.
 - `test/render.mjs`: three checks added (all pass on legacy): `focus`, `reduced motion`, `rapid`.
+- `test/core.test.js`, `test/sim.test.js`, `test/build.test.js`, `test/render.mjs`: `import` instead of `require` (the core is an ES module now); `build.test.js` runs `build-legacy.cjs`.

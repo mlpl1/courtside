@@ -1,5 +1,5 @@
 'use strict';
-// Inlines styles, fonts and scripts into one self-contained page: dist/index.html.
+// Legacy build (removed at the Solid cutover): inlines styles, fonts and scripts into one self-contained page, dist/index.html.
 const fs = require('fs');
 const path = require('path');
 const root = __dirname;
@@ -16,7 +16,7 @@ const fontFace = w => {
 const css = '/* Titillium Web by Accademia di Belle Arti di Urbino, SIL Open Font License 1.1, https://openfontlicense.org */\n' +
   [400, 600, 700].map(fontFace).join('\n') + '\n' + read('src/styles.css');
 
-const core = CORE_PARTS.map(p => `(function(){var module={};\n${read('src/core/' + p + '.js')}\nmodule.exports(VB);})();`).join('\n');
+const core = CORE_PARTS.map(p => `(function(){var module={};\n${read('src/core/' + p + '.js').replace(/^export default /m, 'module.exports = ')}\nmodule.exports(VB);})();`).join('\n');
 const ui = UI_PARTS.map(f => `/* ---- ${f} ---- */\n` + read('src/ui/' + f)).join('\n');
 const js = `'use strict';\nconst VB = {};\n${core}\n(function(){\n${ui}\n})();`;
 if (/<\/script/i.test(js)) throw new Error('script would close early');

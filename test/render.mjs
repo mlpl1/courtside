@@ -4,10 +4,8 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
-const require = createRequire(import.meta.url);
-const VB = require('../src/core.js');
+import VB from '../src/core.js';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const pageFile = process.env.PAGE || 'dist/index.html';

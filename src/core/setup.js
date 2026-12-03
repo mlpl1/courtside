@@ -1,4 +1,4 @@
-module.exports = function (VB) {
+export default function (VB) {
   'use strict';
 
   /* ---------- the one object the page saves ---------- */
