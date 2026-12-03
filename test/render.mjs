@@ -1,26 +1,43 @@
-// Render and behaviour checks in a real browser (system Chrome through Playwright).
-// Run: node test/render.mjs   -> prints one line per check, writes screenshots to shots/, exits 1 on any failure.
-import { createRequire } from 'node:module';
+// Render and behaviour checks in a real browser (Chromium through Playwright).
+// Run: node test/render.mjs [section]   -> prints one line per check, writes screenshots and results.json to shots/<LABEL>/, exits 1 on any failure.
+// Env: PAGE (HTML file to test, default dist/index.html), LABEL (output folder name, default legacy), CHROME_PATH (browser to use instead of Playwright's Chromium).
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import { chromium } from 'playwright';
 const require = createRequire(import.meta.url);
-const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const VB = require('../src/core.js');
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const url = 'file://' + path.join(root, 'dist/index.html');
-const shots = path.join(root, 'shots');
+const pageFile = process.env.PAGE || 'dist/index.html';
+const label = process.env.LABEL || 'legacy';
+const url = 'file://' + path.resolve(root, pageFile);
+const shots = path.join(root, 'shots', label);
 fs.mkdirSync(shots, { recursive: true });
 
 // node test/render.mjs contrast   -> runs only the sections whose name contains that word
 const only = process.argv[2] || '';
 const want = name => !only || name.includes(only);
 const results = [];
-const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || detail === undefined ? '' : '   -> ' + JSON.stringify(detail))); };
+const check = (name, ok, detail) => {
+  const n = results.filter(r => r.base === name).length;      // a name seen before gets " #2", " #3", ... so every result is unique
+  const full = n ? `${name} #${n + 1}` : name;
+  results.push({ name: full, base: name, ok: !!ok, detail });
+  console.log((ok ? 'PASS  ' : 'FAIL  ') + full + (ok || detail === undefined ? '' : '   -> ' + JSON.stringify(detail)));
+};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--force-prefers-reduced-motion=0'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox', '--force-prefers-reduced-motion=0'] });
+// Every context gets a short timeout and is tracked, so a section that hits a missing element reports a failed check and the run goes on.
+const live = new Set();
+const newContext = browser.newContext.bind(browser);
+browser.newContext = async opts => { const c = await newContext(opts); c.setDefaultTimeout(4000); live.add(c); return c; };
+async function section(name, fn) {
+  try { await fn(); }
+  catch (e) { check(`${name}: section crashed`, false, String(e && e.message || e).split('\n')[0].slice(0, 200)); }
+  finally { for (const c of live) await c.close().catch(() => {}); live.clear(); }
+}
 
 async function open(opts, hash) {
   const ctx = await browser.newContext({
@@ -88,7 +105,7 @@ async function dragPuckTo(page, id, target, opts) {
 const near = (a, b, tol) => !!a && Math.abs(a[0] - b[0]) <= tol && Math.abs(a[1] - b[1]) <= tol;
 
 /* ================= phone, light ================= */
-if (want('phone light')) {
+if (want('phone light')) await section('phone light', async () => {
   const { ctx, page, errors } = await open({ w: 390, h: 740, dpr: 3, mobile: true });
   await page.screenshot({ path: path.join(shots, 'phone-light-serve.png') });
   const lay = await page.evaluate(() => {
@@ -287,10 +304,10 @@ if (want('phone light')) {
   check('link: "Load it" applies the setup and hides the offer', (await puck(c.page, 'S')).name === 'Marta' && (await c.page.evaluate(() => document.getElementById('banner').hidden)));
   check('link phone: no script errors', c.errors.length === 0, c.errors);
   await c.ctx.close();
-}
+});
 
 /* ================= quiz, phone ================= */
-if (want('quiz')) {
+if (want('quiz')) await section('quiz', async () => {
   const { ctx, page, errors } = await open({ w: 390, h: 740, dpr: 3, mobile: true });
   await page.tap('#tab-quiz'); await sleep(350);
   await page.tap('[data-act="quizStart"]'); await sleep(500);
@@ -314,10 +331,10 @@ if (want('quiz')) {
   check('quiz: leaving the quiz brings the board back', (await vis()).length === 7 && (await page.evaluate(() => getComputedStyle(document.querySelector('.controls')).pointerEvents)) !== 'none');
   check('quiz: no script errors', errors.length === 0, errors);
   await ctx.close();
-}
+});
 
 /* ================= lanes, settings and match flow (laptop, mouse) ================= */
-if (want('laptop')) {
+if (want('laptop')) await section('laptop', async () => {
   const { ctx, page, errors } = await open({ w: 1280, h: 800 });
   const all = async () => { const out = {}; for (const id of VB.IDS) out[id] = await puck(page, id); return out; };
   const ball = () => page.evaluate(() => { const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(document.getElementById('ball').getAttribute('transform')); return [m[1] / 100, m[2] / 100]; });
@@ -407,10 +424,10 @@ if (want('laptop')) {
   check('reset: needs a second tap, then clears names, formations, spots and lanes', /again/.test(armed) && Object.keys(after.names).length === 0 && Object.keys(after.wf).length === 0 && Object.keys(after.pat).length === 0 && after.set.serveMode === 'free', { armed, names: after.names });
   check('laptop flow: no script errors', errors.length === 0, errors);
   await ctx.close();
-}
+});
 
 /* ================= kept across a republish in the Claude viewer (hot reload hooks, simulated) ================= */
-if (want('hot reload')) {
+if (want('hot reload')) await section('hot reload', async () => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 740 }, isMobile: true, hasTouch: true });
   await ctx.addInitScript(() => {
     window.claude = { hot: { snapshot(fn) { window.__snap = fn; }, ready(fn) { fn({ v: 1, lang: 'en', names: { S: 'Kept' }, match: { step: 2, weServe: false, us: 7, them: 5, target: 25, sets: { us: 0, them: 0 }, n: 12, log: [], hist: [] } }); } } };
@@ -427,10 +444,10 @@ if (want('hot reload')) {
   await page.touchscreen.tap(195, 120); await sleep(350);
   check('phone: tapping outside a sheet closes it', (await state(page)).sheet === null);
   await ctx.close();
-}
+});
 
 /* ================= other sizes and dark theme ================= */
-if (want('sizes')) for (const v of [
+if (want('sizes')) await section('sizes', async () => { for (const v of [
   { name: 'phone-dark', w: 390, h: 740, dpr: 3, mobile: true, dark: true },
   { name: 'phone-small', w: 360, h: 640, dpr: 3, mobile: true },
   { name: 'phone-small-it', w: 360, h: 640, dpr: 3, mobile: true, locale: 'it-IT' },
@@ -477,10 +494,10 @@ if (want('sizes')) for (const v of [
   }
   check(`${v.name}: no script errors`, errors.length === 0, errors);
   await ctx.close();
-}
+}});
 
 /* ================= every text fits: longest names, both languages, narrow phones ================= */
-if (want('text fits')) for (const [w, h, locale] of [[360, 640, 'it-IT'], [360, 640, 'en-GB'], [390, 740, 'it-IT'], [390, 740, 'en-GB']]) {
+if (want('text fits')) await section('text fits', async () => { for (const [w, h, locale] of [[360, 640, 'it-IT'], [360, 640, 'en-GB'], [390, 740, 'it-IT'], [390, 740, 'en-GB']]) {
   const { ctx, page, errors } = await open({ w, h, dpr: 2, mobile: true, locale });
   const lang = locale.slice(0, 2), LONG = 'Massimiliano14';                 // 14 characters, the longest name the board accepts
   const P = { A: LONG, B: LONG, S: LONG, MB: LONG, BM: LONG, FL: LONG, FM: LONG, FR: LONG, BL: LONG, BR: LONG, hitter: LONG, passer: LONG, digger: LONG, server: LONG, mb: LONG, name: LONG,
@@ -524,7 +541,7 @@ if (want('text fits')) for (const [w, h, locale] of [[360, 640, 'it-IT'], [360, 
   check(`${w} px, ${lang}: no label in any sheet is cut off with the longest names`, total === 0, found);
   check(`${w} px, ${lang}: no script errors`, errors.length === 0, errors);
   await ctx.close();
-}
+}});
 
 /* ================= contrast of every label, both palettes ================= */
 // WCAG 2.1 AA: 4.5:1 for text, 3:1 for large text (24 px, or 18.66 px bold). Controls that are switched off are skipped,
@@ -569,7 +586,7 @@ const contrastAudit = page => page.evaluate(() => {
   }
   return out;
 });
-if (want('contrast')) for (const dark of [false, true]) {
+if (want('contrast')) await section('contrast', async () => { for (const dark of [false, true]) {
   const { ctx, page, errors } = await open({ w: 390, h: 740, dpr: 2, mobile: true, dark });
   const pal = dark ? 'dark' : 'light', bad = {};
   const add = async where => { const r = await contrastAudit(page); if (r.length) bad[where] = r; };
@@ -603,10 +620,10 @@ if (want('contrast')) for (const dark of [false, true]) {
   check(`contrast, ${pal}: every label and every puck meets WCAG AA`, Object.keys(bad).length === 0, bad);
   check(`contrast, ${pal}: no script errors`, errors.length === 0, errors);
   await ctx.close();
-}
+}});
 
 /* ================= theme set by the viewer, broken saved data ================= */
-if (want('theme')) {
+if (want('theme')) await section('theme', async () => {
   const { ctx, page, errors } = await open({ w: 390, h: 740, mobile: true });
   const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number).reduce((a, b) => a + b, 0));
   const light = await bg();
@@ -623,10 +640,10 @@ if (want('theme')) {
   await d.page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
   check('theme: data-theme="light" on the root keeps a dark device on the light palette', (await d.page.evaluate(() => getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number).reduce((a, b) => a + b, 0))) > 600);
   await d.ctx.close();
-}
+});
 
 /* ================= storage switched off ================= */
-if (want('storage')) {
+if (want('storage')) await section('storage', async () => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 740 }, isMobile: true, hasTouch: true });
   await ctx.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('denied'); } }); });
   const page = await ctx.newPage();
@@ -637,9 +654,49 @@ if (want('storage')) {
   const s = await state(page);
   check('no storage: the board still loads and scores, and says that nothing is kept', errors.length === 0 && s.us === '1' && /keep data/.test(await page.evaluate(() => document.getElementById('toast').textContent + document.body.textContent)), { errors, us: s.us });
   await ctx.close();
-}
+});
+
+/* ================= keyboard focus stays on the sheet control that was used ================= */
+if (want('focus')) await section('focus', async () => {
+  const { ctx, page } = await open({ w: 390, h: 740, mobile: true });
+  await page.tap('#scen button[data-scen="attack"]'); await sleep(900);
+  await page.tap('#tab-rally'); await sleep(350);
+  const before = await page.evaluate(() => { const b = document.querySelector('#sheet-rally [data-act="lane"]'); b.focus(); return { act: b.dataset.act, v: b.dataset.v }; });
+  await page.keyboard.press('Enter'); await sleep(350);
+  const after = await page.evaluate(() => { const a = document.activeElement; return a && a.dataset ? { act: a.dataset.act, v: a.dataset.v } : null; });
+  check('focus: a sheet control keeps keyboard focus after it is used', !!after && after.act === before.act && after.v === before.v, { before, after });
+  await ctx.close();
+});
+
+/* ================= reduced motion: steps land at once ================= */
+if (want('reduced motion')) await section('reduced motion', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 740 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  await page.goto(url); await page.waitForSelector('#court g.puck'); await sleep(400);
+  await page.tap('#btnNext'); await sleep(120);
+  const s = await state(page);
+  check('reduced motion: next stage lands at once', s.scrub === 1, { scrub: s.scrub });
+  await ctx.close();
+});
+
+/* ================= rotations tapped quickly while the pucks are still gliding ================= */
+if (want('rapid')) await section('rapid', async () => {
+  const a = await open({ w: 390, h: 740, mobile: true });
+  for (const step of [1, 2, 3, 4]) { await a.page.tap(`#rots button[data-step="${step}"]`); await sleep(60); }
+  await sleep(1200);
+  const b = await open({ w: 390, h: 740, mobile: true });
+  await b.page.tap('#rots button[data-step="4"]'); await sleep(1200);
+  const off = [];
+  for (const id of VB.IDS) {
+    const pa = await puck(a.page, id), pb = await puck(b.page, id);
+    if (pa.shown !== pb.shown || (pb.shown && !near(pa.p, pb.p, 0.05))) off.push({ id, rapid: pa.p, once: pb.p });
+  }
+  check('rapid: pucks settle on the last rotation tapped during a glide', off.length === 0, off);
+  await a.ctx.close(); await b.ctx.close();
+});
 
 await browser.close();
+fs.writeFileSync(path.join(shots, 'results.json'), JSON.stringify(results.map(({ name, ok, detail }) => ({ name, ok, detail })), null, 1));
 const failed = results.filter(r => !r.ok);
 console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
 process.exit(failed.length ? 1 : 0);

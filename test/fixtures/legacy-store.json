@@ -1,0 +1,102 @@
+{
+ "v": 1,
+ "lang": null,
+ "names": {
+  "S": "Marta",
+  "OH1": "Gio"
+ },
+ "set": {
+  "serveMode": "free",
+  "liberoZone": 5,
+  "libero": true,
+  "lines": true,
+  "target": 25
+ },
+ "wf": {
+  "0r": {
+   "OH1": [
+    8.53,
+    5.41
+   ]
+  }
+ },
+ "pat": {},
+ "lanes": {
+  "0t": {
+   "OH": "C",
+   "MB": "L",
+   "OPP": "R",
+   "OHb": "-"
+  }
+ },
+ "match": {
+  "step": 0,
+  "weServe": false,
+  "us": 3,
+  "them": 1,
+  "target": 25,
+  "sets": {
+   "us": 0,
+   "them": 0
+  },
+  "n": 4,
+  "log": [
+   {
+    "n": 1,
+    "us": 1,
+    "them": 0,
+    "code": "point",
+    "step": 0,
+    "rot": 1,
+    "server": "S",
+    "libero": null,
+    "libFor": "MB2"
+   },
+   {
+    "n": 2,
+    "us": 2,
+    "them": 0,
+    "code": "point",
+    "step": 0,
+    "rot": 1,
+    "server": "S",
+    "libero": null,
+    "libFor": "MB2"
+   },
+   {
+    "n": 3,
+    "us": 3,
+    "them": 0,
+    "code": "point",
+    "step": 0,
+    "rot": 1,
+    "server": "S",
+    "libero": null,
+    "libFor": "MB2"
+   },
+   {
+    "n": 4,
+    "us": 3,
+    "them": 1,
+    "code": "lost",
+    "step": 0,
+    "rot": 1,
+    "server": "S",
+    "libero": null,
+    "libFor": "MB2"
+   }
+  ],
+  "hist": [
+   "{\"step\":0,\"weServe\":true,\"us\":0,\"them\":0,\"sets\":{\"us\":0,\"them\":0},\"n\":0,\"logLen\":0}",
+   "{\"step\":0,\"weServe\":true,\"us\":1,\"them\":0,\"sets\":{\"us\":0,\"them\":0},\"n\":1,\"logLen\":1}",
+   "{\"step\":0,\"weServe\":true,\"us\":2,\"them\":0,\"sets\":{\"us\":0,\"them\":0},\"n\":2,\"logLen\":2}",
+   "{\"step\":0,\"weServe\":true,\"us\":3,\"them\":0,\"sets\":{\"us\":0,\"them\":0},\"n\":3,\"logLen\":3}"
+  ]
+ },
+ "view": {
+  "scenario": "attack",
+  "side": "L",
+  "setTo": "OH",
+  "passer": null
+ }
+}

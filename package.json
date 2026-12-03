@@ -6,6 +6,7 @@
     "build": "node build.js"
   },
   "devDependencies": {
-    "@fontsource/titillium-web": "^5.3.0"
+    "@fontsource/titillium-web": "^5.3.0",
+    "playwright": "^1.65.2"
   }
 }
