@@ -1,6 +1,6 @@
 # Courtside on SolidJS: design
 
-Status: draft for approval, 2026-12-03. Tracking issue: #1. Branch: `chore/1-port-the-ui-to-solidjs-exact-port`.
+Status: approved by Michele, 2026-12-03. Tracking issue: #1. Branch: `chore/1-port-the-ui-to-solidjs-exact-port`.
 
 ## Intent and why
 
