@@ -1,0 +1,73 @@
+// Team sheet: names, libero, serve rule, sharing and loading a setup code, reset.
+import { Show, createMemo, createSignal } from 'solid-js';
+import VB from '../../core.js';
+import type { ServeMode } from '../../core.js';
+import { store, storageOk, mutate } from '../state.ts';
+import { ui, setUi } from '../uiState.ts';
+import { changeScript, refreshScript } from '../engine.ts';
+import { t, code } from '../text.ts';
+import { setName, resetAll, armed } from '../actions.ts';
+import { doImport } from '../hash.ts';
+import { SheetHead, Field, Seg, Btn, Toggle, syncValue } from './bits.tsx';
+
+const MODES: ServeMode[] = ['free', 'order', 'old'];
+
+export default function Team() {
+  const shareCode = createMemo(() => VB.encodeSetup(store));
+  const [note, setNote] = createSignal<string | null>(null);
+  let shareBox!: HTMLTextAreaElement;
+  const copy = () => {
+    const done = (ok: boolean) => { setNote(t(ok ? 'team.copied' : 'team.copyFail')); if (!ok) { shareBox.focus(); shareBox.select(); } };
+    try { navigator.clipboard.writeText(shareCode()).then(() => done(true), () => done(false)); } catch (e) { done(false); }
+  };
+  const link = () => {
+    const text = shareCode();
+    setUi(u => { u.hashSeen = text; });
+    try { location.hash = text; } catch (e) { /* the code can still be copied */ }
+    setNote(t('team.linked'));
+  };
+  const read = () => setUi(u => { u.imp.res = VB.decodeSetup(u.imp.text); u.imp.done = false; });
+  const imp = () => ui.imp.res;
+
+  return (
+    <>
+      <SheetHead title={t('team.players')} />
+      <div class="names">
+        {VB.IDS.map(id => (
+          <label><span class="tag" data-role={VB.roleOfId(id)}>{code(id)}</span>
+            <input ref={e => syncValue(e, () => store.names[id] || '')} type="text" id={'name-' + id} data-name={id} maxlength={VB.NAME_MAX}
+              autocomplete="off" autocapitalize="words" spellcheck={false} placeholder={t('role.' + id)} aria-label={t('team.nameFor', { role: t('role.' + id) })}
+              onInput={e => setName(id, e.currentTarget.value)} />
+          </label>
+        ))}
+      </div>
+      <div class="row"><Toggle act="libero" label={t('team.libero')} on={store.set.libero} onClick={() => { mutate(d => { d.set.libero = !d.set.libero; }); changeScript(); }} /></div>
+      <Field label={t('team.liberoZone')}>
+        <Seg act="libZone" values={[5, 6] as const} label={z => t('team.z' + z)} on={z => store.set.liberoZone === z} pick={z => { mutate(d => { d.set.liberoZone = z; }); refreshScript(); }} />
+      </Field>
+      <div class="field" role="radiogroup" aria-label={t('team.serve')}><span class="flabel">{t('team.serve')}</span>
+        {MODES.map(mo => (
+          <label class="radio"><input type="radio" name="serveMode" id={'serve-' + mo} value={mo} checked={store.set.serveMode === mo}
+            onChange={() => { mutate(d => { d.set.serveMode = mo; }); changeScript(); }} /><span>{t('team.serve.' + mo)}</span></label>
+        ))}
+      </div>
+      <h3>{t('team.share')}</h3><p class="muted">{t('team.shareText')}</p>
+      <div class="field"><textarea ref={e => { shareBox = e; }} id="shareCode" readonly rows="3" aria-label={t('team.share')} value={shareCode()}></textarea></div>
+      <div class="row"><Btn act="copy" label={t('team.copy')} cls="primary" onClick={copy} /><Btn act="link" label={t('team.link')} onClick={link} /></div>
+      <p class="note" id="shareNote" hidden={!note()}>{note() || ''}</p>
+      <h3>{t('team.load')}</h3>
+      <div class="field"><textarea ref={e => syncValue(e, () => ui.imp.text)} id="importText" rows="3" placeholder={t('team.paste')} aria-label={t('team.paste')} autocomplete="off" autocapitalize="off" spellcheck={false}
+        onInput={e => { const v = e.currentTarget.value; setUi(u => { u.imp.text = v; }); }}></textarea></div>
+      <div class="row"><Btn act="read" label={t('team.loadBtn')} onClick={read} /></div>
+      <Show when={imp()} keyed>{res => {
+        return res.ok
+          ? <><p class="note" id="importPreview">{t('team.preview', VB.setupSummary(res.setup))}</p>
+            <div class="row"><Btn act="replace" label={t('team.replace')} cls="primary" onClick={() => doImport(res.setup)} /><Btn act="cancelImport" label={t('cancel')} onClick={() => setUi(u => { u.imp = { text: '', res: null, done: false }; })} /></div></>
+          : <p class="note bad" id="importPreview">{t('err.' + res.error)}</p>;
+      }}</Show>
+      <Show when={ui.imp.done}><p class="note good" id="importDone">{t('team.loaded')}</p></Show>
+      <Show when={!storageOk()}><p class="note bad">{t('store.off')}</p></Show>
+      <div class="row"><Btn act="resetAll" label={ui.armed === 'resetAll' ? t('confirm.again') : t('team.resetAll')} cls="danger" onClick={() => { if (armed('resetAll')) resetAll(); }} /></div>
+    </>
+  );
+}

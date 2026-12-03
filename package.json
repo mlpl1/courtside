@@ -2,7 +2,8 @@
   "name": "courtside",
   "private": true,
   "scripts": {
-    "test": "node --conditions=browser --test test/*.test.js",
+    "test": "tsc --noEmit && node --conditions=browser --test test/*.test.js",
+    "typecheck": "tsc --noEmit",
     "build": "vite build",
     "build:legacy": "node build-legacy.cjs",
     "render": "node test/render.mjs"
@@ -13,6 +14,7 @@
     "@solidjs/babel-plugin": "^2.0.3",
     "@solidjs/vite-plugin": "^3.0.1",
     "playwright": "^1.65.2",
+    "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vite-plugin-singlefile": "^2.3.4"
   },

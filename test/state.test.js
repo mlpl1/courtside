@@ -7,7 +7,7 @@ import VB from '../src/core.js';
 const memory = () => { const m = new Map(); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; };
 globalThis.localStorage = memory();
 const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/legacy-store.json', import.meta.url), 'utf8'));
-const { store, mutate, loadStore, saveNow, storageOk, snapshot } = await import('../src/app/state.js');
+const { store, mutate, loadStore, saveNow, storageOk, snapshot } = await import('../src/app/state.ts');
 
 test('loads a store saved by the legacy app', () => {
   globalThis.localStorage = memory();

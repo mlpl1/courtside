@@ -1,0 +1,45 @@
+// Scenario buttons, the six rotations, and the score bar with the serve switch and undo.
+import VB from '../core.js';
+import type { Scenario } from '../core.js';
+import { store } from './state.ts';
+import { t, tf, nameOf, rotName } from './text.ts';
+import { chooseScenario, setStep, recordRally, undoRally, toggleServe } from './actions.ts';
+
+const SIDE_ZONE = { R: 4, C: 3, L: 2 } as const;
+const SCENARIOS: Scenario[] = ['start', 'attack', 'free'];
+
+export default function Controls() {
+  const m = () => store.match;
+  const over = () => VB.setOver(store.match);
+  return (
+    <section class="controls">
+      <div class="scen" id="scen" role="group" aria-label={t('aria.scen')}>
+        {SCENARIOS.map(s => {
+          const on = () => store.view.scenario === s;
+          const tagged = () => s === 'attack' && on();
+          return (
+            <button data-scen={s} aria-pressed={tf(on())} aria-label={tagged() ? t('scen.attack') + ', ' + t('side.' + store.view.side) + '. ' + t('aria.cycle') : undefined}
+              onClick={() => chooseScenario(s)}>
+              {t('scen.' + s)}
+              {tagged() ? <span class="zone-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 106.3 4M12 5l3.5-3M12 5l3.5 3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>{SIDE_ZONE[store.view.side]}</span> : null}
+            </button>
+          );
+        })}
+      </div>
+      <div class="rots" id="rots" role="group" aria-label={t('aria.rots')}>
+        {[0, 1, 2, 3, 4, 5].map(s => (
+          <button data-step={s} aria-pressed={tf(m().step === s)} aria-label={t('aria.rot', { rot: rotName(s), server: nameOf(VB.lineup(s, true, store.set).server) })}
+            onClick={() => setStep(s)}>{rotName(s)}</button>
+        ))}
+      </div>
+      <div class="score" id="score">
+        <button class="team us" id="btnUs" aria-label={t('aria.usWon')} disabled={over()} onClick={() => recordRally(true)}><span class="lbl" id="lblUs">{t('us')}</span><b id="scoreUs">{m().us}</b><span class="plus" aria-hidden="true">+</span></button>
+        <button class="serve-switch" id="serveSwitch" role="switch" aria-checked={tf(m().weServe)} aria-label={t('aria.serveSwitch') + ': ' + t(m().weServe ? 'serve.us' : 'serve.them')} onClick={toggleServe}>
+          <span class="track"><span class="knob"></span></span><span class="cap" id="serveCap">{over() ? t(m().us > m().them ? 'set.won' : 'set.lost') : t(m().weServe ? 'serve.us' : 'serve.them')}</span>
+        </button>
+        <button class="team them" id="btnThem" aria-label={t('aria.themWon')} disabled={over()} onClick={() => recordRally(false)}><span class="plus" aria-hidden="true">+</span><b id="scoreThem">{m().them}</b><span class="lbl" id="lblThem">{t('them')}</span></button>
+        <button class="ic" id="btnUndo" aria-label={t('aria.undo')} disabled={!m().hist.length} onClick={undoRally}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5v-3.5h5.5a3.5 3.5 0 010 7H9v2.5h5.5a6 6 0 000-12H9z" /></svg></button>
+      </div>
+    </section>
+  );
+}
