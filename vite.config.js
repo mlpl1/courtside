@@ -1,23 +1,13 @@
 // Builds the board into one self-contained page: scripts, styles and fonts inlined, nothing fetched at run time.
-// The page goes to dist/index.html and is copied to the repository root, where GitHub Pages serves it.
-import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
+// The page goes to dist/index.html; GitHub Actions builds it and publishes dist/ to Pages (.github/workflows/pages.yml).
 import { defineConfig } from 'vite';
 import solid from '@solidjs/vite-plugin';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
-const at = p => fileURLToPath(new URL(p, import.meta.url));
-
-const copyToRoot = {
-  name: 'copy-to-root',
-  apply: 'build',
-  closeBundle() { fs.copyFileSync(at('./dist/index.html'), at('./index.html')); }
-};
-
 export default defineConfig({
   root: 'src/app',
   base: './',
-  plugins: [solid(), viteSingleFile(), copyToRoot],
+  plugins: [solid(), viteSingleFile()],
   build: {
     outDir: '../../dist',
     emptyOutDir: true,
