@@ -21,6 +21,7 @@ Requires Node 22 or newer.
 
 ```bash
 npm install          # also fetches the Titillium Web font that gets inlined
+npm run dev          # dev server at http://localhost:5173/, reloads on save (`npm run dev -- --host` to open it from a phone)
 npm run build        # Vite writes dist/index.html and copies it to index.html
 npm test             # type check, then the unit tests: rules, rotation, libero, simulated sets, setup codes, store, build
 npm run render       # browser checks and screenshots in shots/board/ (Playwright)

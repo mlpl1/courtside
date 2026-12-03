@@ -4,7 +4,9 @@
   "scripts": {
     "test": "tsc --noEmit && node --conditions=browser --test test/*.test.js",
     "typecheck": "tsc --noEmit",
+    "dev": "vite",
     "build": "vite build",
+    "preview": "vite preview",
     "render": "node test/render.mjs"
   },
   "devDependencies": {
