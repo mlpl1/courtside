@@ -1,5 +1,6 @@
 // Rules sheet: what the board checks and why, the feet figure, tactical defaults, shortcuts, language.
 import { t, lang } from '../text.ts';
+import type { Key } from '../i18n/catalogs.ts';
 import { setLang } from '../actions.ts';
 import { SheetHead, Field, Seg } from './bits.tsx';
 
@@ -25,9 +26,9 @@ function FeetFigure() {
 }
 
 export default function Rules() {
-  const p = (k: string) => <p>{t(k)}</p>;
-  const ul = (ks: string[]) => <ul class="plain">{ks.map(k => <li>{t(k)}</li>)}</ul>;
-  const h3 = (k: string) => <h3>{t(k)}</h3>;
+  const p = (k: Key) => <p>{t(k)}</p>;
+  const ul = (ks: Key[]) => <ul class="plain">{ks.map(k => <li>{t(k)}</li>)}</ul>;
+  const h3 = (k: Key) => <h3>{t(k)}</h3>;
   return (
     <>
       <SheetHead title={t('rules.h1')} />
@@ -37,7 +38,7 @@ export default function Rules() {
       {h3('rules.h4')}{ul(['rules.a1', 'rules.a2', 'rules.a3', 'rules.a4', 'rules.a5'])}
       <div class="keys">{h3('rules.h5')}{p('rules.keys')}</div>
       <Field label={t('lang.label')}>
-        <Seg act="lang" values={['it', 'en'] as const} label={l => t('lang.' + l)} on={l => lang() === l} pick={l => setLang(l)} />
+        <Seg act="lang" values={['it', 'en'] as const} label={l => t(`lang.${l}`)} on={l => lang() === l} pick={l => setLang(l)} />
       </Field>
     </>
   );

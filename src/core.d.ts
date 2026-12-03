@@ -10,9 +10,13 @@ export type Side = 'R' | 'C' | 'L';
 export type Role = 'OH' | 'MB' | 'OPP' | 'OHb';
 export type LaneCode = 'L' | 'C' | 'R' | 'BC' | 'BR' | '-';
 export type Ctx = 'r' | 't';
+export type StageId = 'whistle' | 'pass' | 'set' | 'attack' | 'over' | 'base' | 'block' | 'dig' | 'free';
+export type LogCode = 'point' | 'sideout' | 'lost' | 'their' | 'setwon' | 'setlost';
+export type ImportError = 'format' | 'version' | 'damaged';
+export type PairKind = 'row' | 'col';
 
 export interface Settings { serveMode: ServeMode; liberoZone: 5 | 6; libero: boolean; lines: boolean; target: number }
-export interface LogEntry { n: number; us: number; them: number; code: string; step: number; rot: Zone; server: Id; libero: 'in' | 'out' | null; libFor: Id | null }
+export interface LogEntry { n: number; us: number; them: number; code: LogCode; step: number; rot: Zone; server: Id; libero: 'in' | 'out' | null; libFor: Id | null }
 export interface Match {
   step: number; weServe: boolean; us: number; them: number; target: number;
   sets: { us: number; them: number }; n: number; log: LogEntry[]; hist: unknown[];
@@ -47,7 +51,7 @@ export interface Script {
   L: Lineup; scenario: Scenario; side: Side; ctx: Ctx;
   slots: Record<string, Id>; lanes: Record<Role, LaneCode>;
   mode: OverlapMode; checkStage: number;
-  stages: { id: string }[];
+  stages: { id: StageId }[];
   poses: Partial<Record<Id, Pose>>[];
   ball: Pt[]; arcs: number[];
   hitter: Id | null; hitterRole: Role | null; lane: LaneCode | null;
@@ -56,14 +60,14 @@ export interface Script {
 }
 export interface ScriptView { step: number; weServe: boolean; scenario: Scenario; side?: Side; setTo?: Role; passer?: Id | null }
 
-export interface Pair { A: Id; B: Id; a: Zone; b: Zone; state: 'clear' | 'level' | 'fault'; kind: string }
+export interface Pair { A: Id; B: Id; a: Zone; b: Zone; state: 'clear' | 'level' | 'fault'; kind: PairKind }
 export interface Overlap { applies: boolean; soft: boolean; pairs: Pair[]; worst: Pair | null }
 export interface Box { x0: number; y0: number; x1: number; y1: number }
 export interface Region { zone: 'service' | 'court'; free: boolean; legal: Box | null; clear: Box | null }
 export interface Attacker { id: Id; role: Role; front: boolean }
 
 export interface Setup { names: Store['names']; set: Settings; wf: Store['wf']; pat: Store['pat']; lanes: Store['lanes'] }
-export type Decoded = { ok: true; setup: Setup } | { ok: false; error: string };
+export type Decoded = { ok: true; setup: Setup } | { ok: false; error: ImportError };
 export interface QuizQuestion { step: number; weServe: boolean; id: Id }
 export interface QuizResult { ok: boolean; legal: boolean; state: string; dist: number; target: Pt; placed: Pt; faults: Pair[] }
 

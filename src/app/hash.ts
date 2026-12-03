@@ -13,7 +13,7 @@ export function checkHash(): void {
   if (!/^vrb\d[0-9A-Za-z]+$/.test(h) || h === ui.hashSeen) return;
   setUi(u => { u.hashSeen = h; });
   const res = VB.decodeSetup(h);
-  if (!res.ok) { toast(t('err.' + res.error), 4500); return; }
+  if (!res.ok) { toast(t(`err.${res.error}`), 4500); return; }
   const probe = VB.defaultStore();
   VB.applySetup(probe, res.setup);
   if (VB.encodeSetup(probe) === VB.encodeSetup(store)) return;        // this setup is already loaded

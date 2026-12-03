@@ -1,0 +1,27 @@
+// Type tests for the texts, checked by `tsc --noEmit` (npm test) and never run. Each @ts-expect-error
+// line must fail to compile; if one compiles, tsc reports the unused directive and the test fails.
+import { t } from '../../src/app/text.ts';
+import { en } from '../../src/app/i18n/en.ts';
+import type { Catalog } from '../../src/app/i18n/catalogs.ts';
+import type { StageId, LogCode, ImportError, PairKind, Side, Scenario } from '../../src/core.js';
+
+declare const stage: StageId, code: LogCode, error: ImportError, kind: PairKind, side: Side, scen: Scenario, anyText: string;
+
+// keys that exist, also when built from typed parts
+t('title');
+t(`stage.${stage}`);
+t(`log.${code}`);
+t(`err.${error}`);
+t(`v.fault.${kind}`);
+t(`txt.block.${side}`);
+t(`scen.${scen}`);
+
+// @ts-expect-error a key that does not exist
+t('no.such.key');
+// @ts-expect-error a key built from an untyped string
+t(`stage.${anyText}`);
+
+// @ts-expect-error a catalog that misses keys English has
+export const missing: Catalog = { 'title': 'x' };
+// @ts-expect-error a catalog with a key English does not have
+export const extra: Catalog = { ...en, 'no.such.key': 'x' };

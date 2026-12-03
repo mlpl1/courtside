@@ -18,9 +18,9 @@ export default function Controls() {
           const on = () => store.view.scenario === s;
           const tagged = () => s === 'attack' && on();
           return (
-            <button data-scen={s} aria-pressed={tf(on())} aria-label={tagged() ? t('scen.attack') + ', ' + t('side.' + store.view.side) + '. ' + t('aria.cycle') : undefined}
+            <button data-scen={s} aria-pressed={tf(on())} aria-label={tagged() ? t('scen.attack') + ', ' + t(`side.${store.view.side}`) + '. ' + t('aria.cycle') : undefined}
               onClick={() => chooseScenario(s)}>
-              {t('scen.' + s)}
+              {t(`scen.${s}`)}
               {tagged() ? <span class="zone-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 106.3 4M12 5l3.5-3M12 5l3.5 3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>{SIDE_ZONE[store.view.side]}</span> : null}
             </button>
           );

@@ -26,7 +26,7 @@ export default function Rally() {
       <p class="long" id="rallyText">{stageText(cur(), st())}</p>
       <Show when={cur().scenario === 'attack'}>
         <Field label={t('rally.from')}>
-          <Seg act="side" values={SIDES} label={s => t('side.' + s)} on={s => cur().side === s} pick={s => edit(d => { d.view.side = s; })} />
+          <Seg act="side" values={SIDES} label={s => t(`side.${s}`)} on={s => cur().side === s} pick={s => edit(d => { d.view.side = s; })} />
         </Field>
       </Show>
       <Show when={cur().scenario === 'start' && !cur().L.weServe}>
@@ -36,16 +36,16 @@ export default function Rally() {
       </Show>
       <Show when={hasAttack()}>
         <Field label={t('rally.setTo')}>
-          <Chips act="setTo" values={setToRoles()} label={r => nameOf(atkOf(r)!.id) + ', ' + t('lane.' + cur().lanes[r])} on={r => cur().hitterRole === r} pick={r => edit(d => { d.view.setTo = r; })} />
+          <Chips act="setTo" values={setToRoles()} label={r => nameOf(atkOf(r)!.id) + ', ' + t(`lane.${cur().lanes[r]}`)} on={r => cur().hitterRole === r} pick={r => edit(d => { d.view.setTo = r; })} />
         </Field>
         <h3>{t('rally.lanes', { rot: rotName(cur().L.step) })}</h3>
-        <p class="muted">{t('rally.ctx.' + cur().ctx)}</p>
+        <p class="muted">{t(`rally.ctx.${cur().ctx}`)}</p>
         <For each={roles()}>{role => {
           const a = () => atkOf(role)!;
-          const label = () => { const id: Id = a().id; return store.names[id] ? store.names[id] + ' (' + code(id) + ')' : t('role.' + id); };
+          const label = () => { const id: Id = a().id; return store.names[id] ? store.names[id] + ' (' + code(id) + ')' : t(`role.${id}`); };
           return (
             <Field label={label()}>
-              <Seg act="lane" values={a().front ? VB.FRONT_LANES : VB.BACK_LANES} dv={l => role + ':' + l} label={l => t('lane.' + l)} on={l => cur().lanes[role] === l}
+              <Seg act="lane" values={a().front ? VB.FRONT_LANES : VB.BACK_LANES} dv={l => role + ':' + l} label={l => t(`lane.${l}`)} on={l => cur().lanes[role] === l}
                 pick={(l: LaneCode) => { const L = cur().L, ctx = cur().ctx; edit(d => { VB.setLane(d, L, ctx, role, l); }); }} />
             </Field>
           );

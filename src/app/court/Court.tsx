@@ -17,7 +17,7 @@ function Puck(props: { id: Id; node: PuckNodes }) {
   const id = props.id, role = VB.roleOfId(id).toLowerCase(), n = props.node;
   const onCourt = () => script().L.court.includes(id);
   return (
-    <g ref={e => { n.g = e; }} class="puck" data-id={id} aria-label={t('role.' + id)}>
+    <g ref={e => { n.g = e; }} class="puck" data-id={id} aria-label={t(`role.${id}`)}>
       <circle ref={e => { n.ring = e; }} class="ring" stroke-width="6" opacity="0" />
       <circle ref={e => { n.shadow = e; }} class="shadow" cy="6" />
       <circle ref={e => { n.disc = e; }} class="disc" stroke-width="6" style={`fill:var(--r-${role})`} />

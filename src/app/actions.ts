@@ -10,7 +10,7 @@ import { changeScript, resetTimeline, showHint, kick } from './engine.ts';
 import { t, nameOf, lang } from './text.ts';
 
 export function logLine(e: LogEntry): string {
-  let s = t('log.' + e.code, { rot: t('rot', { z: e.rot }), server: nameOf(e.server), us: e.us, them: e.them });
+  let s = t(`log.${e.code}`, { rot: t('rot', { z: e.rot }), server: nameOf(e.server), us: e.us, them: e.them });
   if (e.libero === 'out') s += ' ' + t('log.libOut', { server: nameOf(e.server) });
   if (e.libero === 'in' && e.libFor) s += ' ' + t('log.libIn', { mb: nameOf(e.libFor) });
   return s;

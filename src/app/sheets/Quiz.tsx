@@ -1,6 +1,7 @@
 // Quiz sheet: "where do you stand in P4 on receive?" Place the puck on the court, then check.
 import { Show } from 'solid-js';
 import VB from '../../core.js';
+import type { Id } from '../../core.js';
 import { store } from '../state.ts';
 import { ui, setUi } from '../uiState.ts';
 import { t, code, nameOf, rotName, phaseName, pairText } from '../text.ts';
@@ -10,7 +11,7 @@ import { SheetHead, Field, Btn } from './bits.tsx';
 
 export default function Quiz() {
   const q = () => ui.quiz;
-  const who = (v: string) => (v === 'any' ? t('quiz.any') : store.names[v as keyof typeof store.names] ? store.names[v as keyof typeof store.names] + ' (' + code(v as never) + ')' : t('role.' + v));
+  const who = (v: 'any' | Id) => (v === 'any' ? t('quiz.any') : store.names[v] ? store.names[v] + ' (' + code(v) + ')' : t(`role.${v}`));
   return (
     <>
       <SheetHead title={t('tab.quiz')} />
@@ -18,7 +19,7 @@ export default function Quiz() {
         <p>{t('quiz.intro')}</p>
         <Field label={t('quiz.about')}>
           <select id="quizWho" aria-label={t('quiz.about')} onChange={e => { const v = e.currentTarget.value; setUi(u => { u.quiz.who = v; }); }}>
-            {['any', ...VB.IDS].map(v => <option value={v} selected={q().who === v}>{who(v)}</option>)}
+            {(['any', ...VB.IDS] as const).map(v => <option value={v} selected={q().who === v}>{who(v)}</option>)}
           </select>
         </Field>
         <div class="row"><Btn act="quizStart" label={t('quiz.start')} cls="primary" onClick={quizStart} /></div>

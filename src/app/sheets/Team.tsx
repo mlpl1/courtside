@@ -36,19 +36,19 @@ export default function Team() {
         {VB.IDS.map(id => (
           <label><span class="tag" data-role={VB.roleOfId(id)}>{code(id)}</span>
             <input ref={e => syncValue(e, () => store.names[id] || '')} type="text" id={'name-' + id} data-name={id} maxlength={VB.NAME_MAX}
-              autocomplete="off" autocapitalize="words" spellcheck={false} placeholder={t('role.' + id)} aria-label={t('team.nameFor', { role: t('role.' + id) })}
+              autocomplete="off" autocapitalize="words" spellcheck={false} placeholder={t(`role.${id}`)} aria-label={t('team.nameFor', { role: t(`role.${id}`) })}
               onInput={e => setName(id, e.currentTarget.value)} />
           </label>
         ))}
       </div>
       <div class="row"><Toggle act="libero" label={t('team.libero')} on={store.set.libero} onClick={() => { mutate(d => { d.set.libero = !d.set.libero; }); changeScript(); }} /></div>
       <Field label={t('team.liberoZone')}>
-        <Seg act="libZone" values={[5, 6] as const} label={z => t('team.z' + z)} on={z => store.set.liberoZone === z} pick={z => { mutate(d => { d.set.liberoZone = z; }); refreshScript(); }} />
+        <Seg act="libZone" values={[5, 6] as const} label={z => t(`team.z${z}`)} on={z => store.set.liberoZone === z} pick={z => { mutate(d => { d.set.liberoZone = z; }); refreshScript(); }} />
       </Field>
       <div class="field" role="radiogroup" aria-label={t('team.serve')}><span class="flabel">{t('team.serve')}</span>
         {MODES.map(mo => (
           <label class="radio"><input type="radio" name="serveMode" id={'serve-' + mo} value={mo} checked={store.set.serveMode === mo}
-            onChange={() => { mutate(d => { d.set.serveMode = mo; }); changeScript(); }} /><span>{t('team.serve.' + mo)}</span></label>
+            onChange={() => { mutate(d => { d.set.serveMode = mo; }); changeScript(); }} /><span>{t(`team.serve.${mo}`)}</span></label>
         ))}
       </div>
       <h3>{t('team.share')}</h3><p class="muted">{t('team.shareText')}</p>
@@ -63,7 +63,7 @@ export default function Team() {
         return res.ok
           ? <><p class="note" id="importPreview">{t('team.preview', VB.setupSummary(res.setup))}</p>
             <div class="row"><Btn act="replace" label={t('team.replace')} cls="primary" onClick={() => doImport(res.setup)} /><Btn act="cancelImport" label={t('cancel')} onClick={() => setUi(u => { u.imp = { text: '', res: null, done: false }; })} /></div></>
-          : <p class="note bad" id="importPreview">{t('err.' + res.error)}</p>;
+          : <p class="note bad" id="importPreview">{t(`err.${res.error}`)}</p>;
       }}</Show>
       <Show when={ui.imp.done}><p class="note good" id="importDone">{t('team.loaded')}</p></Show>
       <Show when={!storageOk()}><p class="note bad">{t('store.off')}</p></Show>

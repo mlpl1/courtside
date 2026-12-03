@@ -27,7 +27,7 @@ export default function Score() {
         <Seg act="nsStep" values={[0, 1, 2, 3, 4, 5]} label={s => rotName(s)} on={s => ui.newSet.step === s} pick={s => setUi(u => { u.newSet.step = s; })} />
       </Field>
       <Field label={t('score.first')}>
-        <Seg act="nsServe" values={['us', 'them']} label={v => t(v)} on={v => ui.newSet.weServe === (v === 'us')} pick={v => setUi(u => { u.newSet.weServe = v === 'us'; })} />
+        <Seg act="nsServe" values={['us', 'them'] as const} label={v => t(v)} on={v => ui.newSet.weServe === (v === 'us')} pick={v => setUi(u => { u.newSet.weServe = v === 'us'; })} />
       </Field>
       <Field label={t('score.to')}>
         <Seg act="nsTarget" values={[25, 15]} label={n => String(n)} on={n => ui.newSet.target === n} pick={n => setUi(u => { u.newSet.target = n; })} />
