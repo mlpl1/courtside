@@ -2,12 +2,13 @@
 // whether the rally on screen changed (changeScript) or only its details (refreshScript).
 import { snapshot as plain } from 'solid-js';
 import VB from '../core.js';
-import type { Id, LogEntry, Scenario } from '../core.js';
+import type { Id, Lang, LogEntry, Scenario } from '../core.js';
 import type { SheetName } from './types.ts';
 import { store, mutate, save } from './state.ts';
 import { ui, setUi, isWide } from './uiState.ts';
 import { changeScript, resetTimeline, showHint, kick } from './engine.ts';
 import { t, nameOf, lang } from './text.ts';
+import { LANGS } from './i18n/catalogs.ts';
 
 export function logLine(e: LogEntry): string {
   let s = t(`log.${e.code}`, { rot: t('rot', { z: e.rot }), server: nameOf(e.server), us: e.us, them: e.them });
@@ -40,8 +41,8 @@ export function chooseScenario(sc: Scenario): void {
   });
   changeScript();
 }
-export function setLang(l: 'en' | 'it'): void { mutate(s => { s.lang = l; }); save(); kick(); }
-export const toggleLang = (): void => setLang(lang() === 'it' ? 'en' : 'it');
+export function setLang(l: Lang): void { mutate(s => { s.lang = l; }); save(); kick(); }
+export const toggleLang = (): void => setLang(LANGS[(LANGS.indexOf(lang()) + 1) % LANGS.length]);
 
 /* ---------- sheets ---------- */
 export function leaveQuiz(): void { setUi(u => { u.quiz.on = false; u.quiz.q = null; u.quiz.p = null; u.quiz.res = null; }); }

@@ -31,9 +31,29 @@ npm run render       # browser checks and screenshots in shots/board/ (Playwrigh
 to another Chrome. `PAGE` picks the HTML file to check and `LABEL` the output folder. To compare a run with the CI
 baseline: `node test/diff-results.mjs test/browser-baseline.json shots/board/results.json`.
 
-Source: `src/core/` holds the rules, rally scripts, match logic, setup codes and texts (plain JavaScript, typed by
-`src/core.d.ts`); `src/app/` the board, in SolidJS and TypeScript; `src/styles.css` the look. The built page is not
-committed: GitHub builds it (see below).
+Source: `src/core/` holds the rules, rally scripts, match logic and setup codes (plain JavaScript, typed by
+`src/core.d.ts`); `src/app/` the board, in SolidJS and TypeScript, with its texts in `src/app/i18n/`;
+`src/styles.css` the look. The built page is not committed: GitHub builds it (see below).
+
+### Texts and languages
+
+The texts live in one catalog per language: `src/app/i18n/en.ts` (the source) and `src/app/i18n/it.ts`. Components
+read them with `t()` from `src/app/text.ts` ([`@solid-primitives/i18n`](https://github.com/solidjs-community/solid-primitives/tree/main/packages/i18n)),
+which follows the language in the store.
+
+- **Add a text:** add the key to `en.ts`, then to `it.ts`; `npm test` fails until every language has it. Use it as
+  `t('my.key')`, or `t('my.key', { name })` with `{name}` in the text. Keys built from parts are template literals
+  over typed values, e.g. `` t(`stage.${st}`) `` with `st: StageId`, so they are checked too.
+- **A text with a count:** make the entry a function that calls `plural()` from `src/app/i18n/fill.ts`, as
+  `v.more` does; its parameters are then typed. Give the language's plural forms (`one`, `other`).
+- **Add a language:** add `src/app/i18n/<code>.ts` typed as `Catalog` (copy `it.ts`); register it in
+  `src/app/i18n/catalogs.ts` (`catalogs` and its Intl locale in `LOCALES`); add the code to `Lang` in
+  `src/core.d.ts` and to the saved-language check in `src/core/setup.js`; list it in the language choice in
+  `src/app/sheets/Rules.tsx`. The type check lists every text still missing. The language button cycles through
+  `LANGS`, and a browser set to the new language picks it up on its own.
+
+`test/i18n.test.js` checks both catalogs, the plural forms and every text against `test/fixtures/texts.json`; the
+browser suite checks that no `{placeholder}` is left on screen in either language.
 
 ## Publish on GitHub Pages
 

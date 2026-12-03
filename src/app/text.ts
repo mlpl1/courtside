@@ -3,9 +3,10 @@ import { translator, missingKeyAsPath } from '@solid-primitives/i18n';
 import VB from '../core.js';
 import type { Id, Lang, LaneCode, Pair, Script, StageId } from '../core.js';
 import { store } from './state.ts';
-import { catalogs, fill, type Catalog } from './i18n/catalogs.ts';
+import { catalogs, fill, LANGS, LOCALES, type Catalog } from './i18n/catalogs.ts';
 
-export const lang = (): Lang => store.lang || ((navigator.language || 'en').toLowerCase().indexOf('it') === 0 ? 'it' : 'en');
+// The saved choice, else the browser's language when the board has it, else English.
+export const lang = (): Lang => store.lang || LANGS.find(l => (navigator.language || 'en').toLowerCase().startsWith(l)) || 'en';
 // The catalog follows lang(), which reads the store, so every text shown through t() updates on a language change.
 // Keys are checked by tsc: a key that is not in the English catalog does not compile.
 export const t = translator((): Catalog => catalogs[lang()], fill, missingKeyAsPath);
@@ -14,10 +15,10 @@ export const nameOf = (id: Id): string => store.names[id] || code(id);          
 export const rotName = (step: number): string => t('rot', { z: VB.ROT_ZONES[VB.normStep(step)] });
 export const phaseName = (weServe: boolean): string => t(weServe ? 'phase.serve' : 'phase.recv');
 export function listOf(items: string[]): string {
-  try { return new Intl.ListFormat(lang() === 'it' ? 'it' : 'en-GB', { style: 'long', type: 'conjunction' }).format(items); }
+  try { return new Intl.ListFormat(LOCALES[lang()], { style: 'long', type: 'conjunction' }).format(items); }
   catch (e) { return items.length < 2 ? items.join('') : items.slice(0, -1).join(', ') + ' ' + t('list.and') + ' ' + items[items.length - 1]; }
 }
-export const metres = (v: number): string => v.toLocaleString(lang() === 'it' ? 'it-IT' : 'en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+export const metres = (v: number): string => v.toLocaleString(LOCALES[lang()], { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 /* ---------- what the court and the strip under it say ---------- */
 export const firstSentence = (s: string): string => { const i = s.indexOf('. '); return i < 0 ? s : s.slice(0, i + 1); };

@@ -9,6 +9,10 @@ export type { Catalog, Key };
 export { fill };
 
 export const catalogs: Record<Lang, Catalog> = { en, it };
+/** Every language the board offers, in the order the language button cycles through them. */
+export const LANGS = Object.keys(catalogs) as Lang[];
+/** The Intl locale each language formats lists and numbers with. */
+export const LOCALES: Record<Lang, string> = { en: 'en-GB', it: 'it-IT' };
 
 /** One text in one language, outside Solid. Returns the key itself when there is no such text. */
 export function format(lang: Lang, key: string, params?: Record<string, unknown>): string {
