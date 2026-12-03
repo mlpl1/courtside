@@ -28,8 +28,8 @@ npm run render       # browser checks and screenshots in shots/board/ (Playwrigh
 ```
 
 `npm run render` uses Playwright's own Chromium; run `npx playwright install chromium` once, or set `CHROME_PATH`
-to another Chrome. `PAGE` picks the HTML file to check and `LABEL` the output folder. To compare two runs:
-`node test/diff-results.mjs docs/superpowers/baseline-results.json shots/board/results.json`.
+to another Chrome. `PAGE` picks the HTML file to check and `LABEL` the output folder. To compare a run with the CI
+baseline: `node test/diff-results.mjs test/browser-baseline.json shots/board/results.json`.
 
 Source: `src/core/` holds the rules, rally scripts, match logic, setup codes and texts (plain JavaScript, typed by
 `src/core.d.ts`); `src/app/` the board, in SolidJS and TypeScript; `src/styles.css` the look. The built page is not
@@ -37,9 +37,19 @@ committed: GitHub builds it (see below).
 
 ## Publish on GitHub Pages
 
-`.github/workflows/pages.yml` runs `npm ci`, `npm test` and `npm run build` on every pull request. On `main` it
-also publishes `dist/` to GitHub Pages, so a merged pull request goes live once its tests pass. Pages source:
-Settings → Pages → Source → **GitHub Actions**.
+`.github/workflows/pages.yml` runs two jobs on every pull request and every push to `main`:
+
+- `test`: `npm ci`, `npm test` and `npm run build`.
+- `browser`: the browser suite (`npm run render`) in Playwright's Chromium, compared with
+  `test/browser-baseline.json`. A check that passes in the baseline and fails now fails the job. Screenshots and
+  `results.json` are attached to the run as the `browser-suite` artifact.
+
+On `main`, once both pass, it publishes `dist/` to GitHub Pages. Pages source: Settings → Pages → Source →
+**GitHub Actions**.
+
+The baseline is recorded on CI, not locally, because text layout depends on the machine's fonts. To refresh it
+after a change that adds, renames or fixes checks: open the latest green run on `main`, download its
+`browser-suite` artifact, copy its `results.json` over `test/browser-baseline.json`, and commit it.
 
 ## Credits
 
