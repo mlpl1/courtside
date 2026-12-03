@@ -1,5 +1,6 @@
 // Italian texts. Typed as a Catalog, so it must have every English key and no other.
 import type { Catalog } from './en.ts';
+import { plural } from './fill.ts';
 
 export const it: Catalog = {
   'title': 'Lavagna rotazioni',
@@ -59,13 +60,13 @@ export const it: Catalog = {
 
   'badge.clear': 'Regolare', 'badge.level': 'Al limite', 'badge.fault': 'Fallo', 'badge.free': 'Liberi',
   'badge.softok': 'In ordine', 'badge.softoff': 'Fuori ordine',
-  'v.clear': 'Tutte le {n} coppie sono a posto.',
-  'v.clear.server': 'Tutte le {n} coppie sono a posto. Chi batte è esente.',
+  'v.clear': p => plural('it', p.n, { one: "L'unica coppia è a posto.", other: 'Tutte le {n} coppie sono a posto.' }, p),
+  'v.clear.server': p => plural('it', p.n, { one: "L'unica coppia è a posto. Chi batte è esente.", other: 'Tutte le {n} coppie sono a posto. Chi batte è esente.' }, p),
   'v.fault.col': '{B} ({zb}) ha entrambi i piedi davanti a {A} ({za}). Deve stare in linea con {A} o più indietro.',
   'v.fault.row': '{A} ({za}) ha entrambi i piedi a destra di {B} ({zb}). Deve stare in linea con {B} o più a sinistra.',
   'v.level.col': '{B} è in linea con {A}: regolare, ma senza margine.',
   'v.level.row': '{A} e {B} sono affiancati senza margine: regolare, ma al limite.',
-  'v.more': 'Altri {n}.',
+  'v.more': p => plural('it', p.n, { one: 'Un altro.', other: 'Altri {n}.' }, p),
   'v.soft.ok': 'Ordine di rotazione rispettato. Sulla vostra battuta è solo un promemoria.',
   'v.soft.off': 'Fuori dall\'ordine di rotazione: {A} e {B}. Non è fallo sulla vostra battuta.',
   'v.free': 'Nessun fallo di posizione sulla vostra battuta. Solo chi batte ha un posto obbligato: dietro la linea di fondo.',
@@ -147,7 +148,7 @@ export const it: Catalog = {
   'quiz.ok': 'Giusto, a {dist} m dal posto di squadra.',
   'quiz.far': 'Regolare, ma il posto di squadra è a {dist} m. È il cerchio tratteggiato.',
   'quiz.fault': 'Fallo di posizione.',
-  'quiz.score': '{right} giuste su {total}',
+  'quiz.score': p => plural('it', p.right, { one: '{right} giusta su {total}', other: '{right} giuste su {total}' }, p),
 
   'rules.h1': 'Come si giudicano le posizioni',
   'rules.p1': 'Le posizioni si controllano nell\'istante in cui il battitore colpisce la palla, e solo per la squadra in ricezione (Regole di Gioco FIPAV 2025-28, regola 7.4). Dopo il colpo tutti sono liberi di muoversi.',

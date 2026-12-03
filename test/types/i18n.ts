@@ -25,3 +25,10 @@ t(`stage.${anyText}`);
 export const missing: Catalog = { 'title': 'x' };
 // @ts-expect-error a catalog with a key English does not have
 export const extra: Catalog = { ...en, 'no.such.key': 'x' };
+
+// counted texts are functions, so their parameters are typed
+t('v.more', { n: 2 });
+// @ts-expect-error a counted text needs its count
+t('v.more');
+// @ts-expect-error the count is a number
+t('quiz.score', { right: 'one', total: 3 });

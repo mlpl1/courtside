@@ -1,6 +1,9 @@
 // English texts: the source catalog. Every other language must have exactly these keys (see it.ts),
-// so a missing or extra key fails the type check. Plain data with no imports: the Node tests and the
-// browser suite read it as it is. Placeholders are written {name} and filled by fill() in catalogs.ts.
+// so a missing or extra key fails the type check. Plain data with no Solid import: the Node tests and the
+// browser suite read it as it is. Placeholders are written {name} and filled by fill(); a text with a
+// count is a function that picks its plural form with plural(), and its parameters are typed.
+import { plural } from './fill.ts';
+
 export const en = {
   'title': 'Rotation board',
   'rot': 'S{z}',
@@ -59,13 +62,13 @@ export const en = {
 
   'badge.clear': 'Legal', 'badge.level': 'Tight', 'badge.fault': 'Fault', 'badge.free': 'Free',
   'badge.softok': 'In order', 'badge.softoff': 'Out of order',
-  'v.clear': 'All {n} pairs are clear.',
-  'v.clear.server': 'All {n} pairs are clear. The server is exempt.',
+  'v.clear': (p: { n: number }) => plural('en', p.n, { one: 'The only pair is clear.', other: 'All {n} pairs are clear.' }, p),
+  'v.clear.server': (p: { n: number }) => plural('en', p.n, { one: 'The only pair is clear. The server is exempt.', other: 'All {n} pairs are clear. The server is exempt.' }, p),
   'v.fault.col': '{B} ({zb}) has both feet in front of {A} ({za}). {B} must be level with {A} or behind.',
   'v.fault.row': '{A} ({za}) has both feet to the right of {B} ({zb}). {A} must be level with {B} or to the left.',
   'v.level.col': '{B} is level with {A}: legal, with no margin.',
   'v.level.row': '{A} and {B} are side by side with no margin: legal, but tight.',
-  'v.more': '{n} more.',
+  'v.more': (p: { n: number }) => plural('en', p.n, { one: '{n} more.', other: '{n} more.' }, p),
   'v.soft.ok': 'Rotation order kept. On your own serve it is only a reminder.',
   'v.soft.off': 'Out of rotation order: {A} and {B}. Not a fault on your own serve.',
   'v.free': 'No positional fault on your own serve. Only the server has a set place: behind the end line.',
@@ -147,7 +150,7 @@ export const en = {
   'quiz.ok': 'Right, {dist} m from the team\'s spot.',
   'quiz.far': 'Legal, but the team\'s spot is {dist} m away. It is the dashed circle.',
   'quiz.fault': 'Positional fault.',
-  'quiz.score': '{right} right out of {total}',
+  'quiz.score': (p: { right: number; total: number }) => plural('en', p.right, { one: '{right} right out of {total}', other: '{right} right out of {total}' }, p),
 
   'rules.h1': 'How positions are judged',
   'rules.p1': 'Positions are checked at the instant the server hits the ball, and only for the receiving team (FIPAV rules 2025-28, rule 7.4). After the hit everyone is free to move.',

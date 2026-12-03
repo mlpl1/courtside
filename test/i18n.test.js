@@ -57,3 +57,18 @@ test('every stage, lane, verdict and log code the core can produce has a text', 
   for (const v of ['clear', 'level', 'fault', 'free', 'softok', 'softoff']) need.add('badge.' + v);
   for (const k of need) assert.ok(en[k], 'missing ' + k);
 });
+
+test('counted texts read right for one and for many, in both languages', () => {
+  const cases = [
+    ['en', 'v.more', { n: 1 }, '1 more.'], ['en', 'v.more', { n: 3 }, '3 more.'],
+    ['it', 'v.more', { n: 1 }, 'Un altro.'], ['it', 'v.more', { n: 3 }, 'Altri 3.'],
+    ['en', 'v.clear', { n: 1 }, 'The only pair is clear.'], ['en', 'v.clear', { n: 8 }, 'All 8 pairs are clear.'],
+    ['it', 'v.clear', { n: 1 }, "L'unica coppia è a posto."], ['it', 'v.clear', { n: 8 }, 'Tutte le 8 coppie sono a posto.'],
+    ['en', 'v.clear.server', { n: 1 }, 'The only pair is clear. The server is exempt.'],
+    ['it', 'v.clear.server', { n: 1 }, "L'unica coppia è a posto. Chi batte è esente."],
+    ['en', 'quiz.score', { right: 1, total: 3 }, '1 right out of 3'], ['en', 'quiz.score', { right: 2, total: 3 }, '2 right out of 3'],
+    ['it', 'quiz.score', { right: 1, total: 3 }, '1 giusta su 3'], ['it', 'quiz.score', { right: 2, total: 3 }, '2 giuste su 3'],
+    ['it', 'quiz.score', { right: 0, total: 3 }, '0 giuste su 3'],
+  ];
+  for (const [lang, key, params, want] of cases) assert.equal(format(lang, key, params), want, `${lang} ${key} ${JSON.stringify(params)}`);
+});
