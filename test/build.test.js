@@ -7,15 +7,14 @@ import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-// Both builds must meet the same rules until the Solid build replaces the legacy one.
 const BUILDS = [
-  { name: 'legacy', out: path.join(root, 'dist', 'index.html'), run: () => execFileSync('node', [path.join(root, 'build-legacy.cjs')], { cwd: root }) },
-  { name: 'solid', out: path.join(root, 'dist', 'solid', 'index.html'), run: () => execFileSync(process.execPath, [path.join(root, 'node_modules', 'vite', 'bin', 'vite.js'), 'build', '--logLevel', 'error'], { cwd: root }) }
+  { name: 'board', out: path.join(root, 'dist', 'index.html'), run: () => execFileSync(process.execPath, [path.join(root, 'node_modules', 'vite', 'bin', 'vite.js'), 'build', '--logLevel', 'error'], { cwd: root }) }
 ];
 const scriptOf = html => (/<script\b[^>]*>([\s\S]*)<\/script>/.exec(html) || [])[1] || '';
 
 for (const b of BUILDS) {
   test(`${b.name}: the build writes one self-contained HTML document`, () => {
+    fs.rmSync(b.out, { force: true });                       // a stale file from an earlier build must not pass
     b.run();
     const html = fs.readFileSync(b.out, 'utf8');
     assert.ok(/^<!DOCTYPE html>/i.test(html));
@@ -29,6 +28,10 @@ for (const b of BUILDS) {
     assert.match(html, /@font-face/);
     assert.match(html, /url\(data:font\/woff2;base64,/);
     assert.ok(html.length < 600 * 1024, 'under 600 KB: ' + html.length);
+  });
+
+  test(`${b.name}: the build also writes the root index.html that GitHub Pages serves`, () => {
+    assert.equal(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), fs.readFileSync(b.out, 'utf8'));
   });
 
   test(`${b.name}: the inlined script is valid JavaScript`, () => {

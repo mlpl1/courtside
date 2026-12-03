@@ -36,3 +36,15 @@ _Behaviour that looks like a bug in the legacy app. Not fixed in the port; offer
 ## TypeScript
 
 Michele asked for TypeScript during Task 5. The app (`src/app/`) is strict TypeScript (`.ts`/`.tsx`), checked by `tsc --noEmit` as the first step of `npm test`. The core stays JavaScript; `src/core.d.ts` types the parts the UI uses.
+
+## Cutover
+
+- The Solid build replaces the legacy one: `vite build` writes `dist/index.html` and copies it to the root
+  `index.html`. `build-legacy.cjs`, `src/index.template.html`, `src/ui/` and the `build:legacy` script are gone.
+- `test/build.test.js`: one build (`board` → `dist/index.html`). The first check deletes `dist/index.html` before
+  building, so a stale file cannot pass; a new check asserts the root `index.html` equals the build output (the
+  legacy build wrote that copy too, it was just not tested).
+- `test/render.mjs`: default `LABEL` is `board`.
+- Parity before cutover: legacy 184/185 and Solid 184/185 on the same Chromium, `diff-results` reports no new
+  failures. 28 of 30 screenshots are pixel-identical; `phone-quiz` and `phone-quiz-result` differ only because
+  the quiz picks a random question.

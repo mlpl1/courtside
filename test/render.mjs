@@ -1,6 +1,6 @@
 // Render and behaviour checks in a real browser (Chromium through Playwright).
 // Run: node test/render.mjs [section]   -> prints one line per check, writes screenshots and results.json to shots/<LABEL>/, exits 1 on any failure.
-// Env: PAGE (HTML file to test, default dist/index.html), LABEL (output folder name, default legacy), CHROME_PATH (browser to use instead of Playwright's Chromium).
+// Env: PAGE (HTML file to test, default dist/index.html), LABEL (output folder name, default board), CHROME_PATH (browser to use instead of Playwright's Chromium).
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -9,7 +9,7 @@ import VB from '../src/core.js';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const pageFile = process.env.PAGE || 'dist/index.html';
-const label = process.env.LABEL || 'legacy';
+const label = process.env.LABEL || 'board';
 const url = 'file://' + path.resolve(root, pageFile);
 const shots = path.join(root, 'shots', label);
 fs.mkdirSync(shots, { recursive: true });

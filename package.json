@@ -5,7 +5,6 @@
     "test": "tsc --noEmit && node --conditions=browser --test test/*.test.js",
     "typecheck": "tsc --noEmit",
     "build": "vite build",
-    "build:legacy": "node build-legacy.cjs",
     "render": "node test/render.mjs"
   },
   "devDependencies": {
