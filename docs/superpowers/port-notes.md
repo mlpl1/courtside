@@ -20,7 +20,7 @@ Refreshed after the UI port with the three checks added in Tasks 6–10 (`load`,
 
 _Behaviour that looks like a bug in the legacy app. Not fixed in the port; offered for issue #1 at the end._
 
-- `v.fault.row` (Italian) overflows at 360 px with the longest names (see Baseline).
+- `v.fault.row` (Italian) overflows at 360 px with the longest names (see Baseline). Fixed after the port in #7: the Italian fault sentences drop the repeated subject; the suite now passes 185/185.
 
 ## Test mechanics changes
 

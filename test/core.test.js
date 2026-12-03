@@ -709,7 +709,8 @@ test('English and Italian have the same string keys, none empty, with the same p
   const en = VB.I18N.en, it = VB.I18N.it;
   assert.deepEqual(Object.keys(it).sort(), Object.keys(en).sort());
   assert.ok(Object.keys(en).length > 120);
-  const holes = s => (s.match(/\{[a-zA-Z]+\}/g) || []).sort().join();
+  // which placeholders a text uses, not how often: Italian can drop a repeated subject ("Deve stare…")
+  const holes = s => [...new Set(s.match(/\{[a-zA-Z]+\}/g) || [])].sort().join();
   for (const k of Object.keys(en)) {
     assert.ok(typeof en[k] === 'string' && en[k].trim(), 'en ' + k);
     assert.ok(typeof it[k] === 'string' && it[k].trim(), 'it ' + k);
