@@ -14,6 +14,8 @@ test('loads a store saved by the legacy app', () => {
   localStorage.setItem('vrb3', JSON.stringify(fixture));
   loadStore();
   assert.deepEqual(snapshot(), VB.sanitizeStore(fixture));
+  assert.ok(Object.keys(fixture.pat).length, 'the fixture has a spot moved after the whistle');
+  assert.deepEqual(snapshot().pat, fixture.pat, 'moved spots load unchanged');
   assert.equal(store.names.S, 'Marta');
 });
 
@@ -47,7 +49,6 @@ test('an import copies the setup: the saved board and the UI state share no obje
   const { doImport } = await import('../src/app/hash.ts');
   const { ui, setUi } = await import('../src/app/uiState.ts');
   const from = VB.sanitizeStore(fixture);
-  from.pat['base.BL'] = [2, 7.2];                                      // a spot too, so every part of a setup is there
   const code = VB.encodeSetup(from);
   // Read both sides through their stores, as the page does: Solid 2 keeps writes in a layer over the plain object,
   // so a shared object shows the other store's changes only when read through a store.

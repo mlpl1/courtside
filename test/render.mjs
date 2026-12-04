@@ -672,14 +672,60 @@ if (want('name field')) await section('name field', async () => {
   await ctx.close();
 });
 
-/* ================= reduced motion: steps land at once ================= */
+/* ================= reduced motion: steps land at once, hold about 800 ms, and a new rally does not glide ================= */
 if (want('reduced motion')) await section('reduced motion', async () => {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 740 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
-  const page = await ctx.newPage();
-  await page.goto(url); await page.waitForSelector('#court g.puck'); await sleep(400);
+  const { ctx, page, errors } = await open({ w: 390, h: 740, mobile: true, reduce: true });
+  await page.tap('#serveSwitch'); await sleep(300);                                // we receive: a rally of five moments
   await page.tap('#btnNext'); await sleep(120);
   const s = await state(page);
   check('reduced motion: next stage lands at once', s.scrub === 1, { scrub: s.scrub });
+  await page.tap('#btnPrev'); await sleep(200);
+  // play the rally and read the timeline (the scrubber follows it in steps of 0.01) every 20 ms
+  const run = await page.evaluate(() => new Promise(done => {
+    const scrub = document.getElementById('scrub'), seen = [[0, +scrub.value]], t0 = performance.now();
+    document.getElementById('btnPlay').click();
+    const id = setInterval(() => {
+      const t = performance.now() - t0; seen.push([Math.round(t), +scrub.value]);
+      if (t > 2700) { clearInterval(id); done({ seen, max: +scrub.max }); }
+    }, 20);
+  }));
+  const between = run.seen.filter(([, v]) => Math.abs(v - Math.round(v)) > 0.001), lands = [];
+  for (let i = 1; i < run.seen.length; i++) if (Math.round(run.seen[i][1]) !== Math.round(run.seen[i - 1][1])) lands.push(run.seen[i][0]);
+  const holds = lands.slice(1).map((t, i) => t - lands[i]);
+  check('reduced motion: playing, each step lands at once (the timeline never stops between two steps)', run.max >= 3 && between.length <= 1, { between: between.slice(0, 5), max: run.max });
+  check('reduced motion: playing, each step holds about 800 ms', lands.length >= 3 && lands[0] < 150 && holds.every(h => h >= 650 && h <= 1000), { lands, holds });
+  // a different rally (another rotation): the pucks are at their new spots at once
+  const jump = await page.evaluate(() => new Promise(done => {
+    const at = () => document.querySelector('#court g.puck[data-id="S"]').getAttribute('transform');
+    const rots = [...document.querySelectorAll('#rots button')], on = rots.findIndex(b => b.getAttribute('aria-pressed') === 'true');
+    const before = at(); rots[(on + 3) % rots.length].click();
+    setTimeout(() => { const early = at(); setTimeout(() => done({ before, early, late: at() }), 900); }, 80);
+  }));
+  check('reduced motion: a rally change lands at once, without a glide', jump.late !== jump.before && jump.early === jump.late, jump);
+  check('reduced motion: no script errors', errors.length === 0, errors);
+  await ctx.close();
+});
+
+/* ================= the window resized between the narrow and the wide layout while the page is open ================= */
+if (want('resize')) await section('resize', async () => {
+  const { ctx, page, errors } = await open({ w: 390, h: 740 });
+  const look = () => page.evaluate(() => ({ sheet: (document.querySelector('.sheet.open') || {}).id || null, scrim: !document.getElementById('scrim').hidden, verdictTab: document.getElementById('verdict').tabIndex }));
+  const size = async (width, height) => { await page.setViewportSize({ width, height }); await sleep(450); return look(); };
+  let s = await look();
+  check('resize: narrow, at start no sheet is open, no scrim, the verdict is in the tab order', s.sheet === null && !s.scrim && s.verdictTab === 0, s);
+  await page.click('#tab-score'); await sleep(400); s = await look();
+  check('resize: narrow, an open sheet has the scrim behind it', s.sheet === 'sheet-score' && s.scrim, s);
+  s = await size(1280, 800);
+  check('resize: narrow to wide, the open sheet stays, the scrim goes, the verdict leaves the tab order', s.sheet === 'sheet-score' && !s.scrim && s.verdictTab === -1, s);
+  s = await size(390, 740);
+  check('resize: wide to narrow, the sheet closes and the verdict is back in the tab order', s.sheet === null && !s.scrim && s.verdictTab === 0, s);
+  s = await size(1280, 800);
+  check('resize: narrow to wide with no sheet open, the Rally sheet opens', s.sheet === 'sheet-rally' && !s.scrim && s.verdictTab === -1, s);
+  await page.click('#tab-quiz'); await sleep(400);
+  await page.click('[data-act="quizStart"]'); await sleep(500);
+  s = await size(390, 740);
+  check('resize: wide to narrow during a quiz, the quiz stays open, with no scrim', s.sheet === 'sheet-quiz' && !s.scrim, s);
+  check('resize: no script errors', errors.length === 0, errors);
   await ctx.close();
 });
 

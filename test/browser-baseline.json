@@ -1497,6 +1497,104 @@
   }
  },
  {
+  "name": "reduced motion: playing, each step lands at once (the timeline never stops between two steps)",
+  "ok": true,
+  "detail": {
+   "between": [],
+   "max": 4
+  }
+ },
+ {
+  "name": "reduced motion: playing, each step holds about 800 ms",
+  "ok": true,
+  "detail": {
+   "lands": [
+    20,
+    820,
+    1620,
+    2420
+   ],
+   "holds": [
+    800,
+    800,
+    800
+   ]
+  }
+ },
+ {
+  "name": "reduced motion: a rally change lands at once, without a glide",
+  "ok": true,
+  "detail": {
+   "before": "translate(760.0 660.0)",
+   "early": "translate(330.0 90.0)",
+   "late": "translate(330.0 90.0)"
+  }
+ },
+ {
+  "name": "reduced motion: no script errors",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "resize: narrow, at start no sheet is open, no scrim, the verdict is in the tab order",
+  "ok": true,
+  "detail": {
+   "sheet": null,
+   "scrim": false,
+   "verdictTab": 0
+  }
+ },
+ {
+  "name": "resize: narrow, an open sheet has the scrim behind it",
+  "ok": true,
+  "detail": {
+   "sheet": "sheet-score",
+   "scrim": true,
+   "verdictTab": 0
+  }
+ },
+ {
+  "name": "resize: narrow to wide, the open sheet stays, the scrim goes, the verdict leaves the tab order",
+  "ok": true,
+  "detail": {
+   "sheet": "sheet-score",
+   "scrim": false,
+   "verdictTab": -1
+  }
+ },
+ {
+  "name": "resize: wide to narrow, the sheet closes and the verdict is back in the tab order",
+  "ok": true,
+  "detail": {
+   "sheet": null,
+   "scrim": false,
+   "verdictTab": 0
+  }
+ },
+ {
+  "name": "resize: narrow to wide with no sheet open, the Rally sheet opens",
+  "ok": true,
+  "detail": {
+   "sheet": "sheet-rally",
+   "scrim": false,
+   "verdictTab": -1
+  }
+ },
+ {
+  "name": "resize: wide to narrow during a quiz, the quiz stays open, with no scrim",
+  "ok": true,
+  "detail": {
+   "sheet": "sheet-quiz",
+   "scrim": false,
+   "verdictTab": 0
+  }
+ },
+ {
+  "name": "resize: no script errors",
+  "ok": true,
+  "detail": []
+ },
+ {
   "name": "rapid: pucks settle on the last rotation tapped during a glide",
   "ok": true,
   "detail": []
