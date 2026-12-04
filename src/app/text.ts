@@ -3,13 +3,13 @@ import { translator, missingKeyAsPath } from '@solid-primitives/i18n';
 import VB from '../core.js';
 import type { Id, Lang, LaneCode, Pair, Script, StageId } from '../core.js';
 import { store } from './state.ts';
-import { catalogs, fill, LANGS, LOCALES, type Catalog } from './i18n/catalogs.ts';
+import { catalogs, fill, LANGS, LOCALES, type Flat } from './i18n/catalogs.ts';
 
 // The saved choice, else the browser's language when the board has it, else English.
 export const lang = (): Lang => store.lang || LANGS.find(l => (navigator.language || 'en').toLowerCase().startsWith(l)) || 'en';
 // The catalog follows lang(), which reads the store, so every text shown through t() updates on a language change.
 // Keys are checked by tsc: a key that is not in the English catalog does not compile.
-export const t = translator((): Catalog => catalogs[lang()], fill, missingKeyAsPath);
+export const t = translator((): Flat => catalogs[lang()], fill, missingKeyAsPath);
 export const code = (id: Id): string => t(`code.${id}`);
 export const nameOf = (id: Id): string => store.names[id] || code(id);                 // how a player is called in sentences
 export const rotName = (step: number): string => t('rot', { z: VB.ROT_ZONES[VB.normStep(step)] });
@@ -35,11 +35,11 @@ export function stageText(cur: Script, st: StageId): string {
   if (st === 'pass') return t(cur.scenario === 'free' ? 'txt.free.pass' : 'txt.recv.pass', { passer: N(cur.passer as Id) });
   if (st === 'set') return t('txt.set', { S, hitter: N(cur.hitter as Id), at: at(cur.lane) });
   if (st === 'attack') return t('txt.attack', { hitter: N(cur.hitter as Id), at: at(cur.lane) });
-  if (st === 'over') return L.mbServing ? t('txt.over.mb', { MB: N(L.backMB), BM: names.BM }) : t('txt.over', names);
+  if (st === 'over') return L.mbServing ? t('txt.over.mb', { MB: N(L.backMB), BM: names.BM }) : t('txt.over.base', names);
   if (st === 'base') return t('txt.base');
   if (st === 'block') return t(`txt.block.${cur.side}`, names);
   if (st === 'dig') return t('txt.dig', { digger: N(cur.digger as Id), S });
-  if (st === 'free') return t('txt.free', { S });
+  if (st === 'free') return t('txt.free.ball', { S });
   return '';
 }
 

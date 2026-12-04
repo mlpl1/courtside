@@ -24,6 +24,7 @@ test('English and Italian have the same keys, none empty, with the same placehol
 });
 
 test('every text reads as before the i18n rework (golden file, counts at 9)', () => {
+  for (const lang of ['en', 'it']) assert.deepEqual(Object.keys(catalogs[lang]).sort(), Object.keys(golden[lang]).sort(), lang + ': the same texts as the golden file');
   const NUM = { n: 9, right: 9, total: 12, us: 25, them: 23, z: 4 };
   for (const lang of ['en', 'it']) for (const k of Object.keys(golden[lang])) {
     const p = new Proxy({}, { get: (_, name) => (name in NUM ? NUM[name] : '<' + String(name) + '>'), has: () => true });
@@ -36,6 +37,7 @@ test('format() fills placeholders, leaves unknown ones, and returns the key when
   assert.equal(format('en', 'rot', { z: 4 }), 'S4');
   assert.equal(format('en', 'rot'), 'S{z}');
   assert.equal(format('it', 'no.such.key'), 'no.such.key');
+  assert.equal(format('en', 'stage'), 'stage', 'a group is not a text');
   assert.equal(format('en', 'log.sideout', { rot: 'S6', server: 'Marta' }), 'Side-out. Rotate to S6, Marta serves.');
   assert.equal(format('it', 'log.sideout', { rot: 'P6', server: 'Marta' }), 'Cambio palla. Si ruota in P6, batte Marta.');
 });
@@ -62,8 +64,8 @@ test('counted texts read right for one and for many, in both languages', () => {
   const cases = [
     ['en', 'v.more', { n: 1 }, '1 more.'], ['en', 'v.more', { n: 3 }, '3 more.'],
     ['it', 'v.more', { n: 1 }, 'Un altro.'], ['it', 'v.more', { n: 3 }, 'Altri 3.'],
-    ['en', 'v.clear', { n: 1 }, 'The only pair is clear.'], ['en', 'v.clear', { n: 8 }, 'All 8 pairs are clear.'],
-    ['it', 'v.clear', { n: 1 }, "L'unica coppia è a posto."], ['it', 'v.clear', { n: 8 }, 'Tutte le 8 coppie sono a posto.'],
+    ['en', 'v.clear.all', { n: 1 }, 'The only pair is clear.'], ['en', 'v.clear.all', { n: 8 }, 'All 8 pairs are clear.'],
+    ['it', 'v.clear.all', { n: 1 }, "L'unica coppia è a posto."], ['it', 'v.clear.all', { n: 8 }, 'Tutte le 8 coppie sono a posto.'],
     ['en', 'v.clear.server', { n: 1 }, 'The only pair is clear. The server is exempt.'],
     ['it', 'v.clear.server', { n: 1 }, "L'unica coppia è a posto. Chi batte è esente."],
     ['en', 'quiz.score', { right: 1, total: 3 }, '1 right out of 3'], ['en', 'quiz.score', { right: 2, total: 3 }, '2 right out of 3'],

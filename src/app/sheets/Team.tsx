@@ -45,7 +45,7 @@ export default function Team() {
       <Field label={t('team.liberoZone')}>
         <Seg act="libZone" values={[5, 6] as const} label={z => t(`team.z${z}`)} on={z => store.set.liberoZone === z} pick={z => { mutate(d => { d.set.liberoZone = z; }); refreshScript(); }} />
       </Field>
-      <div class="field" role="radiogroup" aria-label={t('team.serve')}><span class="flabel">{t('team.serve')}</span>
+      <div class="field" role="radiogroup" aria-label={t('team.serve.title')}><span class="flabel">{t('team.serve.title')}</span>
         {MODES.map(mo => (
           <label class="radio"><input type="radio" name="serveMode" id={'serve-' + mo} value={mo} checked={store.set.serveMode === mo}
             onChange={() => { mutate(d => { d.set.serveMode = mo; }); changeScript(); }} /><span>{t(`team.serve.${mo}`)}</span></label>

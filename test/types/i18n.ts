@@ -9,6 +9,8 @@ declare const stage: StageId, code: LogCode, error: ImportError, kind: PairKind,
 
 // keys that exist, also when built from typed parts
 t('title');
+t('v.clear.all', { n: 2 });
+t('txt.over.base');
 t(`stage.${stage}`);
 t(`log.${code}`);
 t(`err.${error}`);
@@ -21,10 +23,20 @@ t('no.such.key');
 // @ts-expect-error a key built from an untyped string
 t(`stage.${anyText}`);
 
-// @ts-expect-error a catalog that misses keys English has
-export const missing: Catalog = { 'title': 'x' };
-// @ts-expect-error a catalog with a key English does not have
-export const extra: Catalog = { ...en, 'no.such.key': 'x' };
+// @ts-expect-error a group is not a text
+t('stage');
+
+// @ts-expect-error a catalog that misses groups English has
+export const missing: Catalog = { title: 'x' };
+const { whistle: _, ...noWhistle } = en.stage;
+// @ts-expect-error a catalog that misses a text inside a group
+export const missingInGroup: Catalog = { ...en, stage: noWhistle };
+// @ts-expect-error a catalog with a group English does not have
+export const extra: Catalog = { ...en, nope: { a: 'x' } };
+// @ts-expect-error a catalog with a text inside a group that English does not have
+export const extraInGroup: Catalog = { ...en, stage: { ...en.stage, nope: 'x' } };
+// @ts-expect-error a plain text where English counts
+export const notCounted: Catalog = { ...en, v: { ...en.v, more: 'x' } };
 
 // counted texts are functions, so their parameters are typed
 t('v.more', { n: 2 });

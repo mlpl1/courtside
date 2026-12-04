@@ -38,7 +38,7 @@ export function infoModel(res: Overlap | null): Info {
   }
   if (faults.length) return { state: 'fault', badge: t('badge.fault'), title, text: pairText('fault', faults[0]) + more(faults.length) };
   if (levels.length) return { state: 'level', badge: t('badge.level'), title, text: pairText('level', levels[0]) + more(levels.length) };
-  return { state: 'clear', badge: t('badge.clear'), title, text: dragging ? t('hint.drag') : tl.hint || t(cur.L.weServe ? 'v.clear.server' : 'v.clear', { n: res.pairs.length }) };
+  return { state: 'clear', badge: t('badge.clear'), title, text: dragging ? t('hint.drag') : tl.hint || t(cur.L.weServe ? 'v.clear.server' : 'v.clear.all', { n: res.pairs.length }) };
 }
 
 function drawPairs(layer: SVGGElement, res: Overlap | null, pos: Partial<Record<Id, Pt>>): void {
