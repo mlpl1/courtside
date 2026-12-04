@@ -17,14 +17,6 @@ test('loads a store saved by the legacy app', () => {
   assert.equal(store.names.S, 'Marta');
 });
 
-test('a hot-reload snapshot wins over saved data', () => {
-  globalThis.localStorage = memory();
-  localStorage.setItem('vrb3', JSON.stringify(fixture));
-  loadStore({ v: 1, names: { S: 'Kept' } });
-  assert.equal(store.names.S, 'Kept');
-  assert.equal(store.match.us, 0);
-});
-
 test('mutate runs core functions unchanged and can be read at once', () => {
   globalThis.localStorage = memory();
   localStorage.setItem('vrb3', JSON.stringify(fixture));

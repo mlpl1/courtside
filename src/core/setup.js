@@ -93,7 +93,7 @@ export default function (VB) {
     return m;
   }
 
-  // Turns whatever storage (or a hot reload) hands back into a store the board can run on.
+  // Turns whatever storage hands back into a store the board can run on.
   VB.sanitizeStore = function (raw) {
     const s = VB.defaultStore();
     if (!isObj(raw)) return s;

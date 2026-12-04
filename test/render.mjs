@@ -426,19 +426,9 @@ if (want('laptop')) await section('laptop', async () => {
   await ctx.close();
 });
 
-/* ================= kept across a republish in the Claude viewer (hot reload hooks, simulated) ================= */
-if (want('hot reload')) await section('hot reload', async () => {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 740 }, isMobile: true, hasTouch: true });
-  await ctx.addInitScript(() => {
-    window.claude = { hot: { snapshot(fn) { window.__snap = fn; }, ready(fn) { fn({ v: 1, lang: 'en', names: { S: 'Kept' }, match: { step: 2, weServe: false, us: 7, them: 5, target: 25, sets: { us: 0, them: 0 }, n: 12, log: [], hist: [] } }); } } };
-  });
-  const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
-  await page.goto(url); await page.waitForSelector('#court g.puck'); await sleep(400);
-  const s = await state(page);
-  const snap = await page.evaluate(() => typeof window.__snap === 'function' && window.__snap());
-  check('hot reload: the board boots from the viewer snapshot and offers its own', errors.length === 0 && s.us === '7' && s.rot === 2 && !s.serve && snap && snap.v === 1 && snap.match.us === 7 && snap.names.S === 'Kept', { s, errors });
+/* ================= phone: sheets open from the text under the court and close from outside ================= */
+if (want('sheet taps')) await section('sheet taps', async () => {
+  const { ctx, page } = await open({ w: 390, h: 740, mobile: true });
   await page.tap('#verdict'); await sleep(350);
   check('phone: tapping the text under the court opens the full explanation', (await state(page)).sheet === 'sheet-rally');
   await page.touchscreen.tap(195, 120); await sleep(350);

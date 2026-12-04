@@ -26,11 +26,10 @@ export function replaceStore(data: Store): void {
 
 export const snapshot = (): Store => JSON.parse(JSON.stringify(plain(store)));
 
-export function loadStore(hotSnapshot?: unknown): void {
+export function loadStore(): void {
   let ok = true, raw: string | null = null, data: unknown = null;
   try { raw = localStorage.getItem(LS_KEY); } catch (e) { ok = false; }
   if (raw) { try { data = JSON.parse(raw); } catch (e) { data = null; } }
-  if (hotSnapshot && typeof hotSnapshot === 'object' && (hotSnapshot as { v?: unknown }).v === 1) data = hotSnapshot;    // hot reload keeps the live state
   replaceStore(VB.sanitizeStore(data));
   if (ok) { try { localStorage.setItem(LS_KEY + ':probe', '1'); localStorage.removeItem(LS_KEY + ':probe'); } catch (e) { ok = false; } }
   flush(() => setStorageOk(ok));

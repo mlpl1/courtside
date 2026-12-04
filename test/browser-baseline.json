@@ -841,27 +841,6 @@
   "detail": []
  },
  {
-  "name": "hot reload: the board boots from the viewer snapshot and offers its own",
-  "ok": true,
-  "detail": {
-   "s": {
-    "verdict": "clear",
-    "text": "All 9 pairs are clear.",
-    "title": "Whistle",
-    "badge": "Legal",
-    "us": "7",
-    "them": "5",
-    "rot": 2,
-    "serve": false,
-    "scrub": 0,
-    "max": 4,
-    "lang": "en",
-    "sheet": null
-   },
-   "errors": []
-  }
- },
- {
   "name": "phone: tapping the text under the court opens the full explanation",
   "ok": true
  },
