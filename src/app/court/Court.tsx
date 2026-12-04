@@ -17,7 +17,7 @@ function Puck(props: { id: Id; node: PuckNodes }) {
   const id = props.id, role = VB.roleOfId(id).toLowerCase(), n = props.node;
   const onCourt = () => script().L.court.includes(id);
   return (
-    <g ref={e => { n.g = e; }} class="puck" data-id={id} aria-label={t(`role.${id}`)}>
+    <g ref={e => { n.g = e; }} class="puck" data-id={id} aria-label={t(`player.role.${id}`)}>
       <circle ref={e => { n.ring = e; }} class="ring" stroke-width="6" opacity="0" />
       <circle ref={e => { n.shadow = e; }} class="shadow" cy="6" />
       <circle ref={e => { n.disc = e; }} class="disc" stroke-width="6" style={`fill:var(--r-${role})`} />
@@ -37,7 +37,7 @@ export default function Court() {
   for (const id of VB.IDS) refs.nodes[id] = {} as PuckNodes;
   let wrap!: HTMLDivElement;
   const lines = { class: 'c-line', 'stroke-width': 5 };
-  const bench = () => (script().L.bench.length || ui.quiz.on ? t('court.bench') : '');
+  const bench = () => (script().L.bench.length || ui.quiz.on ? t('court.label.bench') : '');
 
   onSettled(() => {
     court.refs = refs;
@@ -53,7 +53,7 @@ export default function Court() {
 
   return (
     <div class="court-wrap" id="courtWrap" ref={e => { wrap = e; }}>
-      <svg ref={e => { refs.svg = e; }} id="court" role="img" preserveAspectRatio="xMidYMid meet" viewBox={`${V.x0 * U} ${V.y0 * U} ${w} ${h}`} aria-label={t('aria.court')}>
+      <svg ref={e => { refs.svg = e; }} id="court" role="img" preserveAspectRatio="xMidYMid meet" viewBox={`${V.x0 * U} ${V.y0 * U} ${w} ${h}`} aria-label={t('court.aria.court')}>
         <defs>
           <pattern id="hatch" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect width="8" height="18" class="hatch-fill" />
@@ -80,8 +80,8 @@ export default function Court() {
         <circle cx="-50" cy="0" r="11" class="c-post" />
         <circle cx="950" cy="0" r="11" class="c-post" />
         {[-1, 895].flatMap(ax => [0, 1, 2, 3].map(i => <rect x={ax} y={-43 + i * 9} width="6" height="9" fill={i % 2 ? '#FFFFFF' : '#D7262E'} />))}
-        <text ref={e => { refs.courtText.them = e; }} x="22" text-anchor="start" class="c-label">{t('court.them')}</text>
-        <text ref={e => { refs.courtText.zone = e; }} x="450" text-anchor="middle" class="c-label">{t('court.serveZone')}</text>
+        <text ref={e => { refs.courtText.them = e; }} x="22" text-anchor="start" class="c-label">{t('court.label.them')}</text>
+        <text ref={e => { refs.courtText.zone = e; }} x="450" text-anchor="middle" class="c-label">{t('court.label.serveZone')}</text>
         <text ref={e => { refs.courtText.bench = e; }} text-anchor="start" class="c-label">{bench()}</text>
         <g ref={e => { refs.layers.region = e; }} />
         <g ref={e => { refs.layers.lines = e; }} />

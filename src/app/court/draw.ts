@@ -14,12 +14,12 @@ export function infoModel(res: Overlap | null): Info {
   const q = ui.quiz, st = cur.stages[stageNow()].id;
   if (q.on && q.q) {
     const who = nameOf(q.q.id);
-    const title = t('tab.quiz') + (q.total ? ' ' + q.right + '/' + q.total : '');
+    const title = t('app.tab.quiz') + (q.total ? ' ' + q.right + '/' + q.total : '');
     const ask = t('quiz.q', { rot: rotName(q.q.step), phase: phaseName(q.q.weServe), name: who });
     if (!q.res) return { state: 'play', badge: '', title, text: tl.hint || ask + ' ' + t('quiz.how') };
     const d = metres(q.res.dist);
-    if (!q.res.legal) return { state: 'fault', badge: t('badge.fault'), title, text: t('quiz.fault') + ' ' + firstSentence(pairText('fault', q.res.faults[0])) };
-    return q.res.ok ? { state: 'clear', badge: t('badge.clear'), title, text: t('quiz.ok', { dist: d }) }
+    if (!q.res.legal) return { state: 'fault', badge: t('verdict.badge.fault'), title, text: t('quiz.fault') + ' ' + firstSentence(pairText('fault', q.res.faults[0])) };
+    return q.res.ok ? { state: 'clear', badge: t('verdict.badge.clear'), title, text: t('quiz.ok', { dist: d }) }
       : { state: 'level', badge: '', title, text: t('quiz.far', { dist: d }) };
   }
   const title = stageTitle(cur, st);
@@ -27,18 +27,18 @@ export function infoModel(res: Overlap | null): Info {
   const dragging = tl.drag && tl.drag.moved;
   if (!res.applies) {
     const server = !!dragging && tl.drag!.id === cur.L.byZone[1];
-    return { state: 'free', badge: t('badge.free'), title, text: dragging ? t(server ? 'hint.dragServer' : 'hint.dragFree') : tl.hint || t('v.free') };
+    return { state: 'free', badge: t('verdict.badge.free'), title, text: dragging ? t(server ? 'verdict.hint.dragServer' : 'verdict.hint.dragFree') : tl.hint || t('verdict.free') };
   }
   const faults = res.pairs.filter(p => p.state === 'fault'), levels = res.pairs.filter(p => p.state === 'level');
-  const more = (n: number): string => (n > 1 ? ' ' + t('v.more', { n: n - 1 }) : '');
+  const more = (n: number): string => (n > 1 ? ' ' + t('verdict.more', { n: n - 1 }) : '');
   if (res.soft) {
     return faults.length
-      ? { state: 'softoff', badge: t('badge.softoff'), title, text: t('v.soft.off', { A: nameOf(faults[0].A), B: nameOf(faults[0].B) }) }
-      : { state: 'softok', badge: t('badge.softok'), title, text: tl.hint || t('v.soft.ok') };
+      ? { state: 'softoff', badge: t('verdict.badge.softoff'), title, text: t('verdict.soft.off', { A: nameOf(faults[0].A), B: nameOf(faults[0].B) }) }
+      : { state: 'softok', badge: t('verdict.badge.softok'), title, text: tl.hint || t('verdict.soft.ok') };
   }
-  if (faults.length) return { state: 'fault', badge: t('badge.fault'), title, text: pairText('fault', faults[0]) + more(faults.length) };
-  if (levels.length) return { state: 'level', badge: t('badge.level'), title, text: pairText('level', levels[0]) + more(levels.length) };
-  return { state: 'clear', badge: t('badge.clear'), title, text: dragging ? t('hint.drag') : tl.hint || t(cur.L.weServe ? 'v.clear.server' : 'v.clear.all', { n: res.pairs.length }) };
+  if (faults.length) return { state: 'fault', badge: t('verdict.badge.fault'), title, text: pairText('fault', faults[0]) + more(faults.length) };
+  if (levels.length) return { state: 'level', badge: t('verdict.badge.level'), title, text: pairText('level', levels[0]) + more(levels.length) };
+  return { state: 'clear', badge: t('verdict.badge.clear'), title, text: dragging ? t('verdict.hint.drag') : tl.hint || t(cur.L.weServe ? 'verdict.clear.server' : 'verdict.clear.all', { n: res.pairs.length }) };
 }
 
 function drawPairs(layer: SVGGElement, res: Overlap | null, pos: Partial<Record<Id, Pt>>): void {

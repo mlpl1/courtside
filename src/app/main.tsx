@@ -26,7 +26,7 @@ function start(hotData?: unknown): void {
   wireKeyboard();
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
   addEventListener('pagehide', saveNow);
-  if (!storageOk()) toast(t('store.off'), 5000);
+  if (!storageOk()) toast(t('team.storeOff'), 5000);
 }
 try { if (hot && hot.snapshot) hot.snapshot(() => snapshot()); } catch (e) { /* outside the viewer */ }
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : null);

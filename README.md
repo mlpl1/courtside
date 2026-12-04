@@ -37,23 +37,29 @@ Source: `src/core/` holds the rules, rally scripts, match logic and setup codes 
 
 ### Texts and languages
 
-The texts live in one catalog per language: `src/app/i18n/en.ts` (the source) and `src/app/i18n/it.ts`. Components
-read them with `t()` from `src/app/text.ts` ([`@solid-primitives/i18n`](https://github.com/solidjs-community/solid-primitives/tree/main/packages/i18n)),
-which follows the language in the store.
+The texts live in one folder per language, `src/app/i18n/en/` (the source) and `src/app/i18n/it/`, with one file
+per part of the board: `app` (title, tabs, shared buttons), `player` (codes and roles), `court`, `rally` (scenarios,
+the moments of a rally and the sentence that explains each, attack lanes, the Rally sheet), `verdict` (badges, the
+verdict on positions, drag hints), `score`, `team`, `quiz` and `rules`. Each file holds one group named like the
+file, so every key starts with it. Components read the texts with `t()` from `src/app/text.ts`
+([`@solid-primitives/i18n`](https://github.com/solidjs-community/solid-primitives/tree/main/packages/i18n)), which
+follows the language in the store.
 
-- **Add a text:** put it in its group in `en.ts`, then in `it.ts`; `npm test` fails until every language has it.
-  Groups are nested objects and the key is the path: `stage: { pass: 'Pass' }` is `t('stage.pass')`. A name is a
-  text or a group, never both: next to `txt.over.mb`, the plain text is `txt.over.base`, not `txt.over`. Use it as
-  `t('my.key')`, or `t('my.key', { name })` with `{name}` in the text. Keys built from parts are template literals
-  over typed values, e.g. `` t(`stage.${st}`) `` with `st: StageId`, so they are checked too; a group on its own,
-  like `t('stage')`, does not compile.
+- **Add a text:** put it in its group in `en/<part>.ts`, then in `it/<part>.ts`; `npm test` fails until every
+  language has it. Groups are nested objects and the key is the path: `stage: { pass: 'Pass' }` in `rally.ts` is
+  `t('rally.stage.pass')`. A name is a text or a group, never both: next to `rally.explain.over.mb`, the plain text
+  is `rally.explain.over.base`, not `rally.explain.over`. Screen-reader labels go in the part's `aria` group. Use a
+  text as `t('my.key')`, or `t('my.key', { name })` with `{name}` in the text. Keys built from parts are template
+  literals over typed values, e.g. `` t(`rally.stage.${st}`) `` with `st: StageId`, so they are checked too; a
+  group on its own, like `t('rally.stage')`, does not compile.
+- **Add a part:** add the file to both folders and to both `index.ts` files.
 - **A text with a count:** make the entry a function that calls `plural()` from `src/app/i18n/fill.ts`, as
-  `v.more` does; its parameters are then typed. Give the language's plural forms (`one`, `other`).
-- **Add a language:** add `src/app/i18n/<code>.ts` typed as `Catalog` (copy `it.ts`); register it in
-  `src/app/i18n/catalogs.ts` (flattened in `catalogs`, and its Intl locale in `LOCALES`); add the code to `Lang` in
-  `src/core.d.ts` and to the saved-language check in `src/core/setup.js`; list it in the language choice in
-  `src/app/sheets/Rules.tsx`. The type check lists every text still missing. The language button cycles through
-  `LANGS`, and a browser set to the new language picks it up on its own.
+  `verdict.more` does; its parameters are then typed. Give the language's plural forms (`one`, `other`).
+- **Add a language:** copy `src/app/i18n/it/` to `src/app/i18n/<code>/` and translate it (each file is typed
+  against the English one); register it in `src/app/i18n/catalogs.ts` (flattened in `catalogs`, and its Intl locale
+  in `LOCALES`); add the code to `Lang` in `src/core.d.ts` and to the saved-language check in `src/core/setup.js`;
+  list it in the language choice in `src/app/sheets/Rules.tsx`. The type check lists every text still missing. The
+  language button cycles through `LANGS`, and a browser set to the new language picks it up on its own.
 
 `test/i18n.test.js` checks both catalogs, the plural forms and every text against `test/fixtures/texts.json`; the
 browser suite checks that no `{placeholder}` is left on screen in either language.

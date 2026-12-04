@@ -1,14 +1,15 @@
 // All languages, and how a text is filled in. Plain code with no Solid import, so Node (unit tests, the
 // browser suite) can format texts too. The page itself uses the typed translator `t` in ../text.ts.
 import type { Lang } from '../../core.js';
-import { en, type Catalog, type Flat, type Key } from './en.ts';
-import { it } from './it.ts';
+import type { Catalog, Flat, Key } from './types.ts';
+import { en } from './en/index.ts';
+import { it } from './it/index.ts';
 import { fill } from './fill.ts';
 
 export type { Catalog, Flat, Key };
 export { fill };
 
-/** Every language, flattened: each text under its dotted key ('stage.pass'), and no entry for a group. */
+/** Every language, flattened: each text under its dotted key ('rally.stage.pass'), and no entry for a group. */
 export const catalogs: Record<Lang, Flat> = { en: flatten(en), it: flatten(it) };
 /** Every language the board offers, in the order the language button cycles through them. */
 export const LANGS = Object.keys(catalogs) as Lang[];

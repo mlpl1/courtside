@@ -33,41 +33,41 @@ test('every text reads as before the i18n rework (golden file, counts at 9)', ()
 });
 
 test('format() fills placeholders, leaves unknown ones, and returns the key when it is missing', () => {
-  assert.equal(format('it', 'rot', { z: 4 }), 'P4');
-  assert.equal(format('en', 'rot', { z: 4 }), 'S4');
-  assert.equal(format('en', 'rot'), 'S{z}');
+  assert.equal(format('it', 'court.rotation', { z: 4 }), 'P4');
+  assert.equal(format('en', 'court.rotation', { z: 4 }), 'S4');
+  assert.equal(format('en', 'court.rotation'), 'S{z}');
   assert.equal(format('it', 'no.such.key'), 'no.such.key');
-  assert.equal(format('en', 'stage'), 'stage', 'a group is not a text');
-  assert.equal(format('en', 'log.sideout', { rot: 'S6', server: 'Marta' }), 'Side-out. Rotate to S6, Marta serves.');
-  assert.equal(format('it', 'log.sideout', { rot: 'P6', server: 'Marta' }), 'Cambio palla. Si ruota in P6, batte Marta.');
+  assert.equal(format('en', 'rally.stage'), 'rally.stage', 'a group is not a text');
+  assert.equal(format('en', 'score.log.sideout', { rot: 'S6', server: 'Marta' }), 'Side-out. Rotate to S6, Marta serves.');
+  assert.equal(format('it', 'score.log.sideout', { rot: 'P6', server: 'Marta' }), 'Cambio palla. Si ruota in P6, batte Marta.');
 });
 
 test('Italian uses the volleyball terms: palleggiatore, schiacciatore, centrale, opposto, libero, cambio palla', () => {
-  assert.deepEqual(VB.IDS.map(id => it['code.' + id]), ['P', 'S1', 'C1', 'O', 'S2', 'C2', 'L']);
-  assert.deepEqual(VB.IDS.map(id => it['role.' + id]), ['Palleggiatore', 'Schiacciatore 1', 'Centrale 1', 'Opposto', 'Schiacciatore 2', 'Centrale 2', 'Libero']);
-  assert.match(it['log.sideout'], /Cambio palla/);
-  assert.deepEqual(VB.IDS.map(id => en['code.' + id]), VB.IDS);
+  assert.deepEqual(VB.IDS.map(id => it['player.code.' + id]), ['P', 'S1', 'C1', 'O', 'S2', 'C2', 'L']);
+  assert.deepEqual(VB.IDS.map(id => it['player.role.' + id]), ['Palleggiatore', 'Schiacciatore 1', 'Centrale 1', 'Opposto', 'Schiacciatore 2', 'Centrale 2', 'Libero']);
+  assert.match(it['score.log.sideout'], /Cambio palla/);
+  assert.deepEqual(VB.IDS.map(id => en['player.code.' + id]), VB.IDS);
 });
 
 test('every stage, lane, verdict and log code the core can produce has a text', () => {
   const store = VB.defaultStore(), need = new Set();
   for (const step of STEPS) for (const weServe of BOTH) for (const scenario of ['start', 'attack', 'free'])
-    for (const st of VB.buildScript(store, { step, weServe, scenario }).stages) { need.add('stage.' + st.id); need.add('tick.' + st.id); }
-  for (const l of VB.FRONT_LANES.concat(VB.BACK_LANES)) { need.add('lane.' + l); need.add('at.' + l); }
-  for (const c of ['point', 'sideout', 'lost', 'their', 'setwon', 'setlost']) need.add('log.' + c);
-  for (const e of ['format', 'version', 'damaged']) need.add('err.' + e);
-  for (const v of ['clear', 'level', 'fault', 'free', 'softok', 'softoff']) need.add('badge.' + v);
+    for (const st of VB.buildScript(store, { step, weServe, scenario }).stages) { need.add('rally.stage.' + st.id); need.add('rally.tick.' + st.id); }
+  for (const l of VB.FRONT_LANES.concat(VB.BACK_LANES)) { need.add('rally.lane.' + l); need.add('rally.laneAt.' + l); }
+  for (const c of ['point', 'sideout', 'lost', 'their', 'setwon', 'setlost']) need.add('score.log.' + c);
+  for (const e of ['format', 'version', 'damaged']) need.add('team.error.' + e);
+  for (const v of ['clear', 'level', 'fault', 'free', 'softok', 'softoff']) need.add('verdict.badge.' + v);
   for (const k of need) assert.ok(en[k], 'missing ' + k);
 });
 
 test('counted texts read right for one and for many, in both languages', () => {
   const cases = [
-    ['en', 'v.more', { n: 1 }, '1 more.'], ['en', 'v.more', { n: 3 }, '3 more.'],
-    ['it', 'v.more', { n: 1 }, 'Un altro.'], ['it', 'v.more', { n: 3 }, 'Altri 3.'],
-    ['en', 'v.clear.all', { n: 1 }, 'The only pair is clear.'], ['en', 'v.clear.all', { n: 8 }, 'All 8 pairs are clear.'],
-    ['it', 'v.clear.all', { n: 1 }, "L'unica coppia è a posto."], ['it', 'v.clear.all', { n: 8 }, 'Tutte le 8 coppie sono a posto.'],
-    ['en', 'v.clear.server', { n: 1 }, 'The only pair is clear. The server is exempt.'],
-    ['it', 'v.clear.server', { n: 1 }, "L'unica coppia è a posto. Chi batte è esente."],
+    ['en', 'verdict.more', { n: 1 }, '1 more.'], ['en', 'verdict.more', { n: 3 }, '3 more.'],
+    ['it', 'verdict.more', { n: 1 }, 'Un altro.'], ['it', 'verdict.more', { n: 3 }, 'Altri 3.'],
+    ['en', 'verdict.clear.all', { n: 1 }, 'The only pair is clear.'], ['en', 'verdict.clear.all', { n: 8 }, 'All 8 pairs are clear.'],
+    ['it', 'verdict.clear.all', { n: 1 }, "L'unica coppia è a posto."], ['it', 'verdict.clear.all', { n: 8 }, 'Tutte le 8 coppie sono a posto.'],
+    ['en', 'verdict.clear.server', { n: 1 }, 'The only pair is clear. The server is exempt.'],
+    ['it', 'verdict.clear.server', { n: 1 }, "L'unica coppia è a posto. Chi batte è esente."],
     ['en', 'quiz.score', { right: 1, total: 3 }, '1 right out of 3'], ['en', 'quiz.score', { right: 2, total: 3 }, '2 right out of 3'],
     ['it', 'quiz.score', { right: 1, total: 3 }, '1 giusta su 3'], ['it', 'quiz.score', { right: 2, total: 3 }, '2 giuste su 3'],
     ['it', 'quiz.score', { right: 0, total: 3 }, '0 giuste su 3'],

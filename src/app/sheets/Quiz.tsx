@@ -11,10 +11,10 @@ import { SheetHead, Field, Btn } from './bits.tsx';
 
 export default function Quiz() {
   const q = () => ui.quiz;
-  const who = (v: 'any' | Id) => (v === 'any' ? t('quiz.any') : store.names[v] ? store.names[v] + ' (' + code(v) + ')' : t(`role.${v}`));
+  const who = (v: 'any' | Id) => (v === 'any' ? t('quiz.any') : store.names[v] ? store.names[v] + ' (' + code(v) + ')' : t(`player.role.${v}`));
   return (
     <>
-      <SheetHead title={t('tab.quiz')} />
+      <SheetHead title={t('app.tab.quiz')} />
       <Show when={q().on && q().q} fallback={<>
         <p>{t('quiz.intro')}</p>
         <Field label={t('quiz.about')}>

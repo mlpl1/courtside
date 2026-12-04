@@ -36,7 +36,7 @@ export default function Team() {
         {VB.IDS.map(id => (
           <label><span class="tag" data-role={VB.roleOfId(id)}>{code(id)}</span>
             <input ref={e => syncValue(e, () => store.names[id] || '')} type="text" id={'name-' + id} data-name={id} maxlength={VB.NAME_MAX}
-              autocomplete="off" autocapitalize="words" spellcheck={false} placeholder={t(`role.${id}`)} aria-label={t('team.nameFor', { role: t(`role.${id}`) })}
+              autocomplete="off" autocapitalize="words" spellcheck={false} placeholder={t(`player.role.${id}`)} aria-label={t('team.nameFor', { role: t(`player.role.${id}`) })}
               onInput={e => setName(id, e.currentTarget.value)} />
           </label>
         ))}
@@ -62,12 +62,12 @@ export default function Team() {
       <Show when={imp()} keyed>{res => {
         return res.ok
           ? <><p class="note" id="importPreview">{t('team.preview', VB.setupSummary(res.setup))}</p>
-            <div class="row"><Btn act="replace" label={t('team.replace')} cls="primary" onClick={() => doImport(res.setup)} /><Btn act="cancelImport" label={t('cancel')} onClick={() => setUi(u => { u.imp = { text: '', res: null, done: false }; })} /></div></>
-          : <p class="note bad" id="importPreview">{t(`err.${res.error}`)}</p>;
+            <div class="row"><Btn act="replace" label={t('team.replace')} cls="primary" onClick={() => doImport(res.setup)} /><Btn act="cancelImport" label={t('app.cancel')} onClick={() => setUi(u => { u.imp = { text: '', res: null, done: false }; })} /></div></>
+          : <p class="note bad" id="importPreview">{t(`team.error.${res.error}`)}</p>;
       }}</Show>
       <Show when={ui.imp.done}><p class="note good" id="importDone">{t('team.loaded')}</p></Show>
-      <Show when={!storageOk()}><p class="note bad">{t('store.off')}</p></Show>
-      <div class="row"><Btn act="resetAll" label={ui.armed === 'resetAll' ? t('confirm.again') : t('team.resetAll')} cls="danger" onClick={() => { if (armed('resetAll')) resetAll(); }} /></div>
+      <Show when={!storageOk()}><p class="note bad">{t('team.storeOff')}</p></Show>
+      <div class="row"><Btn act="resetAll" label={ui.armed === 'resetAll' ? t('app.confirm') : t('team.resetAll')} cls="danger" onClick={() => { if (armed('resetAll')) resetAll(); }} /></div>
     </>
   );
 }

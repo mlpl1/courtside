@@ -501,19 +501,19 @@ if (want('text fits')) await section('text fits', async () => { for (const [w, h
   const { ctx, page, errors } = await open({ w, h, dpr: 2, mobile: true, locale });
   const lang = locale.slice(0, 2), LONG = 'Massimiliano14';                 // 14 characters, the longest name the board accepts
   const P = { A: LONG, B: LONG, S: LONG, MB: LONG, BM: LONG, FL: LONG, FM: LONG, FR: LONG, BL: LONG, BR: LONG, hitter: LONG, passer: LONG, digger: LONG, server: LONG, mb: LONG, name: LONG,
-    passers: [LONG, LONG, LONG, LONG].join(', '), za: format(lang, 'zone', { z: 1 }), zb: format(lang, 'zone', { z: 2 }), n: 9, rot: format(lang, 'rot', { z: 6 }), phase: format(lang, 'phase.recv'), us: 25, them: 23, dist: '10,5', at: format(lang, 'at.BR') };
+    passers: [LONG, LONG, LONG, LONG].join(', '), za: format(lang, 'court.zone', { z: 1 }), zb: format(lang, 'court.zone', { z: 2 }), n: 9, rot: format(lang, 'court.rotation', { z: 6 }), phase: format(lang, 'court.phase.recv'), us: 25, them: 23, dist: '10,5', at: format(lang, 'rally.laneAt.BR') };
   const T = k => format(lang, k, P), first = x => { const i = x.indexOf('. '); return i < 0 ? x : x.slice(0, i + 1); };
   const strip = [];
   for (const k of Object.keys(catalogs.en)) {
-    if (/^v\./.test(k) && k !== 'v.more') strip.push([k, T(k) + (/fault|level/.test(k) ? ' ' + format(lang, 'v.more', { n: 2 }) : '')]);
-    if (/^hint\./.test(k)) strip.push([k, T(k)]);
-    if (/^txt\./.test(k)) strip.push([k, first(T(k))]);
-    if (/^log\.(point|sideout|lost|their)$/.test(k)) strip.push([k + ' + libero out', T(k) + ' ' + T('log.libOut')], [k + ' + libero in', T(k) + ' ' + T('log.libIn')]);
+    if (/^verdict\.(?!badge\.|hint\.)/.test(k) && k !== 'verdict.more') strip.push([k, T(k) + (/fault|level/.test(k) ? ' ' + format(lang, 'verdict.more', { n: 2 }) : '')]);
+    if (/^verdict\.hint\./.test(k)) strip.push([k, T(k)]);
+    if (/^rally\.explain\./.test(k)) strip.push([k, first(T(k))]);
+    if (/^score\.log\.(point|sideout|lost|their)$/.test(k)) strip.push([k + ' + libero out', T(k) + ' ' + T('score.log.libOut')], [k + ' + libero in', T(k) + ' ' + T('score.log.libIn')]);
   }
-  strip.push(['set end', T('log.setwon') + ' ' + T('set.next')], ['quiz question', T('quiz.q') + ' ' + T('quiz.how')], ['quiz fault', T('quiz.fault') + ' ' + first(T('v.fault.col'))], ['quiz far', T('quiz.far')], ['quiz ok', T('quiz.ok')]);
-  const titles = Object.keys(catalogs.en).filter(k => /^stage\./.test(k)).map(k => [T(k), '']);
-  for (const b of ['clear', 'level', 'fault', 'free', 'softok', 'softoff']) titles.push([T('stage.whistle'), T('badge.' + b)]);
-  titles.push([T('tab.quiz') + ' 10/12', T('badge.fault')]);
+  strip.push(['set end', T('score.log.setwon') + ' ' + T('score.set.next')], ['quiz question', T('quiz.q') + ' ' + T('quiz.how')], ['quiz fault', T('quiz.fault') + ' ' + first(T('verdict.fault.col'))], ['quiz far', T('quiz.far')], ['quiz ok', T('quiz.ok')]);
+  const titles = Object.keys(catalogs.en).filter(k => /^rally\.stage\./.test(k)).map(k => [T(k), '']);
+  for (const b of ['clear', 'level', 'fault', 'free', 'softok', 'softoff']) titles.push([T('rally.stage.whistle'), T('verdict.badge.' + b)]);
+  titles.push([T('app.tab.quiz') + ' 10/12', T('verdict.badge.fault')]);
   const bad = await page.evaluate(({ strip, titles }) => {
     const out = [], el = document.getElementById('stageText'), h2 = document.getElementById('stageTitle'), badge = document.getElementById('badge');
     for (const [k, text] of strip) { el.textContent = text; if (el.scrollHeight > el.clientHeight + 1) out.push('strip ' + k + ' (' + text.length + ' characters)'); }

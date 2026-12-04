@@ -11,9 +11,9 @@ import { t, nameOf, lang } from './text.ts';
 import { LANGS } from './i18n/catalogs.ts';
 
 export function logLine(e: LogEntry): string {
-  let s = t(`log.${e.code}`, { rot: t('rot', { z: e.rot }), server: nameOf(e.server), us: e.us, them: e.them });
-  if (e.libero === 'out') s += ' ' + t('log.libOut', { server: nameOf(e.server) });
-  if (e.libero === 'in' && e.libFor) s += ' ' + t('log.libIn', { mb: nameOf(e.libFor) });
+  let s = t(`score.log.${e.code}`, { rot: t('court.rotation', { z: e.rot }), server: nameOf(e.server), us: e.us, them: e.them });
+  if (e.libero === 'out') s += ' ' + t('score.log.libOut', { server: nameOf(e.server) });
+  if (e.libero === 'in' && e.libFor) s += ' ' + t('score.log.libIn', { mb: nameOf(e.libFor) });
   return s;
 }
 
@@ -23,7 +23,7 @@ export function recordRally(weWin: boolean): void {
   mutate(s => { s.view.scenario = 'start'; });
   changeScript();
   // the reason for the rotation (or for none) shows under the court
-  if (VB.setOver(store.match)) showHint(t(store.match.us > store.match.them ? 'log.setwon' : 'log.setlost', { us: e.us, them: e.them }) + ' ' + t('set.next'), 8000);
+  if (VB.setOver(store.match)) showHint(t(store.match.us > store.match.them ? 'score.log.setwon' : 'score.log.setlost', { us: e.us, them: e.them }) + ' ' + t('score.set.next'), 8000);
   else showHint(logLine(e), 3600);
 }
 export function undoRally(): void {

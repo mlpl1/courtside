@@ -19,8 +19,8 @@ function FeetFigure() {
   return (
     <svg class="feet-fig" viewBox="0 0 396 150" role="img" aria-label={t('rules.p2')}>
       <rect x="0" y="10" width="396" height="6" style="fill:var(--net)" />
-      <text x="8" y="34" font-size="12" font-weight="600" style="fill:var(--court-ink)">{t('court.net')}</text>
-      {panel(0, 92, 'clear', t('badge.clear'))}{panel(132, 66, 'level', t('badge.level'))}{panel(264, 22, 'fault', t('badge.fault'))}
+      <text x="8" y="34" font-size="12" font-weight="600" style="fill:var(--court-ink)">{t('court.label.net')}</text>
+      {panel(0, 92, 'clear', t('verdict.badge.clear'))}{panel(132, 66, 'level', t('verdict.badge.level'))}{panel(264, 22, 'fault', t('verdict.badge.fault'))}
     </svg>
   );
 }
@@ -37,8 +37,8 @@ export default function Rules() {
       {h3('rules.h3')}{ul(['rules.l1', 'rules.l2', 'rules.l3', 'rules.l4'])}
       {h3('rules.h4')}{ul(['rules.a1', 'rules.a2', 'rules.a3', 'rules.a4', 'rules.a5'])}
       <div class="keys">{h3('rules.h5')}{p('rules.keys')}</div>
-      <Field label={t('lang.label')}>
-        <Seg act="lang" values={['it', 'en'] as const} label={l => t(`lang.${l}`)} on={l => lang() === l} pick={l => setLang(l)} />
+      <Field label={t('app.lang.label')}>
+        <Seg act="lang" values={['it', 'en'] as const} label={l => t(`app.lang.${l}`)} on={l => lang() === l} pick={l => setLang(l)} />
       </Field>
     </>
   );

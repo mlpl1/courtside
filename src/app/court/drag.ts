@@ -44,7 +44,7 @@ export function wireDrag(svg: SVGSVGElement): () => void {
       const i = stageNow();
       tl.t = i;                                       // a drag always edits a whole stage, never a moment in between
       const pose = cur.poses[i][id]!;
-      if (!pose.key) { showHint(t('hint.locked', { name: nameOf(id) })); return; }
+      if (!pose.key) { showHint(t('verdict.hint.locked', { name: nameOf(id) })); return; }
       const at = pose.p;
       tl.drag = { id, key: pose.key, i, pid: e.pointerId, off: [at[0] - p[0], at[1] - p[1]], touch: e.pointerType === 'touch', moved: false, sx: e.clientX, sy: e.clientY, t0: 0, tap: false };
     }
@@ -87,7 +87,7 @@ export function wireDrag(svg: SVGSVGElement): () => void {
       if (!d.moved && d.tap && e && e.type === 'pointerup') { const p = courtPoint(e); if (p) { const L = cur.L; setUi(u => { u.quiz.p = VB.clampWhistle(L, d.id, p); }); } }
     } else if (d.moved) {
       save();
-      showHint(d.key === 'w' ? t('hint.savedW', { rot: rotName(cur.L.step), phase: phaseName(cur.L.weServe) }) : t('hint.savedP'), 2200);
+      showHint(d.key === 'w' ? t('verdict.hint.savedW', { rot: rotName(cur.L.step), phase: phaseName(cur.L.weServe) }) : t('verdict.hint.savedP'), 2200);
     }
     kick();
   }
