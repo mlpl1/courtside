@@ -10,7 +10,7 @@
     "render": "node test/render.mjs"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.17",
+    "@babel/core": "^8.1.4",
     "@fontsource/titillium-web": "^5.3.0",
     "@solidjs/babel-plugin": "^2.0.3",
     "@solidjs/vite-plugin": "^3.0.1",
