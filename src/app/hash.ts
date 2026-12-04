@@ -20,8 +20,11 @@ export function checkHash(): void {
   setUi(u => { u.pending = res.setup; });
 }
 
+// The setup comes from the UI store (the banner's or the Team sheet's preview). The saved board gets its own copy:
+// applySetup assigns objects as they are, and two stores holding one object see each other's changes.
 export function doImport(setup: Setup): void {
-  mutate(s => { VB.applySetup(s, setup); });
+  const own: Setup = JSON.parse(JSON.stringify(setup));
+  mutate(s => { VB.applySetup(s, own); });
   setUi(u => { u.imp = { text: '', res: null, done: true }; u.pending = null; });
   changeScript();
   toast(t('team.loaded'));

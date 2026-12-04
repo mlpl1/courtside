@@ -41,3 +41,34 @@ test('storage denied: defaults load and the page knows nothing is kept', () => {
   assert.equal(storageOk(), false);
   assert.deepEqual(snapshot(), VB.sanitizeStore(null));
 });
+
+test('an import copies the setup: the saved board and the UI state share no objects (#9)', async () => {
+  globalThis.requestAnimationFrame ??= () => 0;                         // the import starts the court animation; Node has no frames
+  const { doImport } = await import('../src/app/hash.ts');
+  const { ui, setUi } = await import('../src/app/uiState.ts');
+  const from = VB.sanitizeStore(fixture);
+  from.pat['base.BL'] = [2, 7.2];                                      // a spot too, so every part of a setup is there
+  const code = VB.encodeSetup(from);
+  // Read both sides through their stores, as the page does: Solid 2 keeps writes in a layer over the plain object,
+  // so a shared object shows the other store's changes only when read through a store.
+  for (const path of ['banner', 'Team sheet']) {
+    globalThis.localStorage = memory();
+    loadStore();
+    const setup = VB.decodeSetup(code).setup;
+    if (path === 'banner') setUi(u => { u.pending = setup; });
+    else setUi(u => { u.imp.res = { ok: true, setup }; });
+    const shown = path === 'banner' ? ui.pending : ui.imp.res.setup, kept = JSON.stringify(shown);
+    doImport(shown);
+    assert.equal(VB.encodeSetup(store), code, path + ': the import loads the setup');
+    const counts = VB.setupSummary(store);
+    assert.ok(counts.names && counts.formations && counts.spots && counts.lanes, path + ': names, formations, spots and lanes all loaded');
+    // a change to the saved board does not reach the UI's copy...
+    mutate(s => { s.names.S = 'Changed'; for (const k of ['wf', 'pat', 'lanes']) for (const key of Object.keys(s[k])) delete s[k][key]; });
+    assert.equal(JSON.stringify(shown), kept, path + ': the UI copy is untouched by changes to the saved board');
+    // ...and, if the UI kept its copy after the import, a change to it would not reach the saved board
+    const saved = JSON.stringify(snapshot());
+    setUi(u => { u.pending = shown; });
+    setUi(u => { const p = u.pending; p.names.OH1 = 'Leak'; for (const k of ['wf', 'pat', 'lanes']) p[k].leak = 1; u.pending = null; });
+    assert.equal(JSON.stringify(snapshot()), saved, path + ': the saved board is untouched by changes to the UI copy');
+  }
+});
