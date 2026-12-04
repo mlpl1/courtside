@@ -1493,6 +1493,24 @@
   }
  },
  {
+  "name": "name field: what is typed stays as typed while the field has focus",
+  "ok": true,
+  "detail": "  anna   b  "
+ },
+ {
+  "name": "name field: once left, the field shows the name as stored, without the outer spaces",
+  "ok": true,
+  "detail": {
+   "value": "anna   b",
+   "focused": false
+  }
+ },
+ {
+  "name": "name field: no script errors",
+  "ok": true,
+  "detail": []
+ },
+ {
   "name": "reduced motion: next stage lands at once",
   "ok": true,
   "detail": {

@@ -31,6 +31,9 @@ export function Toggle(props: { act: string; label: string; on: boolean; onClick
 }
 
 // Keeps a text field showing `value` without fighting the user: it only writes while the field is not being edited.
+// When the user leaves the field it writes once more, because the stored value may be a cleaned copy of what was
+// typed (a name loses its outer spaces) and, having already changed, will not run the effect again.
 export function syncValue(el: HTMLInputElement | HTMLTextAreaElement, value: () => string): void {
   createEffect(value, v => { if (el.value !== v && document.activeElement !== el) el.value = v; });
+  el.addEventListener('blur', () => { const v = value(); if (el.value !== v) el.value = v; });
 }
