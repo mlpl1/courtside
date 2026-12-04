@@ -1,6 +1,6 @@
 // Texts in the page's language. They read the store, so anything shown with them follows a language or name change.
 import { translator, missingKeyAsPath } from '@solid-primitives/i18n';
-import VB   from '../core.js';
+import VB from '../core.js';
 import type { Id, Lang, LaneCode, Pair, Script, StageId } from '../core.js';
 import { store } from './state.ts';
 import { catalogs, fill, LANGS, LOCALES, type Flat } from './i18n/catalogs.ts';
@@ -55,3 +55,7 @@ export function stageText(cur: Script, st: StageId): string {
 
 // ARIA states are the strings "true" / "false".
 export const tf = (b: boolean): 'true' | 'false' => (b ? 'true' : 'false');
+
+export function probe(): void {
+  debugger;
+}
