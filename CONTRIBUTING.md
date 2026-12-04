@@ -49,3 +49,18 @@ Every issue gets one or more `area/*` labels and one `priority/*` label at triag
 - **Pull request:** open it early as a draft. The template starts it with `Closes #N`, so merging closes the issue.
 - **Before merging:** `test` and `browser` must pass. `main` only takes changes through pull requests; the owner can push small fixes directly.
 - **Browser checks:** a new or renamed browser check goes into `test/browser-baseline.json`. CI compares every run with that baseline, so a check that is not in it is not watched.
+
+## Dependency updates
+
+Dependabot (`.github/dependabot.yml`) checks npm packages and GitHub Actions every Monday:
+
+- **Grouped updates:** minor and patch updates arrive as one pull request per ecosystem.
+- **Major updates:** each one gets its own pull request. Read the release notes before merging.
+- **Security updates:** they arrive as soon as an advisory is published.
+
+Every update pull request runs `test` and `browser` like any other. Merge it when both pass.
+
+When a Playwright update changes browser-suite results:
+- **A check fails:** it shows as a new failure. Find out whether the page or the check is wrong before merging.
+- **Results change but nothing fails:** refresh `test/browser-baseline.json` from that pull request's `browser-suite` artifact, and commit it to the same branch.
+

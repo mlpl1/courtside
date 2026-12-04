@@ -1,0 +1,29 @@
+# Dependency updates (see CONTRIBUTING.md, "Dependency updates"). Weekly; minor and patch updates come grouped
+# in one pull request per ecosystem, a major update in its own pull request. Security updates are separate.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    labels: [area/build]
+    assignees: [mlpl1]
+    commit-message:
+      prefix: chore(deps)
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions-minor-and-patch:
+        update-types: [minor, patch]
+    labels: [area/build]
+    assignees: [mlpl1]
+    commit-message:
+      prefix: chore(ci)
