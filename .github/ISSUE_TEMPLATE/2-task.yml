@@ -1,5 +1,5 @@
 name: Task
-description: Work that does not change what the board does: refactoring, tests, build, docs
+description: "Work that does not change what the board does: refactoring, tests, build, docs"
 title: "chore: "
 type: Task
 assignees:
