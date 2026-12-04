@@ -1,0 +1,51 @@
+# Contributing
+
+How work on the board is tracked. The README covers how to run, test and publish it.
+
+## Issues
+
+Open an issue from one of the forms. Blank issues are turned off.
+
+- **Feature:** something new the board should do.
+- **Task:** work that does not change what the board does, such as refactoring, tests, build or docs.
+- **Bug:** something the board does wrong. It starts with `status/needs-repro`.
+
+Feature and Task issues have these sections:
+- **Problem**
+- **Proposal**
+- **Acceptance criteria:** testable `- [ ]` checks.
+- **Out of scope**
+- **Alternatives considered**
+- **Notes**
+
+When the work is done, each criterion is ticked with its evidence: the test that covers it, the run, or the commit.
+
+## Labels
+
+Every issue gets one or more `area/*` labels and one `priority/*` label at triage. `status/*` labels are temporary: remove them once they no longer apply.
+
+| Label | Use it for |
+|---|---|
+| `area/core` | Rules, rally scripts, match logic, setup codes (`src/core`) |
+| `area/court` | SVG court, animation engine, dragging (`src/app/court`) |
+| `area/ui` | Controls, sheets, layout and styles |
+| `area/i18n` | Texts and languages (`src/app/i18n`) |
+| `area/a11y` | Keyboard, screen reader, contrast, reduced motion |
+| `area/build` | Vite build, CI, GitHub Pages deploy |
+| `area/tests` | Unit tests, browser suite, test tooling |
+| `area/docs` | README, design docs, plans |
+| `priority/p0-urgent` | Broken for users right now; do first |
+| `priority/p1-important` | Next up |
+| `priority/p2-nice-to-have` | When there's time, or edge cases |
+| `status/needs-decision` | Waiting for the owner's choice (approach, priority, scope); remove once decided |
+| `status/needs-repro` | Bug not reproduced yet; remove once it is |
+| `good first issue` | Small and self-contained; GitHub shows it to newcomers |
+| `help wanted` | Open for anyone to pick up |
+
+## Branches, commits and pull requests
+
+- **Branch:** start from the issue, with `gh issue develop <N> --name <type>/<N>-<slug> --base main`, for example `fix/8-name-field-spaces`. The branch is then linked to the issue.
+- **Commits:** follow [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`, with an optional scope such as `fix(team):`.
+- **Pull request:** open it early as a draft. The template starts it with `Closes #N`, so merging closes the issue.
+- **Before merging:** `test` and `browser` must pass. `main` only takes changes through pull requests; the owner can push small fixes directly.
+- **Browser checks:** a new or renamed browser check goes into `test/browser-baseline.json`. CI compares every run with that baseline, so a check that is not in it is not watched.

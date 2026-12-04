@@ -17,7 +17,7 @@ The tactical defaults (four passers, setter target, attack lanes, defence) are l
 
 ## Develop
 
-Requires Node 22 or newer.
+Requires Node 22 or newer. Issues, labels, branches and pull requests: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```bash
 npm install          # also fetches the Titillium Web font that gets inlined

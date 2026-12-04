@@ -1,0 +1,55 @@
+name: Bug
+description: The board does something wrong
+title: "fix: "
+type: Bug
+labels:
+  - status/needs-repro
+assignees:
+  - mlpl1
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Something the board does wrong. `status/needs-repro` comes off once the bug is reproduced; area and priority labels are added at triage (see [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md#labels)).
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What goes wrong, in a sentence or two.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: From opening the board, as short as possible.
+      value: |
+        1. 
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+      description: What happens instead. A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Device and browser, phone or wide layout, language, and whether it is the published board or a local build.
+      placeholder: Android phone, Chrome 140, phone layout, Italian, published board
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Saved setup code that shows it, related issues, a guess at the cause.
