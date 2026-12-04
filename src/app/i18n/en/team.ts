@@ -11,7 +11,7 @@ export const team = {
     title: 'When we serve',
     free: 'Free: start on the defence spots',
     order: 'Free: start in rotation order, then switch',
-    old: 'Pre-2025 rule: rotation order is checked',
+    old: 'Pre-2025 rule: rotation order is checked'
   },
   share: 'Share this setup',
   shareText: 'This code carries the names, settings, formations, spots and lanes. Paste it in the team chat.',
@@ -30,8 +30,8 @@ export const team = {
   error: {
     format: 'That is not a setup code.',
     version: 'This code comes from a newer board. Open that board to use it.',
-    damaged: 'The code is incomplete or damaged. Copy it again from the start.',
+    damaged: 'The code is incomplete or damaged. Copy it again from the start.'
   },
   fromLink: { found: 'This link carries a team setup.', load: 'Load it', ignore: 'Ignore' },
-  storeOff: 'This browser does not keep data for this page. Use the setup code to save your work.',
+  storeOff: 'This browser does not keep data for this page. Use the setup code to save your work.'
 };

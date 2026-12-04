@@ -9,6 +9,6 @@ export const court: Catalog['court'] = {
   aria: {
     rotations: 'Rotazione',
     rotation: 'Rotazione {rot}: batte {server}',
-    court: "Metà campo vista dall'alto, rete in alto",
-  },
+    court: "Metà campo vista dall'alto, rete in alto"
+  }
 };

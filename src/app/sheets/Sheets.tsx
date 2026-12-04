@@ -15,14 +15,18 @@ const CONTENT = { rally: Rally, score: Score, team: Team, quiz: Quiz, rules: Rul
 
 export default function Sheets() {
   const shown = createMemo<SheetName | null>(prev => ui.sheet || prev || null);
-  createEffect(isWide, wide => { onWide(wide); });
+  createEffect(isWide, wide => {
+    onWide(wide);
+  });
   return (
     <div class="sheets" id="sheets">
       {SHEETS.map(s => {
         const Content = CONTENT[s];
         return (
           <section class={ui.sheet === s ? 'sheet open' : 'sheet'} id={'sheet-' + s} aria-labelledby={'tab-' + s}>
-            <Show when={shown() === s}><Content /></Show>
+            <Show when={shown() === s}>
+              <Content />
+            </Show>
           </section>
         );
       })}

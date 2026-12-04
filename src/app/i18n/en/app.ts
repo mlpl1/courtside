@@ -7,5 +7,5 @@ export const app = {
   close: 'Close',
   cancel: 'Cancel',
   confirm: 'Tap again to confirm',
-  lang: { label: 'Language', en: 'English', it: 'Italiano' },
+  lang: { label: 'Language', en: 'English', it: 'Italiano' }
 };

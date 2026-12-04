@@ -21,5 +21,5 @@ export const rules: Catalog['rules'] = {
   a4: 'Difesa: libero in posto 5, schiacciatore di seconda linea in posto 6 e profondo, palleggiatore o opposto in posto 1. Muro a due sulle bande; il terzo di prima linea si stacca da rete per il pallonetto.',
   a5: "Formazioni, posti e corsie si possono trascinare o cambiare, e restano salvati su questo dispositivo. Dove un giocatore segue soltanto l'azione, la lavagna lo dice.",
   h5: 'Tastiera',
-  keys: "Freccia sinistra e destra scorrono l'azione, Spazio la avvia, freccia su e giù cambiano rotazione, W e L registrano lo scambio, U annulla.",
+  keys: "Freccia sinistra e destra scorrono l'azione, Spazio la avvia, freccia su e giù cambiano rotazione, W e L registrano lo scambio, U annulla."
 };

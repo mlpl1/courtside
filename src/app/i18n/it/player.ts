@@ -10,6 +10,6 @@ export const player: Catalog['player'] = {
     OPP: 'Opposto',
     OH2: 'Schiacciatore 2',
     MB2: 'Centrale 2',
-    L: 'Libero',
-  },
+    L: 'Libero'
+  }
 };

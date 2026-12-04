@@ -15,13 +15,17 @@ function start(): void {
   loadStore();
   rebuild();
   render(() => {
-    createEffect(lang, l => { document.documentElement.lang = l; });
+    createEffect(lang, l => {
+      document.documentElement.lang = l;
+    });
     return <App />;
   }, document.body);
   checkHash();
   addEventListener('hashchange', checkHash);
   wireKeyboard();
-  document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) saveNow();
+  });
   addEventListener('pagehide', saveNow);
   if (!storageOk()) toast(t('team.storeOff'), 5000);
 }

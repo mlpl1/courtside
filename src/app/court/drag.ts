@@ -12,17 +12,22 @@ export function wireDrag(svg: SVGSVGElement): () => void {
     const m = svg.getScreenCTM();
     if (!m) return null;
     const pt = svg.createSVGPoint();
-    pt.x = e.clientX; pt.y = e.clientY;
+    pt.x = e.clientX;
+    pt.y = e.clientY;
     const p = pt.matrixTransform(m.inverse());
     return [p.x / U, p.y / U];
   }
   function nearestPuck(p: Pt, ids: Id[]): Id | null {
-    let best: Id | null = null, bd = tl.hitR / U;
+    let best: Id | null = null,
+      bd = tl.hitR / U;
     for (const id of ids) {
       const at = drawn[id];
       if (!at) continue;
       const d = dist(at, p);
-      if (d < bd) { bd = d; best = id; }
+      if (d < bd) {
+        bd = d;
+        best = id;
+      }
     }
     return best;
   }
@@ -35,20 +40,52 @@ export function wireDrag(svg: SVGSVGElement): () => void {
     if (q.on) {
       if (!q.q || q.res) return;
       const hit = nearestPuck(p, [q.q.id]);
-      tl.drag = { id: q.q.id, key: 'quiz', i: 0, pid: e.pointerId, off: hit ? [drawn[hit]![0] - p[0], drawn[hit]![1] - p[1]] : [0, 0], touch: e.pointerType === 'touch', moved: false, sx: e.clientX, sy: e.clientY, t0: 0, tap: !hit };
+      tl.drag = {
+        id: q.q.id,
+        key: 'quiz',
+        i: 0,
+        pid: e.pointerId,
+        off: hit ? [drawn[hit]![0] - p[0], drawn[hit]![1] - p[1]] : [0, 0],
+        touch: e.pointerType === 'touch',
+        moved: false,
+        sx: e.clientX,
+        sy: e.clientY,
+        t0: 0,
+        tap: !hit
+      };
     } else {
       const id = nearestPuck(p, cur.L.court);
       if (!id) return;
       setPlaying(false);
-      tl.tween = null; tl.morph = null;
+      tl.tween = null;
+      tl.morph = null;
       const i = stageNow();
-      tl.t = i;                                       // a drag always edits a whole stage, never a moment in between
+      tl.t = i; // a drag always edits a whole stage, never a moment in between
       const pose = cur.poses[i][id]!;
-      if (!pose.key) { showHint(t('verdict.hint.locked', { name: nameOf(id) })); return; }
+      if (!pose.key) {
+        showHint(t('verdict.hint.locked', { name: nameOf(id) }));
+        return;
+      }
       const at = pose.p;
-      tl.drag = { id, key: pose.key, i, pid: e.pointerId, off: [at[0] - p[0], at[1] - p[1]], touch: e.pointerType === 'touch', moved: false, sx: e.clientX, sy: e.clientY, t0: 0, tap: false };
+      tl.drag = {
+        id,
+        key: pose.key,
+        i,
+        pid: e.pointerId,
+        off: [at[0] - p[0], at[1] - p[1]],
+        touch: e.pointerType === 'touch',
+        moved: false,
+        sx: e.clientX,
+        sy: e.clientY,
+        t0: 0,
+        tap: false
+      };
     }
-    try { svg.setPointerCapture(e.pointerId); } catch { /* capture is a convenience */ }
+    try {
+      svg.setPointerCapture(e.pointerId);
+    } catch {
+      /* capture is a convenience */
+    }
     e.preventDefault();
     kick();
   }
@@ -58,9 +95,20 @@ export function wireDrag(svg: SVGSVGElement): () => void {
     // Under a finger the puck would be hidden, so it rides a little above the touch point.
     const lift = d.touch && !d.tap ? Math.min(1, (now - d.t0) / 140) * (46 / tl.scale / U) : 0;
     const at: Pt = [p[0] + d.off[0], p[1] + d.off[1] - lift];
-    if (d.key === 'quiz') { const L = cur.L; setUi(u => { u.quiz.p = VB.clampWhistle(L, d.id, at); }); }
-    else if (d.key === 'w') { const L = cur.L; mutate(s => { VB.setWhistle(s, L, d.id, at); }); }
-    else mutate(s => { VB.setAnchor(s, d.key, at); });
+    if (d.key === 'quiz') {
+      const L = cur.L;
+      setUi(u => {
+        u.quiz.p = VB.clampWhistle(L, d.id, at);
+      });
+    } else if (d.key === 'w') {
+      const L = cur.L;
+      mutate(s => {
+        VB.setWhistle(s, L, d.id, at);
+      });
+    } else
+      mutate(s => {
+        VB.setAnchor(s, d.key, at);
+      });
     if (d.key !== 'quiz') rebuild();
     kick();
   }
@@ -70,8 +118,9 @@ export function wireDrag(svg: SVGSVGElement): () => void {
     if (!d || e.pointerId !== d.pid) return;
     if (!d.moved) {
       if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 5) return;
-      d.moved = true; d.t0 = performance.now();
-      court.refs!.layers.pucks.appendChild(court.refs!.nodes[d.id].g);        // the dragged puck goes on top
+      d.moved = true;
+      d.t0 = performance.now();
+      court.refs!.layers.pucks.appendChild(court.refs!.nodes[d.id].g); // the dragged puck goes on top
     }
     const p = courtPoint(e);
     if (p) dragTo(p, performance.now());
@@ -82,9 +131,21 @@ export function wireDrag(svg: SVGSVGElement): () => void {
     const d = tl.drag;
     if (!d || (e && e.pointerId !== d.pid)) return;
     tl.drag = null;
-    try { svg.releasePointerCapture(d.pid); } catch { /* already released */ }
+    try {
+      svg.releasePointerCapture(d.pid);
+    } catch {
+      /* already released */
+    }
     if (d.key === 'quiz') {
-      if (!d.moved && d.tap && e && e.type === 'pointerup') { const p = courtPoint(e); if (p) { const L = cur.L; setUi(u => { u.quiz.p = VB.clampWhistle(L, d.id, p); }); } }
+      if (!d.moved && d.tap && e && e.type === 'pointerup') {
+        const p = courtPoint(e);
+        if (p) {
+          const L = cur.L;
+          setUi(u => {
+            u.quiz.p = VB.clampWhistle(L, d.id, p);
+          });
+        }
+      }
     } else if (d.moved) {
       save();
       showHint(d.key === 'w' ? t('verdict.hint.savedW', { rot: rotName(cur.L.step), phase: phaseName(cur.L.weServe) }) : t('verdict.hint.savedP'), 2200);

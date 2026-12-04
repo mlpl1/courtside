@@ -23,12 +23,12 @@ export const score: Catalog['score'] = {
     setwon: 'Set vinto {us}-{them}.',
     setlost: 'Set perso {us}-{them}.',
     libOut: 'Esce il libero: {server} batte e resta in campo.',
-    libIn: 'Entra il libero per {mb}.',
+    libIn: 'Entra il libero per {mb}.'
   },
   aria: {
     usWon: 'Abbiamo vinto lo scambio',
     themWon: 'Hanno vinto loro lo scambio',
     undo: "Annulla l'ultimo scambio",
-    serveSwitch: 'Chi batte',
-  },
+    serveSwitch: 'Chi batte'
+  }
 };

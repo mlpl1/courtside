@@ -1,15 +1,14 @@
 export default function (VB) {
-
   /* ---------- the one object the page saves ---------- */
   VB.defaultStore = function () {
     return {
       v: 1,
-      lang: null,                                   // 'en' | 'it'; null = follow the browser
-      names: {},                                    // { S: 'Marta', ... }
+      lang: null, // 'en' | 'it'; null = follow the browser
+      names: {}, // { S: 'Marta', ... }
       set: { serveMode: 'free', liberoZone: 5, libero: true, lines: true, target: 25 },
-      wf: {},                                       // whistle formations: { '3r': { OH2: [x, y] } }
-      pat: {},                                      // spots after the whistle: { 'base.BL': [x, y] }
-      lanes: {},                                    // attack lanes: { '0r': { OH, MB, OPP, OHb } }
+      wf: {}, // whistle formations: { '3r': { OH2: [x, y] } }
+      pat: {}, // spots after the whistle: { 'base.BL': [x, y] }
+      lanes: {}, // attack lanes: { '0r': { OH, MB, OPP, OHb } }
       match: VB.newMatch({}),
       view: { scenario: 'start', side: 'R', setTo: 'OH', passer: null }
     };
@@ -26,11 +25,17 @@ export default function (VB) {
 
   function cleanNames(raw) {
     const out = {};
-    if (isObj(raw)) for (const id of VB.IDS) { const n = VB.cleanName(raw[id]); if (n) out[id] = n; }
+    if (isObj(raw))
+      for (const id of VB.IDS) {
+        const n = VB.cleanName(raw[id]);
+        if (n) out[id] = n;
+      }
     return out;
   }
-  function cleanSetup(raw) {            // serve rule, libero zone, libero on/off
-    const d = VB.defaultStore().set, s = isObj(raw) ? raw : {};
+  function cleanSetup(raw) {
+    // serve rule, libero zone, libero on/off
+    const d = VB.defaultStore().set,
+      s = isObj(raw) ? raw : {};
     return {
       serveMode: SERVE_MODES.includes(s.serveMode) ? s.serveMode : d.serveMode,
       liberoZone: s.liberoZone === 6 ? 6 : 5,
@@ -42,7 +47,8 @@ export default function (VB) {
     if (!isObj(raw)) return out;
     for (const key of Object.keys(raw)) {
       if (!/^[0-5](r|sB|sO)$/.test(key) || !isObj(raw[key])) continue;
-      const L = VB.lineup(+key[0], key[1] === 's', { libero: false }), f = {};
+      const L = VB.lineup(+key[0], key[1] === 's', { libero: false }),
+        f = {};
       for (const id of VB.STARTERS) if (isPos(raw[key][id])) f[id] = VB.clampWhistle(L, id, raw[key][id]);
       if (Object.keys(f).length) out[key] = f;
     }
@@ -65,10 +71,25 @@ export default function (VB) {
   }
   const CODES = ['point', 'sideout', 'lost', 'their', 'setwon', 'setlost'];
   function cleanEntry(e) {
-    if (!isObj(e) || !CODES.includes(e.code) || !isInt(e.n, 0, 999) || !isInt(e.us, 0, 99) || !isInt(e.them, 0, 99) ||
-      !isInt(e.step, 0, 5) || !isInt(e.rot, 1, 6) || !VB.STARTERS.includes(e.server)) return null;
+    if (
+      !isObj(e) ||
+      !CODES.includes(e.code) ||
+      !isInt(e.n, 0, 999) ||
+      !isInt(e.us, 0, 99) ||
+      !isInt(e.them, 0, 99) ||
+      !isInt(e.step, 0, 5) ||
+      !isInt(e.rot, 1, 6) ||
+      !VB.STARTERS.includes(e.server)
+    )
+      return null;
     return {
-      n: e.n, us: e.us, them: e.them, code: e.code, step: e.step, rot: e.rot, server: e.server,
+      n: e.n,
+      us: e.us,
+      them: e.them,
+      code: e.code,
+      step: e.step,
+      rot: e.rot,
+      server: e.server,
       libero: e.libero === 'in' || e.libero === 'out' ? e.libero : null,
       libFor: e.libFor === 'MB1' || e.libFor === 'MB2' ? e.libFor : null
     };
@@ -76,14 +97,30 @@ export default function (VB) {
   const okSets = s => isObj(s) && isInt(s.us, 0, 9) && isInt(s.them, 0, 9);
   function cleanSnap(raw) {
     if (typeof raw !== 'string') return null;
-    let s; try { s = JSON.parse(raw); } catch { return null; }
-    return isObj(s) && isInt(s.step, 0, 5) && typeof s.weServe === 'boolean' && isInt(s.us, 0, 99) && isInt(s.them, 0, 99) &&
-      okSets(s.sets) && isInt(s.n, 0, 999) && isInt(s.logLen, 0, 999) ? raw : null;
+    let s;
+    try {
+      s = JSON.parse(raw);
+    } catch {
+      return null;
+    }
+    return isObj(s) &&
+      isInt(s.step, 0, 5) &&
+      typeof s.weServe === 'boolean' &&
+      isInt(s.us, 0, 99) &&
+      isInt(s.them, 0, 99) &&
+      okSets(s.sets) &&
+      isInt(s.n, 0, 999) &&
+      isInt(s.logLen, 0, 999)
+      ? raw
+      : null;
   }
   function cleanMatch(raw) {
     const m = VB.newMatch({});
     if (!isObj(raw) || !isInt(raw.step, 0, 5) || typeof raw.weServe !== 'boolean' || !isInt(raw.us, 0, 99) || !isInt(raw.them, 0, 99)) return m;
-    m.step = raw.step; m.weServe = raw.weServe; m.us = raw.us; m.them = raw.them;
+    m.step = raw.step;
+    m.weServe = raw.weServe;
+    m.us = raw.us;
+    m.them = raw.them;
     m.target = raw.target === 15 ? 15 : 25;
     if (okSets(raw.sets)) m.sets = { us: raw.sets.us, them: raw.sets.them };
     m.n = isInt(raw.n, 0, 999) ? raw.n : m.us + m.them;
@@ -119,28 +156,50 @@ export default function (VB) {
 
   /* ---------- setup code: names, settings, formations, spots and lanes as letters and digits ---------- */
   const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-  const ANCHOR_KEYS = Object.keys(VB.ANCHORS);              // version 1 order; only ever append
+  const ANCHOR_KEYS = Object.keys(VB.ANCHORS); // version 1 order; only ever append
   const LANE_CH = { L: 'L', C: 'C', R: 'R', BC: 'P', BR: 'B', '-': '-' };
   const CH_LANE = { L: 'L', C: 'C', R: 'R', P: 'BC', B: 'BR', '-': '-' };
   const cm = p => [Math.round(p[0] * 100), Math.round(p[1] * 100)];
   const m = q => [q[0] / 100, q[1] / 100];
   const utf8 = s => Array.from(new TextEncoder().encode(s));
   const fromUtf8 = b => new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(b));
-  function fletcher(bytes) { let a = 0, b = 0; for (const x of bytes) { a = (a + x) % 255; b = (b + a) % 255; } return [b, a]; }
+  function fletcher(bytes) {
+    let a = 0,
+      b = 0;
+    for (const x of bytes) {
+      a = (a + x) % 255;
+      b = (b + a) % 255;
+    }
+    return [b, a];
+  }
 
   VB.encodeSetup = function (store) {
     const names = VB.IDS.map(id => store.names[id] || '');
     while (names.length && !names[names.length - 1]) names.pop();
-    const wf = {}, pat = {}, lanes = {};
+    const wf = {},
+      pat = {},
+      lanes = {};
     for (const key of Object.keys(store.wf)) wf[key] = VB.STARTERS.map(id => (store.wf[key][id] ? cm(store.wf[key][id]) : 0));
-    for (const key of Object.keys(store.pat)) { const i = ANCHOR_KEYS.indexOf(key); if (i >= 0) pat[i] = cm(store.pat[key]); }
+    for (const key of Object.keys(store.pat)) {
+      const i = ANCHOR_KEYS.indexOf(key);
+      if (i >= 0) pat[i] = cm(store.pat[key]);
+    }
     for (const key of Object.keys(store.lanes)) lanes[key] = ROLES.map(r => LANE_CH[store.lanes[key][r]]).join('');
     const flags = SERVE_MODES.indexOf(store.set.serveMode) * 4 + (store.set.liberoZone === 6 ? 2 : 0) + (store.set.libero ? 1 : 0);
     const part = o => (Object.keys(o).length ? o : 0);
     const bytes = utf8(JSON.stringify([names.length ? names : 0, flags, part(wf), part(pat), part(lanes)]));
-    let n = BigInt('0x01' + bytes.concat(fletcher(bytes)).map(x => x.toString(16).padStart(2, '0')).join(''));
+    let n = BigInt(
+      '0x01' +
+        bytes
+          .concat(fletcher(bytes))
+          .map(x => x.toString(16).padStart(2, '0'))
+          .join('')
+    );
     let out = '';
-    while (n > 0n) { out = B62[Number(n % 62n)] + out; n /= 62n; }
+    while (n > 0n) {
+      out = B62[Number(n % 62n)] + out;
+      n /= 62n;
+    }
     return 'vrb1' + out;
   };
 
@@ -157,29 +216,50 @@ export default function (VB) {
     if (hex.length % 2) hex = '0' + hex;
     const all = hex.match(/../g).map(h => parseInt(h, 16));
     if (all.length < 4 || all[0] !== 1) return bad;
-    const bytes = all.slice(1, -2), sum = fletcher(bytes);
+    const bytes = all.slice(1, -2),
+      sum = fletcher(bytes);
     if (sum[0] !== all[all.length - 2] || sum[1] !== all[all.length - 1]) return bad;
     let p;
-    try { p = JSON.parse(fromUtf8(bytes)); } catch { return bad; }
+    try {
+      p = JSON.parse(fromUtf8(bytes));
+    } catch {
+      return bad;
+    }
     if (!Array.isArray(p) || p.length !== 5 || !isInt(p[1], 0, 11)) return bad;
-    const names = {}, wf = {}, pat = {}, lanes = {};
-    if (Array.isArray(p[0])) p[0].forEach((v, i) => { if (VB.IDS[i]) names[VB.IDS[i]] = v; });
-    if (isObj(p[2])) for (const key of Object.keys(p[2])) {
-      wf[key] = {};
-      if (Array.isArray(p[2][key])) p[2][key].forEach((q, i) => { if (isPos(q) && VB.STARTERS[i]) wf[key][VB.STARTERS[i]] = m(q); });
-    }
+    const names = {},
+      wf = {},
+      pat = {},
+      lanes = {};
+    if (Array.isArray(p[0]))
+      p[0].forEach((v, i) => {
+        if (VB.IDS[i]) names[VB.IDS[i]] = v;
+      });
+    if (isObj(p[2]))
+      for (const key of Object.keys(p[2])) {
+        wf[key] = {};
+        if (Array.isArray(p[2][key]))
+          p[2][key].forEach((q, i) => {
+            if (isPos(q) && VB.STARTERS[i]) wf[key][VB.STARTERS[i]] = m(q);
+          });
+      }
     if (isObj(p[3])) for (const i of Object.keys(p[3])) if (ANCHOR_KEYS[i] && isPos(p[3][i])) pat[ANCHOR_KEYS[i]] = m(p[3][i]);
-    if (isObj(p[4])) for (const key of Object.keys(p[4])) {
-      const v = String(p[4][key]), o = {};
-      ROLES.forEach((r, i) => { o[r] = CH_LANE[v[i]]; });
-      lanes[key] = o;
-    }
+    if (isObj(p[4]))
+      for (const key of Object.keys(p[4])) {
+        const v = String(p[4][key]),
+          o = {};
+        ROLES.forEach((r, i) => {
+          o[r] = CH_LANE[v[i]];
+        });
+        lanes[key] = o;
+      }
     return {
       ok: true,
       setup: {
         names: cleanNames(names),
         set: cleanSetup({ serveMode: SERVE_MODES[p[1] >> 2], liberoZone: p[1] & 2 ? 6 : 5, libero: !!(p[1] & 1) }),
-        wf: cleanWf(wf), pat: cleanPat(pat), lanes: cleanLanes(lanes)
+        wf: cleanWf(wf),
+        pat: cleanPat(pat),
+        lanes: cleanLanes(lanes)
       }
     };
   };
@@ -187,18 +267,23 @@ export default function (VB) {
   VB.applySetup = function (store, setup) {
     store.names = setup.names;
     Object.assign(store.set, setup.set);
-    store.wf = setup.wf; store.pat = setup.pat; store.lanes = setup.lanes;
+    store.wf = setup.wf;
+    store.pat = setup.pat;
+    store.lanes = setup.lanes;
   };
   VB.setupSummary = setup => ({
-    names: Object.keys(setup.names).length, formations: Object.keys(setup.wf).length,
-    spots: Object.keys(setup.pat).length, lanes: Object.keys(setup.lanes).length
+    names: Object.keys(setup.names).length,
+    formations: Object.keys(setup.wf).length,
+    spots: Object.keys(setup.pat).length,
+    lanes: Object.keys(setup.lanes).length
   });
 
   /* ---------- quiz: "where do you stand in S4 on receive?" ---------- */
   VB.QUIZ_RADIUS = 1.0;
   VB.quizQuestion = function (store, rnd, who) {
     for (let i = 0; i < 400; i++) {
-      const step = Math.floor(rnd() * 6), weServe = rnd() < 0.5;
+      const step = Math.floor(rnd() * 6),
+        weServe = rnd() < 0.5;
       const L = VB.lineup(step, weServe, store.set);
       if (!who || who === 'any') return { step, weServe, id: L.court[Math.floor(rnd() * 6)] };
       if (L.court.includes(who)) return { step, weServe, id: who };
@@ -208,16 +293,26 @@ export default function (VB) {
   // Right = no positional fault against the saved formation and within a metre of the saved spot.
   VB.quizCheck = function (store, q, p) {
     const L = VB.lineup(q.step, q.weServe, store.set);
-    const wf = VB.whistle(store, q.step, q.weServe), pos = {};
+    const wf = VB.whistle(store, q.step, q.weServe),
+      pos = {};
     for (const c of L.court) pos[c] = wf[L.starterOf(c)];
     const target = pos[q.id].slice();
     pos[q.id] = VB.clampWhistle(L, q.id, p);
     const res = VB.checkOverlap(L, pos, VB.overlapMode(q.weServe, store.set.serveMode));
-    const z = L.zoneOf(q.id), mine = res.pairs.filter(x => x.a === z || x.b === z);
+    const z = L.zoneOf(q.id),
+      mine = res.pairs.filter(x => x.a === z || x.b === z);
     const rank = { clear: 0, level: 1, fault: 2 };
     const state = res.applies ? mine.reduce((w, x) => (rank[x.state] > rank[w] ? x.state : w), 'clear') : null;
     const legal = !res.applies || res.soft || state !== 'fault';
     const d = Math.hypot(pos[q.id][0] - target[0], pos[q.id][1] - target[1]);
-    return { ok: legal && d <= VB.QUIZ_RADIUS + 1e-9, legal, state, dist: VB.round2(d), target, placed: pos[q.id], faults: mine.filter(x => x.state === 'fault') };
+    return {
+      ok: legal && d <= VB.QUIZ_RADIUS + 1e-9,
+      legal,
+      state,
+      dist: VB.round2(d),
+      target,
+      placed: pos[q.id],
+      faults: mine.filter(x => x.state === 'fault')
+    };
   };
-};
+}

@@ -15,22 +15,54 @@ export default function Quiz() {
   return (
     <>
       <SheetHead title={t('app.tab.quiz')} />
-      <Show when={q().on && q().q} fallback={<>
-        <p>{t('quiz.intro')}</p>
-        <Field label={t('quiz.about')}>
-          <select id="quizWho" aria-label={t('quiz.about')} onChange={e => { const v = e.currentTarget.value; setUi(u => { u.quiz.who = v; }); }}>
-            {(['any', ...VB.IDS] as const).map(v => <option value={v} selected={q().who === v}>{who(v)}</option>)}
-          </select>
-        </Field>
-        <div class="row"><Btn act="quizStart" label={t('quiz.start')} cls="primary" onClick={quizStart} /></div>
-      </>}>
-        <p class="long" id="quizQ">{t('quiz.q', { rot: rotName(q().q!.step), phase: phaseName(q().q!.weServe), name: nameOf(q().q!.id) })}</p>
-        <Show when={q().res} fallback={<p class="muted">{t('quiz.how')}</p>}>{r => (
-          <p class={'note ' + (r().ok ? 'good' : r().legal ? '' : 'bad')} id="quizResult">{r().legal ? infoModel(null).text : t('quiz.fault') + ' ' + pairText('fault', r().faults[0])}</p>
-        )}</Show>
-        <p class="muted" id="quizScore">{t('quiz.score', { right: q().right, total: q().total })}</p>
+      <Show
+        when={q().on && q().q}
+        fallback={
+          <>
+            <p>{t('quiz.intro')}</p>
+            <Field label={t('quiz.about')}>
+              <select
+                id="quizWho"
+                aria-label={t('quiz.about')}
+                onChange={e => {
+                  const v = e.currentTarget.value;
+                  setUi(u => {
+                    u.quiz.who = v;
+                  });
+                }}
+              >
+                {(['any', ...VB.IDS] as const).map(v => (
+                  <option value={v} selected={q().who === v}>
+                    {who(v)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <div class="row">
+              <Btn act="quizStart" label={t('quiz.start')} cls="primary" onClick={quizStart} />
+            </div>
+          </>
+        }
+      >
+        <p class="long" id="quizQ">
+          {t('quiz.q', { rot: rotName(q().q!.step), phase: phaseName(q().q!.weServe), name: nameOf(q().q!.id) })}
+        </p>
+        <Show when={q().res} fallback={<p class="muted">{t('quiz.how')}</p>}>
+          {r => (
+            <p class={'note ' + (r().ok ? 'good' : r().legal ? '' : 'bad')} id="quizResult">
+              {r().legal ? infoModel(null).text : t('quiz.fault') + ' ' + pairText('fault', r().faults[0])}
+            </p>
+          )}
+        </Show>
+        <p class="muted" id="quizScore">
+          {t('quiz.score', { right: q().right, total: q().total })}
+        </p>
         <div class="row">
-          {q().res ? <Btn act="quizNext" label={t('quiz.next')} cls="primary" onClick={quizNext} /> : <Btn act="quizCheck" label={t('quiz.check')} disabled={!q().p} cls="primary" onClick={quizCheck} />}
+          {q().res ? (
+            <Btn act="quizNext" label={t('quiz.next')} cls="primary" onClick={quizNext} />
+          ) : (
+            <Btn act="quizCheck" label={t('quiz.check')} disabled={!q().p} cls="primary" onClick={quizCheck} />
+          )}
           <Btn act="quizStop" label={t('quiz.stop')} onClick={quizStop} />
         </div>
       </Show>

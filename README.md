@@ -50,7 +50,7 @@ follows the language in the store.
   `t('rally.stage.pass')`. A name is a text or a group, never both: next to `rally.explain.over.mb`, the plain text
   is `rally.explain.over.base`, not `rally.explain.over`. Screen-reader labels go in the part's `aria` group. Use a
   text as `t('my.key')`, or `t('my.key', { name })` with `{name}` in the text. Keys built from parts are template
-  literals over typed values, e.g. `` t(`rally.stage.${st}`) `` with `st: StageId`, so they are checked too; a
+  literals over typed values, e.g. ``t(`rally.stage.${st}`)`` with `st: StageId`, so they are checked too; a
   group on its own, like `t('rally.stage')`, does not compile.
 - **Add a part:** add the file to both folders and to both `index.ts` files.
 - **A text with a count:** make the entry a function that calls `plural()` from `src/app/i18n/fill.ts`, as

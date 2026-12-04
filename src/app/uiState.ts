@@ -13,10 +13,16 @@ const [ui, setUiStore] = createStore<UiState>({
   hashSeen: null
 });
 export { ui };
-export function setUi(fn: (draft: UiState) => void): void { flush(() => setUiStore(d => { fn(d); })); }
+export function setUi(fn: (draft: UiState) => void): void {
+  flush(() =>
+    setUiStore(d => {
+      fn(d);
+    })
+  );
+}
 
 // two-column layout, as in styles.css
 const wideQuery = typeof matchMedia === 'function' ? matchMedia('(min-width: 900px), (min-width: 700px) and (max-height: 600px)') : null;
-const [wide, setWide] = createSignal(!!(wideQuery?.matches));
+const [wide, setWide] = createSignal(!!wideQuery?.matches);
 if (wideQuery) wideQuery.addEventListener('change', e => flush(() => setWide(e.matches)));
 export const isWide = wide;

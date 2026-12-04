@@ -1,11 +1,13 @@
 # Rotation Board v3: design (approved 2026-12-01, "Build all of it")
 
 ## Intent
+
 A single self-contained page (laptop + phone at courtside) that teaches and checks the rotations of
 Michele's amateur indoor team (5-1). Correctness of the rules beats visual flourish.
 Baseline to beat: "Rally Rotation Board" (v2). New artifact; v1 and v2 stay untouched.
 
 ## What the user said (answers to the four questions)
+
 1. Serve rule: generally the new rule (serving team free). Sometimes they still start in their real
    rotational spots, loosely, and swap after, "just to remember the positions".
 2. Receive: option 2 (four passers: two outsides, libero, opposite) and sometimes option 3 (W of five).
@@ -14,6 +16,7 @@ Baseline to beat: "Rally Rotation Board" (v2). New artifact; v1 and v2 stay unto
 4. Build all of it (incl. share code and quiz).
 
 ## Rules (FIPAV Regole di Gioco 2025-2028, in force 1 July 2025; same text as FIVB 2025-2028)
+
 - 7.4: at the service hit only the RECEIVING team must be in rotational order. The serving team is free.
   Everyone except the server must be inside their own court.
 - 7.4.3: positions are judged by the feet on the floor (last contact fixes the position).
@@ -27,22 +30,27 @@ Baseline to beat: "Rally Rotation Board" (v2). New artifact; v1 and v2 stay unto
 - 19.3.2: libero replacements unlimited, ball out of play, a completed rally between two of them.
 
 ## House rule (must hold)
+
 A middle who rotates to zone 1 serves, stays on court and defends zone 5 while we hold serve; the back-row
 outside is in zone 6. The libero replaces him only after we lose the serve. Otherwise the libero is in for
 whichever middle is in the back row.
 
 ## Feet model (board's reading of 7.4.3)
+
 Each puck stands for two feet side by side, toes to the net: foot 0.30 m long, stance 0.46 m wide (outer edges).
+
 - column pair (front F, back B), d = B.y - F.y: fault if d < -0.30; "level" if -0.30 <= d < 0.30; clear otherwise.
 - row pair (left A, right B), d = B.x - A.x: fault if d < -0.46; "level" if -0.46 <= d < 0.46; clear otherwise.
-"Level" is legal by the letter and shown as amber (tight). Default formations must be clear everywhere.
+  "Level" is legal by the letter and shown as amber (tight). Default formations must be clear everywhere.
 
 ## Serve modes (one setting)
+
 - free (default): no check; pucks start in their defensive spots, server in the service zone.
 - order: no fault, but pucks start in rotational order and the check runs as a neutral reminder.
 - old: pre-2025 rule, serving formation checked, server exempt.
 
 ## Scope
+
 Keep from v2: rally player (play/scrub/step), score -> rotation logic, log, undo, house rule,
 legal-area shading while dragging, saved names and formations, keyboard shortcuts.
 New: feet-based check; whistle formations editable per rotation and serve/receive; everything after the
@@ -54,6 +62,7 @@ Non-goals: setter-out plays, opponent formations, substitutions, statistics, cro
 Anti-goals: wrong rule text; a phone layout that needs page scrolling for court, verdict, transport or score.
 
 ## Tactical assumptions (to list in the final report; all editable on the board)
+
 - Four passers = both outsides, libero, opposite; front-row middle stays short near the net.
 - Setter target right of centre, about 1 m off the net (6.2, 0.9). Setter takes every second ball.
 - First attack after receive: middle hits a quick in front of the setter; the front-row outside attacks from

@@ -20,5 +20,5 @@ export const rules = {
   a4: 'Defence: libero in zone 5, back-row outside in zone 6 and deep, setter or opposite in zone 1. Two blockers on the wings; the third front-row player comes off the net for the tip.',
   a5: 'Formations, spots and lanes can be dragged or changed, and are saved on this device. Where a player only follows the play, the board says so.',
   h5: 'Keyboard',
-  keys: 'Arrow left and right step through the rally, Space plays, arrow up and down change rotation, W and L record the rally, U undoes.',
+  keys: 'Arrow left and right step through the rally, Space plays, arrow up and down change rotation, W and L record the rally, U undoes.'
 };

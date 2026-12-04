@@ -9,6 +9,6 @@ export const player = {
     OPP: 'Opposite',
     OH2: 'Outside hitter 2',
     MB2: 'Middle blocker 2',
-    L: 'Libero',
-  },
+    L: 'Libero'
+  }
 };

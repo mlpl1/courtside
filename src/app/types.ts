@@ -3,11 +3,25 @@ import type { Id, Pt, QuizQuestion, QuizResult, Decoded, Setup } from '../core.j
 
 export type SheetName = 'rally' | 'score' | 'team' | 'quiz' | 'rules';
 export type VerdictState = 'play' | 'free' | 'clear' | 'level' | 'fault' | 'softok' | 'softoff';
-export interface Info { state: VerdictState; badge: string; title: string; text: string }
+export interface Info {
+  state: VerdictState;
+  badge: string;
+  title: string;
+  text: string;
+}
 
 export interface Drag {
-  id: Id; key: string; i: number; pid: number; off: Pt; touch: boolean;
-  moved: boolean; sx: number; sy: number; t0: number; tap: boolean;
+  id: Id;
+  key: string;
+  i: number;
+  pid: number;
+  off: Pt;
+  touch: boolean;
+  moved: boolean;
+  sx: number;
+  sy: number;
+  t0: number;
+  tap: boolean;
 }
 export interface Timeline {
   t: number;
@@ -16,25 +30,45 @@ export interface Timeline {
   morph: { from: Partial<Record<Id, Pt>>; start: number; dur: number } | null;
   drag: Drag | null;
   raf: number;
-  hint: string | null; hintUntil: number;
+  hint: string | null;
+  hintUntil: number;
   ver: number;
-  scale: number; R: number; hitR: number; ballR: number;
+  scale: number;
+  R: number;
+  hitR: number;
+  ballR: number;
 }
 
 export interface PuckNodes {
-  g: SVGGElement; ring: SVGCircleElement; shadow: SVGCircleElement; disc: SVGCircleElement;
-  footL: SVGRectElement; footR: SVGRectElement; label: SVGTextElement; name: SVGTextElement;
-  zb: SVGCircleElement; zt: SVGTextElement;
+  g: SVGGElement;
+  ring: SVGCircleElement;
+  shadow: SVGCircleElement;
+  disc: SVGCircleElement;
+  footL: SVGRectElement;
+  footR: SVGRectElement;
+  label: SVGTextElement;
+  name: SVGTextElement;
+  zb: SVGCircleElement;
+  zt: SVGTextElement;
 }
 export interface CourtRefs {
   svg: SVGSVGElement;
   layers: Record<'region' | 'lines' | 'routes' | 'ghost' | 'pucks' | 'ball', SVGGElement>;
   nodes: Record<Id, PuckNodes>;
   courtText: Record<'them' | 'zone' | 'bench', SVGTextElement>;
-  ballG: SVGGElement; ballShadow: SVGEllipseElement;
+  ballG: SVGGElement;
+  ballShadow: SVGEllipseElement;
 }
 
-export interface QuizState { on: boolean; who: string; q: QuizQuestion | null; p: Pt | null; res: QuizResult | null; right: number; total: number }
+export interface QuizState {
+  on: boolean;
+  who: string;
+  q: QuizQuestion | null;
+  p: Pt | null;
+  res: QuizResult | null;
+  right: number;
+  total: number;
+}
 export interface UiState {
   sheet: SheetName | null;
   quiz: QuizState;

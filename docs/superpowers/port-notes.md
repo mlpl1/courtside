@@ -10,9 +10,9 @@ Legacy build (`node build.js`, commit b453028), Playwright 1.65.2 with its bundl
 
 Failing on legacy:
 
-| Check | Kind | Notes |
-|---|---|---|
-| `360 px, it: every sentence and title under the court fits with the longest names` | app | The Italian fault sentence `v.fault.row` with 14-character names (163 characters) overflows the strip under the court at 360 px on this Chromium. The ledger recorded 178/178 on system Chrome elsewhere, so it depends on the browser's text layout, but the text really is clipped here. Left as is; same result expected on the new build. |
+| Check                                                                              | Kind | Notes                                                                                                                                                                                                                                                                                                                                         |
+| ---------------------------------------------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `360 px, it: every sentence and title under the court fits with the longest names` | app  | The Italian fault sentence `v.fault.row` with 14-character names (163 characters) overflows the strip under the court at 360 px on this Chromium. The ledger recorded 178/178 on system Chrome elsewhere, so it depends on the browser's text layout, but the text really is clipped here. Left as is; same result expected on the new build. |
 
 Refreshed after the UI port with the three checks added in Tasks 6–10 (`load`, `drag`, `probe`): legacy **184/185**, same single failure.
 

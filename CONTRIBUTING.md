@@ -11,6 +11,7 @@ Open an issue from one of the forms. Blank issues are turned off.
 - **Bug:** something the board does wrong. It starts with `status/needs-repro`.
 
 Feature and Task issues have these sections:
+
 - **Problem**
 - **Proposal**
 - **Acceptance criteria:** testable `- [ ]` checks.
@@ -24,23 +25,23 @@ When the work is done, each criterion is ticked with its evidence: the test that
 
 Every issue gets one or more `area/*` labels and one `priority/*` label at triage. `status/*` labels are temporary: remove them once they no longer apply.
 
-| Label | Use it for |
-|---|---|
-| `area/core` | Rules, rally scripts, match logic, setup codes (`src/core`) |
-| `area/court` | SVG court, animation engine, dragging (`src/app/court`) |
-| `area/ui` | Controls, sheets, layout and styles |
-| `area/i18n` | Texts and languages (`src/app/i18n`) |
-| `area/a11y` | Keyboard, screen reader, contrast, reduced motion |
-| `area/build` | Vite build, CI, GitHub Pages deploy |
-| `area/tests` | Unit tests, browser suite, test tooling |
-| `area/docs` | README, design docs, plans |
-| `priority/p0-urgent` | Broken for users right now; do first |
-| `priority/p1-important` | Next up |
-| `priority/p2-nice-to-have` | When there's time, or edge cases |
-| `status/needs-decision` | Waiting for the owner's choice (approach, priority, scope); remove once decided |
-| `status/needs-repro` | Bug not reproduced yet; remove once it is |
-| `good first issue` | Small and self-contained; GitHub shows it to newcomers |
-| `help wanted` | Open for anyone to pick up |
+| Label                      | Use it for                                                                      |
+| -------------------------- | ------------------------------------------------------------------------------- |
+| `area/core`                | Rules, rally scripts, match logic, setup codes (`src/core`)                     |
+| `area/court`               | SVG court, animation engine, dragging (`src/app/court`)                         |
+| `area/ui`                  | Controls, sheets, layout and styles                                             |
+| `area/i18n`                | Texts and languages (`src/app/i18n`)                                            |
+| `area/a11y`                | Keyboard, screen reader, contrast, reduced motion                               |
+| `area/build`               | Vite build, CI, GitHub Pages deploy                                             |
+| `area/tests`               | Unit tests, browser suite, test tooling                                         |
+| `area/docs`                | README, design docs, plans                                                      |
+| `priority/p0-urgent`       | Broken for users right now; do first                                            |
+| `priority/p1-important`    | Next up                                                                         |
+| `priority/p2-nice-to-have` | When there's time, or edge cases                                                |
+| `status/needs-decision`    | Waiting for the owner's choice (approach, priority, scope); remove once decided |
+| `status/needs-repro`       | Bug not reproduced yet; remove once it is                                       |
+| `good first issue`         | Small and self-contained; GitHub shows it to newcomers                          |
+| `help wanted`              | Open for anyone to pick up                                                      |
 
 ## Branches, commits and pull requests
 
@@ -61,6 +62,6 @@ Dependabot (`.github/dependabot.yml`) checks npm packages and GitHub Actions eve
 Every update pull request runs `test` and `browser` like any other. Merge it when both pass.
 
 When a Playwright update changes browser-suite results:
+
 - **A check fails:** it shows as a new failure. Find out whether the page or the check is wrong before merging.
 - **Results change but nothing fails:** refresh `test/browser-baseline.json` from that pull request's `browser-suite` artifact, and commit it to the same branch.
-

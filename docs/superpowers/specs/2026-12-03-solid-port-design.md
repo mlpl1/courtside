@@ -71,7 +71,7 @@ It is not fixed during the port and not counted against the new build.
 - **B. Staged migration**: first move the vanilla code onto Vite, then convert one area at a time to Solid.
   Each failure points at the last area, but the result tends to keep the old structure in Solid syntax
   (delegation, id lookups, manual re-renders), which is what this port is meant to remove.
-- **C. Fresh UI beside the old one, built area by area, old app live until parity.** *Chosen by Michele.*
+- **C. Fresh UI beside the old one, built area by area, old app live until parity.** _Chosen by Michele._
   Reuses everything that is not UI wiring (core, CSS, texts, tests); the new UI is idiomatic from the start;
   the test suite is the spec; `main` and the live site are untouched until the whole suite passes.
 
@@ -92,6 +92,7 @@ order and exports `VB`. The unit tests switch from `require` to `import`. The ol
 needed to keep building the old app until cutover.
 
 **State.**
+
 - The persisted store becomes a Solid `createStore` with the same shape, loaded through `VB.sanitizeStore` and saved
   (debounced 200 ms, plus on `pagehide` / hidden) exactly as today.
 - Core functions that mutate the store (`VB.rally`, `VB.setWhistle`, `VB.setAnchor`, `VB.setLane`, `VB.applySetup`,
@@ -104,6 +105,7 @@ needed to keep building the old app until cutover.
   A `version` signal tells components the script changed.
 
 **Animation and the court.**
+
 - The timeline position `t`, play / tween / morph state and the `requestAnimationFrame` loop stay plain JavaScript
   in `engine.js`. 60 updates a second must not go through reactive state.
 - The engine exposes low-frequency signals the UI needs: current stage index, playing or not, the verdict model.
