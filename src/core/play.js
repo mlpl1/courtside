@@ -1,6 +1,4 @@
 export default function (VB) {
-  'use strict';
-
   // What the court drawing shows, in metres (our half plus a strip of the opponent's court and the service zone).
   VB.VIEW = { x0: -0.6, x1: 9.6, y0: -1.6, y1: 10.75 };
   VB.BENCH = [0.75, 10.05];
@@ -28,34 +26,89 @@ export default function (VB) {
   // Lanes: L, C, R at the net; BC (pipe) and BR (zone 1) from behind the 3 m line.
   VB.ANCHORS = {
     target: [6.2, 0.9],
-    'ap.L': [0.8, 3.6], 'ap.C': [4.7, 3.1], 'ap.R': [8.3, 3.6], 'ap.BR': [7.8, 5.5], 'ap.BC': [4.5, 5.6],
-    'hit.L': [1.1, 0.7], 'hit.C': [5.2, 0.7], 'hit.R': [8.0, 0.7], 'hit.BR': [7.5, 3.5], 'hit.BC': [4.5, 3.5],
+    'ap.L': [0.8, 3.6],
+    'ap.C': [4.7, 3.1],
+    'ap.R': [8.3, 3.6],
+    'ap.BR': [7.8, 5.5],
+    'ap.BC': [4.5, 5.6],
+    'hit.L': [1.1, 0.7],
+    'hit.C': [5.2, 0.7],
+    'hit.R': [8.0, 0.7],
+    'hit.BR': [7.5, 3.5],
+    'hit.BC': [4.5, 3.5],
     // coverage: S = setter, M = front-row middle when he is not the hitter, 1..3 = the others, nearest first
     // (1 close behind the hitter, 2 deep in the middle, 3 the off-side hitter at mid court)
-    'cov.L.S': [2.8, 1.9], 'cov.L.M': [4.3, 1.1], 'cov.L.1': [1.4, 3.3], 'cov.L.2': [4.2, 5.6], 'cov.L.3': [6.4, 4.4],
-    'cov.C.S': [6.5, 1.8], 'cov.C.M': [3.6, 1.6], 'cov.C.1': [4.7, 3.3], 'cov.C.2': [6.7, 4.1], 'cov.C.3': [3.4, 5.6],
-    'cov.R.S': [6.6, 2.1], 'cov.R.M': [4.9, 1.1], 'cov.R.1': [7.6, 3.3], 'cov.R.2': [4.8, 5.6], 'cov.R.3': [2.6, 4.4],
-    'cov.BR.S': [6.3, 2.3], 'cov.BR.M': [4.8, 1.3], 'cov.BR.1': [8.4, 5.0], 'cov.BR.2': [5.7, 4.7], 'cov.BR.3': [3.4, 6.2],
-    'cov.BC.S': [6.1, 2.3], 'cov.BC.M': [4.5, 1.3], 'cov.BC.1': [2.9, 3.6], 'cov.BC.2': [6.3, 4.6], 'cov.BC.3': [4.5, 5.9],
-    'base.FL': [1.2, 0.9], 'base.FM': [4.5, 0.8], 'base.FR': [7.8, 0.9], 'base.BL': [1.4, 6.6], 'base.BM': [4.5, 7.9], 'base.BR': [7.6, 6.6],
+    'cov.L.S': [2.8, 1.9],
+    'cov.L.M': [4.3, 1.1],
+    'cov.L.1': [1.4, 3.3],
+    'cov.L.2': [4.2, 5.6],
+    'cov.L.3': [6.4, 4.4],
+    'cov.C.S': [6.5, 1.8],
+    'cov.C.M': [3.6, 1.6],
+    'cov.C.1': [4.7, 3.3],
+    'cov.C.2': [6.7, 4.1],
+    'cov.C.3': [3.4, 5.6],
+    'cov.R.S': [6.6, 2.1],
+    'cov.R.M': [4.9, 1.1],
+    'cov.R.1': [7.6, 3.3],
+    'cov.R.2': [4.8, 5.6],
+    'cov.R.3': [2.6, 4.4],
+    'cov.BR.S': [6.3, 2.3],
+    'cov.BR.M': [4.8, 1.3],
+    'cov.BR.1': [8.4, 5.0],
+    'cov.BR.2': [5.7, 4.7],
+    'cov.BR.3': [3.4, 6.2],
+    'cov.BC.S': [6.1, 2.3],
+    'cov.BC.M': [4.5, 1.3],
+    'cov.BC.1': [2.9, 3.6],
+    'cov.BC.2': [6.3, 4.6],
+    'cov.BC.3': [4.5, 5.9],
+    'base.FL': [1.2, 0.9],
+    'base.FM': [4.5, 0.8],
+    'base.FR': [7.8, 0.9],
+    'base.BL': [1.4, 6.6],
+    'base.BM': [4.5, 7.9],
+    'base.BR': [7.6, 6.6],
     // block and defence against an attack arriving at our right (their zone 4), centre (their quick), left (their zone 2)
-    'defR.FL': [3.4, 2.9], 'defR.FM': [7.25, 0.45], 'defR.FR': [8.3, 0.45], 'defR.BL': [1.7, 6.2], 'defR.BM': [5.2, 8.2], 'defR.BR': [8.2, 4.6],
-    'defC.FL': [2.9, 0.45], 'defC.FM': [3.95, 0.45], 'defC.FR': [6.9, 2.5], 'defC.BL': [1.6, 5.6], 'defC.BM': [4.5, 8.0], 'defC.BR': [7.4, 5.6],
-    'defL.FL': [0.7, 0.45], 'defL.FM': [1.75, 0.45], 'defL.FR': [5.6, 2.9], 'defL.BL': [0.8, 4.6], 'defL.BM': [3.8, 8.2], 'defL.BR': [7.3, 6.2],
-    'free.FL': [1.3, 3.7], 'free.FM': [4.4, 3.3], 'free.FR': [8.0, 3.7], 'free.BL': [2.2, 6.3], 'free.BM': [4.6, 7.3], 'free.BR': [6.9, 6.3]
+    'defR.FL': [3.4, 2.9],
+    'defR.FM': [7.25, 0.45],
+    'defR.FR': [8.3, 0.45],
+    'defR.BL': [1.7, 6.2],
+    'defR.BM': [5.2, 8.2],
+    'defR.BR': [8.2, 4.6],
+    'defC.FL': [2.9, 0.45],
+    'defC.FM': [3.95, 0.45],
+    'defC.FR': [6.9, 2.5],
+    'defC.BL': [1.6, 5.6],
+    'defC.BM': [4.5, 8.0],
+    'defC.BR': [7.4, 5.6],
+    'defL.FL': [0.7, 0.45],
+    'defL.FM': [1.75, 0.45],
+    'defL.FR': [5.6, 2.9],
+    'defL.BL': [0.8, 4.6],
+    'defL.BM': [3.8, 8.2],
+    'defL.BR': [7.3, 6.2],
+    'free.FL': [1.3, 3.7],
+    'free.FM': [4.4, 3.3],
+    'free.FR': [8.0, 3.7],
+    'free.BL': [2.2, 6.3],
+    'free.BM': [4.6, 7.3],
+    'free.BR': [6.9, 6.3]
   };
   const SLOT_KEYS = ['FL', 'FM', 'FR', 'BL', 'BM', 'BR'];
-  const FRONT_LANES = ['L', 'C', 'R'], BACK_LANES = ['BC', 'BR', '-'];
-  VB.FRONT_LANES = FRONT_LANES; VB.BACK_LANES = BACK_LANES;
+  const FRONT_LANES = ['L', 'C', 'R'],
+    BACK_LANES = ['BC', 'BR', '-'];
+  VB.FRONT_LANES = FRONT_LANES;
+  VB.BACK_LANES = BACK_LANES;
   // Ball: where the opponent plays from (seen from our side) and where our attacks land.
   const THEIR_SET = [2.8, -0.8];
   const THEIR_HIT = { R: [8.0, -0.5], C: [3.8, -0.5], L: [1.0, -0.5] };
   const OVER = { L: [6.6, -1.3], C: [3.6, -1.2], R: [2.4, -1.3], BR: [3.0, -1.4], BC: [6.0, -1.4] };
 
-  VB.anchor = (store, key) => (store && store.pat && store.pat[key] ? store.pat[key] : VB.ANCHORS[key]).slice();
+  VB.anchor = (store, key) => (store?.pat?.[key] ? store.pat[key] : VB.ANCHORS[key]).slice();
   VB.setAnchor = function (store, key, p) {
     if (!(key in VB.ANCHORS)) return false;
-    const minY = key.indexOf('hit.B') === 0 ? 3.2 : 0.3;      // back-row attacks take off behind the 3 m line
+    const minY = key.indexOf('hit.B') === 0 ? 3.2 : 0.3; // back-row attacks take off behind the 3 m line
     store.pat[key] = r2([clamp(p[0], VB.VIEW.x0 + 0.3, VB.VIEW.x1 - 0.3), clamp(p[1], minY, 10.2)]);
     return true;
   };
@@ -70,8 +123,12 @@ export default function (VB) {
     const back = L.liberoIn ? 'L' : L.backMB;
     const five = L.mbServing || !set || set.liberoZone !== 6;
     return {
-      FL: L.frontOH, FM: L.frontMB, FR: L.setterFront ? 'S' : 'OPP',
-      BL: five ? back : L.backOH, BM: five ? L.backOH : back, BR: L.setterFront ? 'OPP' : 'S'
+      FL: L.frontOH,
+      FM: L.frontMB,
+      FR: L.setterFront ? 'S' : 'OPP',
+      BL: five ? back : L.backOH,
+      BM: five ? L.backOH : back,
+      BR: L.setterFront ? 'OPP' : 'S'
     };
   };
 
@@ -81,7 +138,10 @@ export default function (VB) {
   VB.defaultWhistle = function (step, weServe, serveMode, set, pat) {
     step = VB.normStep(step);
     const out = {};
-    if (!weServe) { for (const id of VB.STARTERS) out[id] = RECV[step][id].slice(); return out; }
+    if (!weServe) {
+      for (const id of VB.STARTERS) out[id] = RECV[step][id].slice();
+      return out;
+    }
     const L = VB.lineup(step, true, set);
     if (serveMode === 'free') {
       const slots = VB.slots(L, set);
@@ -102,9 +162,12 @@ export default function (VB) {
   };
   VB.setWhistle = function (store, L, cid, p) {
     const key = VB.whistleKey(L.step, L.weServe, store.set.serveMode);
-    (store.wf[key] = store.wf[key] || {})[L.starterOf(cid)] = VB.clampWhistle(L, cid, p);
+    store.wf[key] = store.wf[key] || {};
+    store.wf[key][L.starterOf(cid)] = VB.clampWhistle(L, cid, p);
   };
-  VB.resetWhistle = function (store, step, weServe) { delete store.wf[VB.whistleKey(step, weServe, store.set.serveMode)]; };
+  VB.resetWhistle = function (store, step, weServe) {
+    delete store.wf[VB.whistleKey(step, weServe, store.set.serveMode)];
+  };
   VB.hasWhistle = (store, step, weServe) => !!store.wf[VB.whistleKey(step, weServe, store.set.serveMode)];
 
   // Passers = everyone but the setter who waits for the serve behind the front zone.
@@ -126,28 +189,37 @@ export default function (VB) {
     const oppFront = !L.setterFront;
     if (ctx !== 'r') return { OH: 'L', MB: 'C', OPP: oppFront ? 'R' : 'BR', OHb: '-' };
     const wf = VB.whistle(store, L.step, false);
-    const right = wf[L.frontOH][0] > 4.5;                                // he attacks from the side he passes on
+    const right = wf[L.frontOH][0] > 4.5; // he attacks from the side he passes on
     // A back-row opposite attacks from zone 1 only when he already waits on the right half.
-    return { OH: right ? 'R' : 'L', MB: 'C', OPP: oppFront ? (right ? 'L' : 'R') : (wf.OPP[0] > 4.5 ? 'BR' : '-'), OHb: '-' };
+    return { OH: right ? 'R' : 'L', MB: 'C', OPP: oppFront ? (right ? 'L' : 'R') : wf.OPP[0] > 4.5 ? 'BR' : '-', OHb: '-' };
   };
   VB.lanes = function (store, L, ctx) {
-    const def = VB.defaultLanes(store, L, ctx), saved = store.lanes[L.step + ctx];
+    const def = VB.defaultLanes(store, L, ctx),
+      saved = store.lanes[L.step + ctx];
     if (!saved) return def;
-    const atk = VB.attackers(L), out = {};
-    for (const a of atk) { if (!laneOk(a, saved[a.role])) return def; out[a.role] = saved[a.role]; }
+    const atk = VB.attackers(L),
+      out = {};
+    for (const a of atk) {
+      if (!laneOk(a, saved[a.role])) return def;
+      out[a.role] = saved[a.role];
+    }
     const used = atk.map(a => out[a.role]).filter(l => l !== '-');
     return new Set(used).size === used.length ? out : def;
   };
   VB.setLane = function (store, L, ctx, role, lane) {
-    const atk = VB.attackers(L), me = atk.find(a => a.role === role);
+    const atk = VB.attackers(L),
+      me = atk.find(a => a.role === role);
     if (!me || !laneOk(me, lane)) return false;
-    const cur = VB.lanes(store, L, ctx), prev = cur[role];
+    const cur = VB.lanes(store, L, ctx),
+      prev = cur[role];
     if (lane !== '-') for (const a of atk) if (a.role !== role && cur[a.role] === lane) cur[a.role] = prev;
     cur[role] = lane;
     store.lanes[L.step + ctx] = cur;
     return true;
   };
-  VB.resetLanes = function (store, L, ctx) { delete store.lanes[L.step + ctx]; };
+  VB.resetLanes = function (store, L, ctx) {
+    delete store.lanes[L.step + ctx];
+  };
 
   /* ---------- rally scripts ---------- */
   // view: { step, weServe, scenario: 'start' | 'attack' | 'free', side: 'R' | 'C' | 'L', setTo: role, passer: courtId }
@@ -155,30 +227,42 @@ export default function (VB) {
   // and the ball's position at each stage.
   VB.buildScript = function (store, view) {
     const set = store.set;
-    const step = VB.normStep(view.step || 0), weServe = !!view.weServe;
+    const step = VB.normStep(view.step || 0),
+      weServe = !!view.weServe;
     const scenario = view.scenario === 'attack' || view.scenario === 'free' ? view.scenario : 'start';
     const side = view.side === 'C' || view.side === 'L' ? view.side : 'R';
     const L = VB.lineup(step, weServe, set);
     const slots = VB.slots(L, set);
     const A = key => VB.anchor(store, key);
-    const put = (o, cid, p, key) => { o[cid] = { p: r2(p), key: key || null }; };
+    const put = (o, cid, p, key) => {
+      o[cid] = { p: r2(p), key: key || null };
+    };
     const ctx = scenario === 'start' ? 'r' : 't';
     const lanes = VB.lanes(store, L, ctx);
     const atk = VB.attackers(L);
     const laneOf = {};
-    atk.forEach(a => { if (lanes[a.role] !== '-') laneOf[a.id] = lanes[a.role]; });
+    atk.forEach(a => {
+      if (lanes[a.role] !== '-') laneOf[a.id] = lanes[a.role];
+    });
     const hasAttack = !(scenario === 'start' && weServe);
-    let hitterRole = null, hitter = null, lane = null;
+    let hitterRole = null,
+      hitter = null,
+      lane = null;
     if (hasAttack) {
       hitterRole = lanes[view.setTo] && lanes[view.setTo] !== '-' ? view.setTo : 'OH';
       hitter = atk.find(a => a.role === hitterRole).id;
       lane = lanes[hitterRole];
     }
 
-    const bySlot = prefix => { const o = {}; for (const k of SLOT_KEYS) put(o, slots[k], A(prefix + k), prefix + k); return o; };
+    const bySlot = prefix => {
+      const o = {};
+      for (const k of SLOT_KEYS) put(o, slots[k], A(prefix + k), prefix + k);
+      return o;
+    };
     const moveUp = (p, minY) => [p[0] + (4.5 - p[0]) * 0.12, Math.min(p[1], Math.max(minY, p[1] - 1.0))];
     const setPose = (prev, minY) => {
-      const o = {}, taken = [];
+      const o = {},
+        taken = [];
       for (const c of L.court) {
         if (c === 'S') put(o, c, A('target'), 'target');
         else if (laneOf[c]) put(o, c, A('ap.' + laneOf[c]), 'ap.' + laneOf[c]);
@@ -186,15 +270,18 @@ export default function (VB) {
         taken.push(o[c].p);
       }
       const crowded = p => taken.some(q => dist(q, p) < 0.95);
-      const apart = p => {                        // step away from a hitter's run-up
+      const apart = p => {
+        // step away from a hitter's run-up
         let q = p.slice();
-        for (let i = 0; i < 3; i++) for (const t of taken) {
-          const d = dist(q, t);
-          if (d < 0.95) q = d > 1e-6 ? [t[0] + (q[0] - t[0]) / d * 0.95, t[1] + (q[1] - t[1]) / d * 0.95] : [t[0] + 0.95, t[1]];
-        }
+        for (let i = 0; i < 3; i++)
+          for (const t of taken) {
+            const d = dist(q, t);
+            if (d < 0.95) q = d > 1e-6 ? [t[0] + ((q[0] - t[0]) / d) * 0.95, t[1] + ((q[1] - t[1]) / d) * 0.95] : [t[0] + 0.95, t[1]];
+          }
         return q;
       };
-      for (const c of L.court) {                  // the others close in a little
+      for (const c of L.court) {
+        // the others close in a little
         if (o[c]) continue;
         const up = moveUp(prev[c].p, minY);
         put(o, c, !crowded(up) ? up : !crowded(prev[c].p) ? prev[c].p : apart(up), null);
@@ -202,14 +289,18 @@ export default function (VB) {
       return o;
     };
     const attackPose = prev => {
-      const o = {}, k = 'cov.' + lane + '.';
+      const o = {},
+        k = 'cov.' + lane + '.';
       put(o, hitter, A('hit.' + lane), 'hit.' + lane);
       put(o, 'S', A(k + 'S'), k + 'S');
       const rest = L.court.filter(c => c !== hitter && c !== 'S');
       const open = ['1', '2', '3'];
-      if (L.frontMB !== hitter) { put(o, L.frontMB, A(k + 'M'), k + 'M'); rest.splice(rest.indexOf(L.frontMB), 1); }
-      else open.unshift('M');
-      for (const s of open) {                     // nearest player takes each remaining spot
+      if (L.frontMB !== hitter) {
+        put(o, L.frontMB, A(k + 'M'), k + 'M');
+        rest.splice(rest.indexOf(L.frontMB), 1);
+      } else open.unshift('M');
+      for (const s of open) {
+        // nearest player takes each remaining spot
         const q = A(k + s);
         let best = rest[0];
         for (const c of rest) if (dist(prev[c].p, q) < dist(prev[best].p, q)) best = c;
@@ -221,15 +312,27 @@ export default function (VB) {
     // The ball is drawn at the edge of whoever plays it (net side), so it never hides a puck's label.
     const EDGE = -0.62;
     const near = (p, dy) => [p[0], p[1] + dy];
-    const tgt = () => { const t = A('target'); return [t[0] - 0.5, t[1] - 0.35]; };
-    const tail = prev => {                        // set, attack with coverage, back to base
-      const s = setPose(prev, scenario === 'start' ? 3.6 : 3.8), a = attackPose(s);
+    const tgt = () => {
+      const t = A('target');
+      return [t[0] - 0.5, t[1] - 0.35];
+    };
+    const tail = prev => {
+      // set, attack with coverage, back to base
+      const s = setPose(prev, scenario === 'start' ? 3.6 : 3.8),
+        a = attackPose(s);
       return { poses: [s, a, bySlot('base.')], ball: [tgt(), near(A('hit.' + lane), -0.55), OVER[lane].slice()], arcs: [lane === 'C' ? 0.45 : 1.0, 0.2] };
     };
 
-    let ids, poses, ball, arcs, passer = null, passers = [], digger = null;
+    let ids,
+      poses,
+      ball,
+      arcs,
+      passer = null,
+      passers = [],
+      digger = null;
     if (scenario === 'start') {
-      const wf = VB.whistle(store, step, weServe), w = {};
+      const wf = VB.whistle(store, step, weServe),
+        w = {};
       for (const c of L.court) put(w, c, wf[L.starterOf(c)], 'w');
       if (weServe) {
         ids = ['whistle', 'over'];
@@ -238,7 +341,7 @@ export default function (VB) {
         arcs = [1.0];
       } else {
         passers = VB.passers(store, L);
-        passer = view.passer && view.passer !== 'S' && L.court.includes(view.passer) ? view.passer : (L.liberoIn ? 'L' : L.backOH);
+        passer = view.passer && view.passer !== 'S' && L.court.includes(view.passer) ? view.passer : L.liberoIn ? 'L' : L.backOH;
         const pass = {};
         for (const c of L.court) {
           if (c === 'S') put(pass, c, A('target'), 'target');
@@ -253,14 +356,21 @@ export default function (VB) {
       }
     } else if (scenario === 'attack') {
       const def = bySlot('def' + side + '.');
-      digger = slots[side === 'R' ? 'BL' : 'BM'];           // cross-court or deep middle, never the setter
+      digger = slots[side === 'R' ? 'BL' : 'BM']; // cross-court or deep middle, never the setter
       const t = tail(def);
       ids = ['base', 'block', 'dig', 'set', 'attack', 'over'];
       poses = [bySlot('base.'), def, bySlot('def' + side + '.')].concat(t.poses);
       ball = [THEIR_SET.slice(), THEIR_HIT[side].slice(), near(def[digger].p, EDGE)].concat(t.ball);
       arcs = [side === 'C' ? 0.4 : 0.9, 0.15, 0.9].concat(t.arcs);
     } else {
-      const free = () => { const o = {}; for (const k of SLOT_KEYS) { if (slots[k] === 'S') put(o, 'S', A('target'), 'target'); else put(o, slots[k], A('free.' + k), 'free.' + k); } return o; };
+      const free = () => {
+        const o = {};
+        for (const k of SLOT_KEYS) {
+          if (slots[k] === 'S') put(o, 'S', A('target'), 'target');
+          else put(o, slots[k], A('free.' + k), 'free.' + k);
+        }
+        return o;
+      };
       const f = free();
       passer = L.liberoIn ? 'L' : L.backOH;
       const t = tail(f);
@@ -272,11 +382,25 @@ export default function (VB) {
     const bench = {};
     for (const id of L.bench) bench[id] = VB.BENCH.slice();
     return {
-      L, scenario, side, ctx, slots, lanes,
+      L,
+      scenario,
+      side,
+      ctx,
+      slots,
+      lanes,
       mode: VB.overlapMode(weServe, set.serveMode),
       checkStage: scenario === 'start' ? 0 : -1,
-      stages: ids.map(id => ({ id })), poses, ball, arcs,
-      hitter, hitterRole, lane, passer, passers, digger, bench
+      stages: ids.map(id => ({ id })),
+      poses,
+      ball,
+      arcs,
+      hitter,
+      hitterRole,
+      lane,
+      passer,
+      passers,
+      digger,
+      bench
     };
   };
-};
+}

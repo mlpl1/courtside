@@ -8,6 +8,6 @@ export const court = {
   aria: {
     rotations: 'Rotation',
     rotation: 'Rotation {rot}: {server} serves',
-    court: 'Half court seen from above, net at the top',
-  },
+    court: 'Half court seen from above, net at the top'
+  }
 };

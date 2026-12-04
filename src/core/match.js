@@ -1,13 +1,17 @@
 export default function (VB) {
-  'use strict';
-
   /* ---------- score, serve and rotation (rule 7.6) ---------- */
   VB.newMatch = function (o) {
     o = o || {};
     return {
-      step: VB.normStep(o.step || 0), weServe: o.weServe !== false,
-      us: 0, them: 0, target: o.target === 15 ? 15 : 25,
-      sets: { us: 0, them: 0 }, n: 0, log: [], hist: []
+      step: VB.normStep(o.step || 0),
+      weServe: o.weServe !== false,
+      us: 0,
+      them: 0,
+      target: o.target === 15 ? 15 : 25,
+      sets: { us: 0, them: 0 },
+      n: 0,
+      log: [],
+      hist: []
     };
   };
 
@@ -25,7 +29,11 @@ export default function (VB) {
     if (weWin) {
       m.us++;
       if (m.weServe) code = 'point';
-      else { code = 'sideout'; m.step = (m.step + 1) % 6; m.weServe = true; }
+      else {
+        code = 'sideout';
+        m.step = (m.step + 1) % 6;
+        m.weServe = true;
+      }
     } else {
       m.them++;
       code = m.weServe ? 'lost' : 'their';
@@ -35,15 +43,31 @@ export default function (VB) {
     const after = VB.lineup(m.step, m.weServe, set);
     const came = after.court.filter(c => !before.court.includes(c));
     const entry = {
-      n: m.n, us: m.us, them: m.them, code, step: m.step, rot: after.zones.S, server: after.server,
-      libero: came.length ? (came[0] === 'L' ? 'in' : 'out') : null,      // libero replacement before the next serve
+      n: m.n,
+      us: m.us,
+      them: m.them,
+      code,
+      step: m.step,
+      rot: after.zones.S,
+      server: after.server,
+      libero: came.length ? (came[0] === 'L' ? 'in' : 'out') : null, // libero replacement before the next serve
       libFor: after.liberoFor
     };
     m.log.push(entry);
     if (VB.setOver(m)) {
       const won = m.us > m.them;
       m.sets[won ? 'us' : 'them']++;
-      m.log.push({ n: m.n, us: m.us, them: m.them, code: won ? 'setwon' : 'setlost', step: m.step, rot: entry.rot, server: entry.server, libero: null, libFor: entry.libFor });
+      m.log.push({
+        n: m.n,
+        us: m.us,
+        them: m.them,
+        code: won ? 'setwon' : 'setlost',
+        step: m.step,
+        rot: entry.rot,
+        server: entry.server,
+        libero: null,
+        libFor: entry.libFor
+      });
     }
     return entry;
   };
@@ -52,14 +76,25 @@ export default function (VB) {
     const raw = m.hist.pop();
     if (!raw) return false;
     const s = JSON.parse(raw);
-    m.step = s.step; m.weServe = s.weServe; m.us = s.us; m.them = s.them; m.sets = s.sets; m.n = s.n;
+    m.step = s.step;
+    m.weServe = s.weServe;
+    m.us = s.us;
+    m.them = s.them;
+    m.sets = s.sets;
+    m.n = s.n;
     m.log.length = s.logLen;
     return true;
   };
 
   VB.newSet = function (m, o) {
     o = o || {};
-    m.step = VB.normStep(o.step || 0); m.weServe = o.weServe !== false; m.target = o.target === 15 ? 15 : 25;
-    m.us = 0; m.them = 0; m.n = 0; m.log = []; m.hist = [];
+    m.step = VB.normStep(o.step || 0);
+    m.weServe = o.weServe !== false;
+    m.target = o.target === 15 ? 15 : 25;
+    m.us = 0;
+    m.them = 0;
+    m.n = 0;
+    m.log = [];
+    m.hist = [];
   };
-};
+}

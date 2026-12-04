@@ -12,8 +12,8 @@ export default defineConfig({
     outDir: '../../dist',
     emptyOutDir: true,
     target: ['es2020', 'safari14'],
-    modulePreload: { polyfill: false },          // the polyfill calls fetch()
-    cssMinify: false,                             // keeps the theme media queries readable (the build tests match them)
+    modulePreload: { polyfill: false }, // the polyfill calls fetch()
+    cssMinify: false, // keeps the theme media queries readable (the build tests match them)
     assetsInlineLimit: 1024 * 1024
   }
 });

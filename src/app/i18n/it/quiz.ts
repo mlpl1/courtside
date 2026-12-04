@@ -16,5 +16,5 @@ export const quiz: Catalog['quiz'] = {
   ok: 'Giusto, a {dist} m dal posto di squadra.',
   far: 'Regolare, ma il posto di squadra è a {dist} m. È il cerchio tratteggiato.',
   fault: 'Fallo di posizione.',
-  score: p => plural('it', p.right, { one: '{right} giusta su {total}', other: '{right} giuste su {total}' }, p),
+  score: p => plural('it', p.right, { one: '{right} giusta su {total}', other: '{right} giuste su {total}' }, p)
 };

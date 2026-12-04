@@ -15,7 +15,8 @@ test('step 0 is the starting order', () => {
 test('each step moves every player one zone clockwise', () => {
   const next = { 2: 1, 1: 6, 6: 5, 5: 4, 4: 3, 3: 2 };
   for (const s of STEPS) {
-    const a = VB.zonesAt(s), b = VB.zonesAt(s + 1);
+    const a = VB.zonesAt(s),
+      b = VB.zonesAt(s + 1);
     for (const id in a) assert.equal(b[id], next[a[id]], `${id} from step ${s}`);
   }
 });
@@ -26,72 +27,85 @@ test('six rotations return to the start', () => {
 });
 
 test('rotations are named by the setter zone: 1, 6, 5, 4, 3, 2', () => {
-  assert.deepEqual(STEPS.map(s => VB.zonesAt(s).S), [1, 6, 5, 4, 3, 2]);
+  assert.deepEqual(
+    STEPS.map(s => VB.zonesAt(s).S),
+    [1, 6, 5, 4, 3, 2]
+  );
   assert.deepEqual(VB.ROT_ZONES, [1, 6, 5, 4, 3, 2]);
 });
 
 test('the serving order is S, OH1, MB1, OPP, OH2, MB2', () => {
-  assert.deepEqual(STEPS.map(s => VB.lineup(s, true, SET).server), ['S', 'OH1', 'MB1', 'OPP', 'OH2', 'MB2']);
+  assert.deepEqual(
+    STEPS.map(s => VB.lineup(s, true, SET).server),
+    ['S', 'OH1', 'MB1', 'OPP', 'OH2', 'MB2']
+  );
 });
 
 test('six distinct players are on court in every rotation', () => {
-  for (const s of STEPS) for (const w of BOTH) {
-    const L = VB.lineup(s, w, SET);
-    assert.equal(L.court.length, 6);
-    assert.equal(new Set(L.court).size, 6);
-    assert.deepEqual(Object.keys(L.byZone).map(Number).sort(), [1, 2, 3, 4, 5, 6]);
-  }
+  for (const s of STEPS)
+    for (const w of BOTH) {
+      const L = VB.lineup(s, w, SET);
+      assert.equal(L.court.length, 6);
+      assert.equal(new Set(L.court).size, 6);
+      assert.deepEqual(Object.keys(L.byZone).map(Number).sort(), [1, 2, 3, 4, 5, 6]);
+    }
 });
 
 test('house rule: the libero is in for the back-row middle, except while that middle serves', () => {
-  for (const s of STEPS) for (const w of BOTH) {
-    const L = VB.lineup(s, w, SET);
-    const backMB = ['MB1', 'MB2'].find(id => [1, 5, 6].includes(L.zones[id]));
-    assert.equal(L.backMB, backMB);
-    if (w && L.zones[backMB] === 1) {
-      assert.equal(L.mbServing, true, `S${L.zones.S} serve`);
-      assert.equal(L.liberoIn, false);
-      assert.equal(L.liberoFor, null);
-      assert.ok(L.court.includes(backMB));
-      assert.deepEqual(L.bench, ['L']);
-    } else {
-      assert.equal(L.mbServing, false);
-      assert.equal(L.liberoIn, true);
-      assert.equal(L.liberoFor, backMB);
-      assert.ok(!L.court.includes(backMB));
-      assert.ok(L.court.includes('L'));
-      assert.deepEqual(L.bench, [backMB]);
-      assert.equal(L.zoneOf('L'), L.zones[backMB]);
+  for (const s of STEPS)
+    for (const w of BOTH) {
+      const L = VB.lineup(s, w, SET);
+      const backMB = ['MB1', 'MB2'].find(id => [1, 5, 6].includes(L.zones[id]));
+      assert.equal(L.backMB, backMB);
+      if (w && L.zones[backMB] === 1) {
+        assert.equal(L.mbServing, true, `S${L.zones.S} serve`);
+        assert.equal(L.liberoIn, false);
+        assert.equal(L.liberoFor, null);
+        assert.ok(L.court.includes(backMB));
+        assert.deepEqual(L.bench, ['L']);
+      } else {
+        assert.equal(L.mbServing, false);
+        assert.equal(L.liberoIn, true);
+        assert.equal(L.liberoFor, backMB);
+        assert.ok(!L.court.includes(backMB));
+        assert.ok(L.court.includes('L'));
+        assert.deepEqual(L.bench, [backMB]);
+        assert.equal(L.zoneOf('L'), L.zones[backMB]);
+      }
     }
-  }
 });
 
 test('the libero never stands in a front-row zone and never serves', () => {
-  for (const s of STEPS) for (const w of BOTH) {
-    const L = VB.lineup(s, w, SET);
-    if (!L.liberoIn) continue;
-    assert.ok([1, 5, 6].includes(L.zoneOf('L')));
-    if (w) assert.notEqual(L.byZone[1], 'L');
-  }
+  for (const s of STEPS)
+    for (const w of BOTH) {
+      const L = VB.lineup(s, w, SET);
+      if (!L.liberoIn) continue;
+      assert.ok([1, 5, 6].includes(L.zoneOf('L')));
+      if (w) assert.notEqual(L.byZone[1], 'L');
+    }
 });
 
 test('a middle serves only in S5 and S2', () => {
   const serving = STEPS.filter(s => VB.lineup(s, true, SET).mbServing).map(s => VB.zonesAt(s).S);
   assert.deepEqual(serving, [5, 2]);
-  assert.equal(STEPS.some(s => VB.lineup(s, false, SET).mbServing), false);
+  assert.equal(
+    STEPS.some(s => VB.lineup(s, false, SET).mbServing),
+    false
+  );
 });
 
 test('with the libero switched off both middles stay on court and nobody is benched', () => {
-  for (const s of STEPS) for (const w of BOTH) {
-    const L = VB.lineup(s, w, { ...SET, libero: false });
-    assert.equal(L.liberoIn, false);
-    assert.ok(L.court.includes('MB1') && L.court.includes('MB2'));
-    assert.deepEqual(L.bench, []);
-  }
+  for (const s of STEPS)
+    for (const w of BOTH) {
+      const L = VB.lineup(s, w, { ...SET, libero: false });
+      assert.equal(L.liberoIn, false);
+      assert.ok(L.court.includes('MB1') && L.court.includes('MB2'));
+      assert.deepEqual(L.bench, []);
+    }
 });
 
 test('lineup names the role groups used by formations', () => {
-  const L = VB.lineup(3, false, SET);           // S4: S4 OH1-5 MB1-6 OPP-1 OH2-2 MB2-3
+  const L = VB.lineup(3, false, SET); // S4: S4 OH1-5 MB1-6 OPP-1 OH2-2 MB2-3
   assert.equal(L.setterFront, true);
   assert.equal(L.frontOH, 'OH2');
   assert.equal(L.backOH, 'OH1');
@@ -114,16 +128,27 @@ const GRID = { 4: [1.5, 1.5], 3: [4.5, 1.5], 2: [7.5, 1.5], 5: [1.5, 6.5], 6: [4
 function gridPos(L, tweak) {
   const pos = {};
   for (const z in GRID) pos[L.byZone[z]] = GRID[z].slice();
-  for (const z in (tweak || {})) pos[L.byZone[z]] = tweak[z].slice();
+  for (const z in tweak || {}) pos[L.byZone[z]] = tweak[z].slice();
   return pos;
 }
 const pairOf = (res, a, b) => res.pairs.find(p => p.a === a && p.b === b);
 
 test('feet constants match the design: foot 0.30 m, stance 0.46 m', () => {
-  assert.equal(VB.FOOT.len, 0.30);
+  assert.equal(VB.FOOT.len, 0.3);
   assert.equal(VB.FOOT.stance, 0.46);
-  assert.deepEqual(VB.COL_PAIRS, [[4, 5], [3, 6], [2, 1]]);
-  assert.deepEqual(VB.ROW_PAIRS, [[4, 3], [3, 2], [4, 2], [5, 6], [6, 1], [5, 1]]);
+  assert.deepEqual(VB.COL_PAIRS, [
+    [4, 5],
+    [3, 6],
+    [2, 1]
+  ]);
+  assert.deepEqual(VB.ROW_PAIRS, [
+    [4, 3],
+    [3, 2],
+    [4, 2],
+    [5, 6],
+    [6, 1],
+    [5, 1]
+  ]);
 });
 
 test('a clear grid has nine clear pairs for the receiving team', () => {
@@ -139,21 +164,21 @@ test('a clear grid has nine clear pairs for the receiving team', () => {
 test('front/back: a back-row player is at fault only when both feet are ahead of the front player (more than a foot length)', () => {
   const L = VB.lineup(0, false, SET);
   const state = backY => pairOf(VB.checkOverlap(L, gridPos(L, { 2: [7.5, 2.0], 1: [7.5, backY] }), 'recv'), 2, 1).state;
-  assert.equal(state(1.69), 'fault');   // d = -0.31
-  assert.equal(state(1.70), 'level');   // d = -0.30: heel level with the front player's toes
-  assert.equal(state(2.00), 'level');   // same line
-  assert.equal(state(2.29), 'level');   // d = 0.29: feet still overlap in depth
-  assert.equal(state(2.30), 'clear');   // d = 0.30
+  assert.equal(state(1.69), 'fault'); // d = -0.31
+  assert.equal(state(1.7), 'level'); // d = -0.30: heel level with the front player's toes
+  assert.equal(state(2.0), 'level'); // same line
+  assert.equal(state(2.29), 'level'); // d = 0.29: feet still overlap in depth
+  assert.equal(state(2.3), 'clear'); // d = 0.30
 });
 
 test('left/right: a player is at fault only when both feet are past the other player (more than a stance width)', () => {
   const L = VB.lineup(0, false, SET);
   const state = leftX => pairOf(VB.checkOverlap(L, gridPos(L, { 4: [leftX, 1.5], 3: [4.5, 1.5] }), 'recv'), 4, 3).state;
-  assert.equal(state(4.97), 'fault');   // d = -0.47
-  assert.equal(state(4.96), 'level');   // d = -0.46
-  assert.equal(state(4.50), 'level');
-  assert.equal(state(4.05), 'level');   // d = 0.45
-  assert.equal(state(4.04), 'clear');   // d = 0.46
+  assert.equal(state(4.97), 'fault'); // d = -0.47
+  assert.equal(state(4.96), 'level'); // d = -0.46
+  assert.equal(state(4.5), 'level');
+  assert.equal(state(4.05), 'level'); // d = 0.45
+  assert.equal(state(4.04), 'clear'); // d = 0.46
 });
 
 test('rule 7.4.3.2 compares a side player with every other player of the row, so 4-2 and 5-1 count', () => {
@@ -167,7 +192,7 @@ test('rule 7.4.3.2 compares a side player with every other player of the row, so
 
 test('the receiving team has no exempt player', () => {
   const L = VB.lineup(0, false, SET);
-  const res = VB.checkOverlap(L, gridPos(L, { 1: [7.5, 0.8] }), 'recv');   // zone 1 well ahead of zone 2
+  const res = VB.checkOverlap(L, gridPos(L, { 1: [7.5, 0.8] }), 'recv'); // zone 1 well ahead of zone 2
   assert.equal(pairOf(res, 2, 1).state, 'fault');
 });
 
@@ -205,7 +230,13 @@ test('overlapMode picks the check from who serves and the serve setting', () => 
 // Deterministic pseudo-random numbers for property tests.
 function rng(seed) {
   let s = seed >>> 0;
-  return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 const inside = (r, p, m = 0) => !!r && p[0] >= r.x0 + m && p[0] <= r.x1 - m && p[1] >= r.y0 + m && p[1] <= r.y1 - m;
 const outside = (r, p, m = 0) => !r || p[0] < r.x0 - m || p[0] > r.x1 + m || p[1] < r.y0 - m || p[1] > r.y1 + m;
@@ -225,8 +256,13 @@ test('the shaded region agrees with the check: clear inside the inner box, level
         const p = [0.3 + rnd() * 8.4, 0.2 + rnd() * 8.6];
         const mine = VB.checkOverlap(L, { ...base, [cid]: p }, 'recv').pairs.filter(q => q.a === z || q.b === z);
         const states = mine.map(q => q.state);
-        if (inside(reg.clear, p, 0.001)) assert.ok(states.every(x => x === 'clear'), `${cid} clear at ${p}`);
-        else if (inside(reg.legal, p, 0.001) && outside(reg.clear, p, 0.001)) assert.ok(!states.includes('fault') && states.includes('level'), `${cid} level at ${p}`);
+        if (inside(reg.clear, p, 0.001))
+          assert.ok(
+            states.every(x => x === 'clear'),
+            `${cid} clear at ${p}`
+          );
+        else if (inside(reg.legal, p, 0.001) && outside(reg.clear, p, 0.001))
+          assert.ok(!states.includes('fault') && states.includes('level'), `${cid} level at ${p}`);
         else if (outside(reg.legal, p, 0.001)) assert.ok(states.includes('fault'), `${cid} fault at ${p}`);
       }
     }
@@ -244,7 +280,7 @@ test('on our serve the server may stand only in the service zone; in free mode t
   const free = VB.legalRegion(L, base, L.byZone[4], 'free');
   assert.equal(free.free, true);
   assert.ok(free.legal.x0 < 0.3 && free.legal.x1 > 8.7 && free.legal.y0 < 0.2 && free.legal.y1 > 8.8);
-  const old = VB.legalRegion(L, base, L.byZone[2], 'old');           // zone 2 is not tied to the exempt server
+  const old = VB.legalRegion(L, base, L.byZone[2], 'old'); // zone 2 is not tied to the exempt server
   assert.ok(old.legal.y1 > 8.8);
 });
 
@@ -263,8 +299,17 @@ test('at the whistle pucks are kept inside the court, and the server behind the 
 
 const mkStore = () => VB.defaultStore();
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-const courtPos = (L, wf) => { const pos = {}; for (const cid of L.court) pos[cid] = wf[L.starterOf(cid)]; return pos; };
-const minGap = pos => { const ids = Object.keys(pos); let m = Infinity; for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) m = Math.min(m, dist(pos[ids[i]], pos[ids[j]])); return m; };
+const courtPos = (L, wf) => {
+  const pos = {};
+  for (const cid of L.court) pos[cid] = wf[L.starterOf(cid)];
+  return pos;
+};
+const minGap = pos => {
+  const ids = Object.keys(pos);
+  let m = Infinity;
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) m = Math.min(m, dist(pos[ids[i]], pos[ids[j]]));
+  return m;
+};
 const inCourt = p => p[0] >= 0.23 && p[0] <= 8.77 && p[1] >= 0.15 && p[1] <= 8.85;
 const inService = p => p[0] >= 0.23 && p[0] <= 8.77 && p[1] >= VB.SERVICE.y0 && p[1] <= VB.SERVICE.y1;
 
@@ -287,7 +332,8 @@ test('all six default receive formations are clear by a wide margin, inside the 
 test('default serving formations: rotation order is clear under the pre-2025 rule, free start stands on the defence spots', () => {
   for (const s of STEPS) {
     for (const mode of ['old', 'order', 'free']) {
-      const store = mkStore(); store.set.serveMode = mode;
+      const store = mkStore();
+      store.set.serveMode = mode;
       const L = VB.lineup(s, true, store.set);
       const pos = courtPos(L, VB.whistle(store, s, true));
       const server = L.byZone[1];
@@ -296,7 +342,10 @@ test('default serving formations: rotation order is clear under the pre-2025 rul
       assert.ok(minGap(pos) >= 0.9, `S${L.zones.S} ${mode} gap`);
       if (mode !== 'free') {
         const res = VB.checkOverlap(L, pos, 'old');
-        assert.ok(res.pairs.every(p => p.state === 'clear' && p.d >= 0.8), `S${L.zones.S} ${mode} order clear`);
+        assert.ok(
+          res.pairs.every(p => p.state === 'clear' && p.d >= 0.8),
+          `S${L.zones.S} ${mode} order clear`
+        );
       } else {
         const slots = VB.slots(L, store.set);
         for (const k in slots) if (slots[k] !== server) assert.deepEqual(pos[slots[k]], VB.anchor(store, 'base.' + k));
@@ -315,7 +364,7 @@ test('the default receive uses four passers: both outsides, the opposite and the
 
 test('whistle formations are saved per rotation and serve/receive, by starter, and clamped', () => {
   const store = mkStore();
-  const L = VB.lineup(3, false, store.set);                 // S4 receive: libero is in for MB1 in zone 6
+  const L = VB.lineup(3, false, store.set); // S4 receive: libero is in for MB1 in zone 6
   VB.setWhistle(store, L, 'L', [4.2, 7.0]);
   VB.setWhistle(store, L, 'OPP', [12, 12]);
   const wf = VB.whistle(store, 3, false);
@@ -333,9 +382,9 @@ test('whistle formations are saved per rotation and serve/receive, by starter, a
 
 test('defence slots: libero zone 5, back-row outside zone 6, setter or opposite zone 1', () => {
   const store = mkStore();
-  let sl = VB.slots(VB.lineup(0, false, store.set), store.set);    // S1: setter back
+  let sl = VB.slots(VB.lineup(0, false, store.set), store.set); // S1: setter back
   assert.deepEqual(sl, { FL: 'OH1', FM: 'MB1', FR: 'OPP', BL: 'L', BM: 'OH2', BR: 'S' });
-  sl = VB.slots(VB.lineup(3, false, store.set), store.set);        // S4: setter front
+  sl = VB.slots(VB.lineup(3, false, store.set), store.set); // S4: setter front
   assert.deepEqual(sl, { FL: 'OH2', FM: 'MB2', FR: 'S', BL: 'L', BM: 'OH1', BR: 'OPP' });
 });
 
@@ -343,37 +392,39 @@ test('house rule in defence: a serving middle takes zone 5 and the back-row outs
   const store = mkStore();
   assert.deepEqual(VB.slots(VB.lineup(2, true, store.set), store.set), { FL: 'OH2', FM: 'MB2', FR: 'OPP', BL: 'MB1', BM: 'OH1', BR: 'S' });
   assert.deepEqual(VB.slots(VB.lineup(5, true, store.set), store.set), { FL: 'OH1', FM: 'MB1', FR: 'S', BL: 'MB2', BM: 'OH2', BR: 'OPP' });
-  store.set.liberoZone = 6;                                        // other teams: libero 6, outside 5
+  store.set.liberoZone = 6; // other teams: libero 6, outside 5
   assert.deepEqual(VB.slots(VB.lineup(0, false, store.set), store.set), { FL: 'OH1', FM: 'MB1', FR: 'OPP', BL: 'OH2', BM: 'L', BR: 'S' });
   assert.deepEqual(VB.slots(VB.lineup(2, true, store.set), store.set), { FL: 'OH2', FM: 'MB2', FR: 'OPP', BL: 'MB1', BM: 'OH1', BR: 'S' });
 });
 
 test('front-row slots never hold a back-row player or the libero', () => {
   const store = mkStore();
-  for (const s of STEPS) for (const w of BOTH) {
-    const L = VB.lineup(s, w, store.set), sl = VB.slots(L, store.set);
-    for (const k of ['FL', 'FM', 'FR']) assert.ok(L.isFront(sl[k]) && sl[k] !== 'L', `S${L.zones.S} ${k} ${sl[k]}`);
-    for (const k of ['BL', 'BM', 'BR']) assert.ok(!L.isFront(sl[k]));
-    assert.equal(new Set(Object.values(sl)).size, 6);
-  }
+  for (const s of STEPS)
+    for (const w of BOTH) {
+      const L = VB.lineup(s, w, store.set),
+        sl = VB.slots(L, store.set);
+      for (const k of ['FL', 'FM', 'FR']) assert.ok(L.isFront(sl[k]) && sl[k] !== 'L', `S${L.zones.S} ${k} ${sl[k]}`);
+      for (const k of ['BL', 'BM', 'BR']) assert.ok(!L.isFront(sl[k]));
+      assert.equal(new Set(Object.values(sl)).size, 6);
+    }
 });
 
 test('default attack lanes: on receive the front-row outside attacks from the side he passes on', () => {
   const store = mkStore();
   const lanes = (s, ctx) => VB.lanes(store, VB.lineup(s, false, store.set), ctx);
-  assert.deepEqual(lanes(0, 'r'), { OH: 'R', MB: 'C', OPP: 'L', OHb: '-' });     // S1
-  assert.deepEqual(lanes(3, 'r'), { OH: 'R', MB: 'C', OPP: 'BR', OHb: '-' });    // S4
-  assert.deepEqual(lanes(1, 'r'), { OH: 'L', MB: 'C', OPP: 'R', OHb: '-' });     // S6
-  assert.deepEqual(lanes(4, 'r'), { OH: 'L', MB: 'C', OPP: 'BR', OHb: '-' });    // S3
-  assert.deepEqual(lanes(5, 'r'), { OH: 'L', MB: 'C', OPP: '-', OHb: '-' });     // S2: the opposite waits far left, too far to attack from zone 1
-  assert.deepEqual(lanes(2, 'r'), { OH: 'L', MB: 'C', OPP: 'R', OHb: '-' });     // S5
+  assert.deepEqual(lanes(0, 'r'), { OH: 'R', MB: 'C', OPP: 'L', OHb: '-' }); // S1
+  assert.deepEqual(lanes(3, 'r'), { OH: 'R', MB: 'C', OPP: 'BR', OHb: '-' }); // S4
+  assert.deepEqual(lanes(1, 'r'), { OH: 'L', MB: 'C', OPP: 'R', OHb: '-' }); // S6
+  assert.deepEqual(lanes(4, 'r'), { OH: 'L', MB: 'C', OPP: 'BR', OHb: '-' }); // S3
+  assert.deepEqual(lanes(5, 'r'), { OH: 'L', MB: 'C', OPP: '-', OHb: '-' }); // S2: the opposite waits far left, too far to attack from zone 1
+  assert.deepEqual(lanes(2, 'r'), { OH: 'L', MB: 'C', OPP: 'R', OHb: '-' }); // S5
   assert.deepEqual(lanes(0, 't'), { OH: 'L', MB: 'C', OPP: 'R', OHb: '-' });
   assert.deepEqual(lanes(3, 't'), { OH: 'L', MB: 'C', OPP: 'BR', OHb: '-' });
 });
 
 test('the default receive lane follows the outside when his whistle spot is moved to the left', () => {
   const store = mkStore();
-  const L = VB.lineup(3, false, store.set);                                      // S4: OH2 front, passes right
+  const L = VB.lineup(3, false, store.set); // S4: OH2 front, passes right
   VB.setWhistle(store, L, 'OH2', [5.6, 5.2]);
   assert.equal(VB.lanes(store, L, 'r').OH, 'R');
   VB.setWhistle(store, L, 'OH2', [4.2, 5.2]);
@@ -386,21 +437,25 @@ test('choosing a lane that a teammate holds swaps the two, per rotation and cont
   assert.equal(VB.setLane(store, L, 'r', 'OH', 'L'), true);
   assert.deepEqual(VB.lanes(store, L, 'r'), { OH: 'L', MB: 'C', OPP: 'R', OHb: '-' });
   assert.deepEqual(VB.lanes(store, L, 't'), { OH: 'L', MB: 'C', OPP: 'R', OHb: '-' });
-  assert.deepEqual(VB.lanes(store, VB.lineup(3, false, store.set), 'r').OH, 'R');   // other rotations untouched
-  assert.equal(VB.setLane(store, L, 'r', 'OH', 'BR'), false);                       // a front-row player has no back-row lane
+  assert.deepEqual(VB.lanes(store, VB.lineup(3, false, store.set), 'r').OH, 'R'); // other rotations untouched
+  assert.equal(VB.setLane(store, L, 'r', 'OH', 'BR'), false); // a front-row player has no back-row lane
   assert.equal(VB.setLane(store, L, 'r', 'OHb', 'BC'), true);
   assert.equal(VB.lanes(store, L, 'r').OHb, 'BC');
   const L4 = VB.lineup(3, false, store.set);
-  assert.equal(VB.setLane(store, L4, 'r', 'OHb', 'BR'), true);                      // takes the opposite's back-row lane
+  assert.equal(VB.setLane(store, L4, 'r', 'OHb', 'BR'), true); // takes the opposite's back-row lane
   assert.deepEqual(VB.lanes(store, L4, 'r'), { OH: 'R', MB: 'C', OPP: '-', OHb: 'BR' });
 });
 
 const VIEWS = [];
-for (const step of STEPS) for (const weServe of BOTH) {
-  VIEWS.push({ step, weServe, scenario: 'start', side: 'R', setTo: 'OH' });
-  for (const side of ['R', 'C', 'L']) for (const setTo of ['OH', 'MB', 'OPP', 'OHb']) VIEWS.push({ step, weServe, scenario: 'attack', side, setTo });
-  for (const setTo of ['OH', 'MB', 'OPP', 'OHb']) { VIEWS.push({ step, weServe, scenario: 'free', side: 'R', setTo }); if (!weServe) VIEWS.push({ step, weServe, scenario: 'start', side: 'R', setTo }); }
-}
+for (const step of STEPS)
+  for (const weServe of BOTH) {
+    VIEWS.push({ step, weServe, scenario: 'start', side: 'R', setTo: 'OH' });
+    for (const side of ['R', 'C', 'L']) for (const setTo of ['OH', 'MB', 'OPP', 'OHb']) VIEWS.push({ step, weServe, scenario: 'attack', side, setTo });
+    for (const setTo of ['OH', 'MB', 'OPP', 'OHb']) {
+      VIEWS.push({ step, weServe, scenario: 'free', side: 'R', setTo });
+      if (!weServe) VIEWS.push({ step, weServe, scenario: 'start', side: 'R', setTo });
+    }
+  }
 const stageIds = sc => sc.stages.map(s => s.id);
 const at = (sc, id) => sc.poses[stageIds(sc).lastIndexOf(id)];
 
@@ -416,7 +471,8 @@ test('every rally script has the expected stages', () => {
 test('every stage of every script places exactly the six players on court, inside the view, without collisions', () => {
   const store = mkStore();
   for (const v of VIEWS) {
-    const sc = VB.buildScript(store, v), tag = JSON.stringify(v);
+    const sc = VB.buildScript(store, v),
+      tag = JSON.stringify(v);
     assert.equal(sc.poses.length, sc.stages.length);
     assert.equal(sc.ball.length, sc.stages.length);
     assert.equal(sc.arcs.length, sc.stages.length - 1);
@@ -438,11 +494,15 @@ test('every stage of every script places exactly the six players on court, insid
 test('scripts end in base defence, with the setter at the target for the set and the hitter on his lane', () => {
   const store = mkStore();
   for (const v of VIEWS) {
-    const sc = VB.buildScript(store, v), tag = JSON.stringify(v);
+    const sc = VB.buildScript(store, v),
+      tag = JSON.stringify(v);
     const slots = VB.slots(sc.L, store.set);
     const last = sc.poses[sc.poses.length - 1];
     for (const k in slots) assert.deepEqual(last[slots[k]].p, VB.anchor(store, 'base.' + k), tag);
-    if (!stageIds(sc).includes('set')) { assert.equal(sc.hitter, null); continue; }
+    if (!stageIds(sc).includes('set')) {
+      assert.equal(sc.hitter, null);
+      continue;
+    }
     assert.deepEqual(at(sc, 'set').S.p, VB.anchor(store, 'target'), tag);
     assert.ok(sc.hitter && sc.hitter !== 'L' && sc.hitter !== 'S', tag);
     assert.deepEqual(at(sc, 'attack')[sc.hitter].p, VB.anchor(store, 'hit.' + sc.lane), tag);
@@ -456,7 +516,9 @@ test('the ball never sits on top of a puck label: it is drawn at the edge of the
   const store = mkStore();
   for (const v of VIEWS) {
     const sc = VB.buildScript(store, v);
-    sc.ball.forEach((b, i) => { for (const cid in sc.poses[i]) assert.ok(dist(b, sc.poses[i][cid].p) >= 0.5, `${JSON.stringify(v)} stage ${sc.stages[i].id} ball on ${cid}`); });
+    sc.ball.forEach((b, i) => {
+      for (const cid in sc.poses[i]) assert.ok(dist(b, sc.poses[i][cid].p) >= 0.5, `${JSON.stringify(v)} stage ${sc.stages[i].id} ball on ${cid}`);
+    });
   }
 });
 
@@ -476,34 +538,43 @@ test('receive: the serve goes to the libero by default, passers hold their whist
   const store = mkStore();
   for (const s of STEPS) {
     const sc = VB.buildScript(store, { step: s, weServe: false, scenario: 'start' });
-    const w = at(sc, 'whistle'), pass = at(sc, 'pass');
+    const w = at(sc, 'whistle'),
+      pass = at(sc, 'pass');
     assert.equal(sc.passer, 'L');
     assert.equal(sc.mode, 'recv');
     assert.equal(sc.checkStage, 0);
-    for (const cid of sc.passers) { assert.deepEqual(pass[cid].p, w[cid].p); assert.equal(pass[cid].key, null); }
+    for (const cid of sc.passers) {
+      assert.deepEqual(pass[cid].p, w[cid].p);
+      assert.equal(pass[cid].key, null);
+    }
     assert.deepEqual(pass.S.p, VB.anchor(store, 'target'));
     assert.ok(dist(sc.ball[1], w.L.p) < 0.75 && sc.ball[1][1] < w.L.p[1] - 0.5, 'the ball arrives in front of the passer, clear of the puck label');
     for (const cid in w) assert.equal(w[cid].key, 'w');
   }
   const short = VB.buildScript(store, { step: 0, weServe: false, scenario: 'start', passer: 'MB1' });
-  assert.equal(short.passer, 'MB1');                                   // a short serve taken by the middle
+  assert.equal(short.passer, 'MB1'); // a short serve taken by the middle
   assert.deepEqual(at(short, 'pass').MB1.p, at(short, 'whistle').MB1.p);
   assert.equal(VB.buildScript(store, { step: 0, weServe: false, scenario: 'start', passer: 'S' }).passer, 'L');
 });
 
 test('they attack: block and defence by side, a dig that never falls to the setter, then transition', () => {
   const store = mkStore();
-  for (const s of STEPS) for (const w of BOTH) for (const side of ['R', 'C', 'L']) {
-    const sc = VB.buildScript(store, { step: s, weServe: w, scenario: 'attack', side, setTo: 'OH' });
-    const slots = VB.slots(sc.L, store.set);
-    const block = at(sc, 'block');
-    for (const k in slots) { assert.deepEqual(block[slots[k]].p, VB.anchor(store, `def${side}.${k}`)); assert.equal(block[slots[k]].key, `def${side}.${k}`); }
-    assert.notEqual(sc.digger, 'S');
-    assert.ok(!sc.L.isFront(sc.digger));
-    assert.ok(dist(sc.ball[2], at(sc, 'dig')[sc.digger].p) < 0.75);
-    assert.equal(sc.lane, 'L');
-    assert.equal(sc.checkStage, -1);
-  }
+  for (const s of STEPS)
+    for (const w of BOTH)
+      for (const side of ['R', 'C', 'L']) {
+        const sc = VB.buildScript(store, { step: s, weServe: w, scenario: 'attack', side, setTo: 'OH' });
+        const slots = VB.slots(sc.L, store.set);
+        const block = at(sc, 'block');
+        for (const k in slots) {
+          assert.deepEqual(block[slots[k]].p, VB.anchor(store, `def${side}.${k}`));
+          assert.equal(block[slots[k]].key, `def${side}.${k}`);
+        }
+        assert.notEqual(sc.digger, 'S');
+        assert.ok(!sc.L.isFront(sc.digger));
+        assert.ok(dist(sc.ball[2], at(sc, 'dig')[sc.digger].p) < 0.75);
+        assert.equal(sc.lane, 'L');
+        assert.equal(sc.checkStage, -1);
+      }
 });
 
 test('our serve: in free mode nobody but the server moves after the whistle', () => {
@@ -520,13 +591,13 @@ test('our serve: in free mode nobody but the server moves after the whistle', ()
 
 test('house rule in the script: the serving middle defends zone 5 and the libero waits on the bench', () => {
   const store = mkStore();
-  const sc = VB.buildScript(store, { step: 2, weServe: true, scenario: 'start' });       // S5: MB1 serves
+  const sc = VB.buildScript(store, { step: 2, weServe: true, scenario: 'start' }); // S5: MB1 serves
   const over = at(sc, 'over');
   assert.deepEqual(over.MB1.p, VB.anchor(store, 'base.BL'));
   assert.deepEqual(over.OH1.p, VB.anchor(store, 'base.BM'));
   assert.ok(!('L' in over));
   assert.deepEqual(Object.keys(sc.bench), ['L']);
-  const recv = VB.buildScript(store, { step: 2, weServe: false, scenario: 'start' });   // serve lost: libero in for MB1
+  const recv = VB.buildScript(store, { step: 2, weServe: false, scenario: 'start' }); // serve lost: libero in for MB1
   assert.ok('L' in at(recv, 'whistle') && !('MB1' in at(recv, 'whistle')));
   assert.deepEqual(Object.keys(recv.bench), ['MB1']);
 });
@@ -534,11 +605,12 @@ test('house rule in the script: the serving middle defends zone 5 and the libero
 test('a spot dragged after the whistle is saved by role and shows in every rotation', () => {
   const store = mkStore();
   VB.setAnchor(store, 'base.BL', [2.0, 7.2]);
-  for (const s of STEPS) for (const w of BOTH) {
-    const sc = VB.buildScript(store, { step: s, weServe: w, scenario: 'start' });
-    const slots = VB.slots(sc.L, store.set);
-    assert.deepEqual(at(sc, 'over')[slots.BL].p, [2.0, 7.2]);
-  }
+  for (const s of STEPS)
+    for (const w of BOTH) {
+      const sc = VB.buildScript(store, { step: s, weServe: w, scenario: 'start' });
+      const slots = VB.slots(sc.L, store.set);
+      assert.deepEqual(at(sc, 'over')[slots.BL].p, [2.0, 7.2]);
+    }
   VB.resetAnchors(store, 'base.');
   assert.deepEqual(VB.anchor(store, 'base.BL'), VB.ANCHORS['base.BL']);
 });
@@ -555,8 +627,16 @@ test('the default store is valid, and sanitising it changes nothing', () => {
 
 test('sanitising survives anything storage can hand back', () => {
   const def = VB.defaultStore();
-  for (const junk of [undefined, null, 42, 'text', [], { v: 99 }, { names: 7, set: 'x', wf: [], pat: null, lanes: 3, match: 'no', view: [] },
-    { set: { serveMode: 'nope', liberoZone: 9, libero: 'yes', target: 21 }, match: { step: 17, us: -4, them: 'a', log: 'x', hist: {} } }]) {
+  for (const junk of [
+    undefined,
+    null,
+    42,
+    'text',
+    [],
+    { v: 99 },
+    { names: 7, set: 'x', wf: [], pat: null, lanes: 3, match: 'no', view: [] },
+    { set: { serveMode: 'nope', liberoZone: 9, libero: 'yes', target: 21 }, match: { step: 17, us: -4, them: 'a', log: 'x', hist: {} } }
+  ]) {
     assert.deepEqual(VB.sanitizeStore(junk), def);
   }
 });
@@ -570,7 +650,17 @@ test('sanitising keeps valid saved data and repairs the rest', () => {
     wf: { '3r': { OH2: [4.2, 5.2], OPP: [99, 99], S: ['a', 1], XX: [1, 1] }, '9r': { S: [1, 1] }, '0sO': { S: [4.0, 2.0] }, bad: 1 },
     pat: { 'base.BL': [2, 7.2], 'hit.BR': [7.5, 1.0], nope: [1, 1], target: 'x' },
     lanes: { '0r': { OH: 'L', MB: 'C', OPP: 'R', OHb: '-' }, '1r': { OH: 'Q' }, zz: {} },
-    match: { step: 4, weServe: false, us: 7, them: 9, target: 25, sets: { us: 1, them: 0 }, n: 16, log: [{ n: 16, us: 7, them: 9, code: 'their', step: 4, rot: 3, server: 'OH2', libero: null, libFor: 'MB1' }, { code: 'hack' }], hist: [SNAP, '{"step":4}', 5, 'not json'] },
+    match: {
+      step: 4,
+      weServe: false,
+      us: 7,
+      them: 9,
+      target: 25,
+      sets: { us: 1, them: 0 },
+      n: 16,
+      log: [{ n: 16, us: 7, them: 9, code: 'their', step: 4, rot: 3, server: 'OH2', libero: null, libFor: 'MB1' }, { code: 'hack' }],
+      hist: [SNAP, '{"step":4}', 5, 'not json']
+    },
     view: { scenario: 'attack', side: 'L', setTo: 'MB', passer: 'OH1' }
   });
   assert.equal(s.lang, 'it');
@@ -582,14 +672,17 @@ test('sanitising keeps valid saved data and repairs the rest', () => {
   assert.equal(s.match.step, 4);
   assert.equal(s.match.us, 7);
   assert.equal(s.match.log.length, 1);
-  assert.deepEqual(s.match.hist, [SNAP]);                          // only complete snapshots are kept, so undo cannot corrupt the score
+  assert.deepEqual(s.match.hist, [SNAP]); // only complete snapshots are kept, so undo cannot corrupt the score
   assert.deepEqual(s.view, { scenario: 'attack', side: 'L', setTo: 'MB', passer: 'OH1' });
 });
 
 function randomSetup(rnd) {
   const store = VB.defaultStore();
-  const pool = ['Marta', 'Gió', 'Łukasz', 'O\'Neil', '<b>x</b>', '🏐Ale', 'Anna-Maria', 'Zoë', '李', ''];
-  for (const id of VB.IDS) { const n = pool[Math.floor(rnd() * pool.length)]; if (n) store.names[id] = n; }
+  const pool = ['Marta', 'Gió', 'Łukasz', "O'Neil", '<b>x</b>', '🏐Ale', 'Anna-Maria', 'Zoë', '李', ''];
+  for (const id of VB.IDS) {
+    const n = pool[Math.floor(rnd() * pool.length)];
+    if (n) store.names[id] = n;
+  }
   store.set.serveMode = ['free', 'order', 'old'][Math.floor(rnd() * 3)];
   store.set.liberoZone = rnd() < 0.5 ? 5 : 6;
   store.set.libero = rnd() < 0.8;
@@ -605,7 +698,13 @@ function randomSetup(rnd) {
   }
   return store;
 }
-const setupOf = s => ({ names: s.names, set: { serveMode: s.set.serveMode, liberoZone: s.set.liberoZone, libero: s.set.libero }, wf: s.wf, pat: s.pat, lanes: s.lanes });
+const setupOf = s => ({
+  names: s.names,
+  set: { serveMode: s.set.serveMode, liberoZone: s.set.liberoZone, libero: s.set.libero },
+  wf: s.wf,
+  pat: s.pat,
+  lanes: s.lanes
+});
 
 test('a setup code is letters and digits only and round-trips names, settings, formations, spots and lanes', () => {
   const rnd = rng(7);
@@ -617,10 +716,12 @@ test('a setup code is letters and digits only and round-trips names, settings, f
     assert.equal(res.ok, true, res.error);
     assert.deepEqual(res.setup, setupOf(store));
     const target = VB.defaultStore();
-    target.match.us = 5; target.lang = 'it'; target.set.lines = false;
+    target.match.us = 5;
+    target.lang = 'it';
+    target.set.lines = false;
     VB.applySetup(target, res.setup);
     assert.deepEqual(setupOf(target), setupOf(store));
-    assert.equal(target.match.us, 5);          // score, language and view settings stay with the receiver
+    assert.equal(target.match.us, 5); // score, language and view settings stay with the receiver
     assert.equal(target.lang, 'it');
     assert.equal(target.set.lines, false);
   }
@@ -658,7 +759,9 @@ test('damaged, truncated or foreign codes are refused and say why', () => {
 });
 
 test('quiz questions always ask about a player who is on court', () => {
-  const rnd = rng(3), store = VB.defaultStore(), seen = new Set();
+  const rnd = rng(3),
+    store = VB.defaultStore(),
+    seen = new Set();
   for (let i = 0; i < 300; i++) {
     const q = VB.quizQuestion(store, rnd, 'any');
     const L = VB.lineup(q.step, q.weServe, store.set);
@@ -677,16 +780,16 @@ test('quiz questions always ask about a player who is on court', () => {
 
 test('a quiz answer is right when it is legal and within a metre of the saved spot', () => {
   const store = VB.defaultStore();
-  const q = { step: 0, weServe: false, id: 'S' };                 // S1 receive: setter at [8.5, 5.9] behind OH1 [7.7, 5.0]
+  const q = { step: 0, weServe: false, id: 'S' }; // S1 receive: setter at [8.5, 5.9] behind OH1 [7.7, 5.0]
   let r = VB.quizCheck(store, q, [8.5, 5.9]);
   assert.deepEqual([r.ok, r.legal, r.state, r.dist], [true, true, 'clear', 0]);
   assert.deepEqual(r.target, [8.5, 5.9]);
   r = VB.quizCheck(store, q, [8.5, 6.8]);
   assert.deepEqual([r.ok, r.legal, r.dist], [true, true, 0.9]);
   r = VB.quizCheck(store, q, [8.0, 7.6]);
-  assert.deepEqual([r.ok, r.legal], [false, true]);                // legal, but not where the team puts her
+  assert.deepEqual([r.ok, r.legal], [false, true]); // legal, but not where the team puts her
   r = VB.quizCheck(store, q, [8.4, 4.2]);
-  assert.deepEqual([r.ok, r.legal, r.state], [false, false, 'fault']);   // ahead of the front-row player of her column
+  assert.deepEqual([r.ok, r.legal, r.state], [false, false, 'fault']); // ahead of the front-row player of her column
   assert.equal(r.faults.length, 1);
   assert.deepEqual([r.faults[0].a, r.faults[0].b], [2, 1]);
   r = VB.quizCheck(store, q, [8.3, 5.1]);
@@ -695,11 +798,10 @@ test('a quiz answer is right when it is legal and within a metre of the saved sp
 
 test('quiz on our serve under the 2025-28 rule: only the distance counts', () => {
   const store = VB.defaultStore();
-  const q = { step: 0, weServe: true, id: 'OH1' };                // free start: OH1 on base.FL
+  const q = { step: 0, weServe: true, id: 'OH1' }; // free start: OH1 on base.FL
   const spot = VB.anchor(store, 'base.FL');
   let r = VB.quizCheck(store, q, spot);
   assert.deepEqual([r.ok, r.legal, r.state, r.dist], [true, true, null, 0]);
   r = VB.quizCheck(store, q, [7.8, 0.9]);
   assert.deepEqual([r.ok, r.legal, r.state], [false, true, null]);
 });
-

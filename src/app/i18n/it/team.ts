@@ -12,7 +12,7 @@ export const team: Catalog['team'] = {
     title: 'Quando battiamo',
     free: 'Liberi: si parte dai posti di difesa',
     order: 'Liberi: si parte in ordine di rotazione, poi si cambia',
-    old: "Regola pre-2025: l'ordine di rotazione è controllato",
+    old: "Regola pre-2025: l'ordine di rotazione è controllato"
   },
   share: "Condividi l'impostazione",
   shareText: 'Questo codice contiene nomi, impostazioni, formazioni, posti e corsie. Incollalo nella chat di squadra.',
@@ -31,8 +31,8 @@ export const team: Catalog['team'] = {
   error: {
     format: 'Questo non è un codice di impostazione.',
     version: 'Questo codice viene da una lavagna più recente. Apri quella lavagna per usarlo.',
-    damaged: "Il codice è incompleto o danneggiato. Copialo di nuovo dall'inizio.",
+    damaged: "Il codice è incompleto o danneggiato. Copialo di nuovo dall'inizio."
   },
   fromLink: { found: "Questo link contiene un'impostazione di squadra.", load: 'Caricala', ignore: 'Ignora' },
-  storeOff: 'Questo browser non conserva i dati di questa pagina. Usa il codice di impostazione per salvare il lavoro.',
+  storeOff: 'Questo browser non conserva i dati di questa pagina. Usa il codice di impostazione per salvare il lavoro.'
 };

@@ -15,5 +15,5 @@ export const quiz = {
   ok: "Right, {dist} m from the team's spot.",
   far: "Legal, but the team's spot is {dist} m away. It is the dashed circle.",
   fault: 'Positional fault.',
-  score: (p: { right: number; total: number }) => plural('en', p.right, { one: '{right} right out of {total}', other: '{right} right out of {total}' }, p),
+  score: (p: { right: number; total: number }) => plural('en', p.right, { one: '{right} right out of {total}', other: '{right} right out of {total}' }, p)
 };

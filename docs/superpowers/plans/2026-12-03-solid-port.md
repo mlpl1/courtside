@@ -89,11 +89,13 @@ npm scripts (final names, introduced in Tasks 2–3):
 ### Task 1: Browser-suite baseline on this machine
 
 **Files:**
+
 - Modify: `test/render.mjs` (header, `open()`, the section blocks, the end of the file) and add three checks
 - Create: `test/diff-results.mjs`, `test/fixtures/legacy-store.json`, `docs/superpowers/port-notes.md`
 - Modify: `package.json` (devDependency `playwright@1.65.2`)
 
 **Interfaces:**
+
 - Produces: `PAGE=<path> LABEL=<name> node test/render.mjs [section]` → screenshots in `shots/<LABEL>/`, results in `shots/<LABEL>/results.json` as `[{ name, ok, detail }]`. Defaults: `PAGE=dist/index.html`, `LABEL=legacy`. `CHROME_PATH` env overrides the browser executable; default is Playwright's bundled Chromium.
 - Produces: `node test/diff-results.mjs <old.json> <new.json>` prints `NEW FAILURE <name>` for each check that passes in old and fails or is missing in new, then exits 1 if there are any, else prints `no new failures` and exits 0.
 
@@ -112,6 +114,7 @@ npm scripts (final names, introduced in Tasks 2–3):
 ### Task 2: Core as ES modules
 
 **Files:**
+
 - Modify: `src/core/{rules,play,match,setup,i18n}.js` line 1 → `export default function (VB) {`
 - Modify: `src/core.js` → ES module: static imports in the order `rules, play, match, setup, i18n`; `VB.PARTS = [...]`; `export default VB`
 - Rename: `build.js` → `build-legacy.cjs`, which turns each part's leading `export default function` into `module.exports = function` before wrapping (one `.replace(/^export default /m, 'module.exports = ')`)
@@ -128,11 +131,13 @@ npm scripts (final names, introduced in Tasks 2–3):
 ### Task 3: Vite + Solid single-file toolchain
 
 **Files:**
+
 - Modify: `package.json`: devDependencies `vite@^8.4.1`, `@solidjs/vite-plugin@3.0.1`, `@babel/core`, `@solidjs/babel-plugin@^2`, `vite-plugin-singlefile@2.3.4`; dependencies `solid-js@2.0.4`, `@solidjs/web@2.0.4`; script `build`. Check the plugin's README for its default export and options before writing the config.
 - Create: `vite.config.js`, `src/app/index.html`, `src/app/fonts.css`, `src/app/main.jsx` (imports `VB` from `../core.js` and renders `<div class="app" id="app"><h1 id="appTitle">{VB.t('en', 'title')}</h1></div>` for now, so the bundle includes the core and passes the `js.length > 20000` check)
 - Modify: `test/build.test.js` → run the three existing tests once per build (`dist/index.html` from `build:legacy`, `dist/solid/index.html` from `build`)
 
 **Interfaces:**
+
 - Produces: `npm run build` → `dist/solid/index.html`. `vite.config.js` settings: `root: 'src/app'`, `build.outDir: '../../dist/solid'`, `emptyOutDir: true`, `build.target: ['es2020', 'safari14']`, `build.modulePreload: { polyfill: false }` (the polyfill contains `fetch(`), `build.cssMinify: false`, plugins `[solid(), viteSingleFile()]`.
 
 - [ ] **Step 1:** Make `build.test.js` loop over both builds. Change the mechanics: find the script with `/<script\b[^>]*>([\s\S]*)<\/script>/`, and check validity by writing it to a temporary `.mjs` file and running `node --check` on it, instead of `new Function`. Run `npm test`. Expected: the `dist/solid` cases FAIL (no build yet).
@@ -143,9 +148,11 @@ npm scripts (final names, introduced in Tasks 2–3):
 ### Task 4: State layer
 
 **Files:**
+
 - Create: `src/app/state.js`, `src/app/text.js`, `src/app/uiState.js`, `test/state.test.js`
 
 **Interfaces:**
+
 - Produces (`state.js`):
   - `store`: Solid store proxy, shape `VB.defaultStore()`
   - `mutate(fn: (draft) => T): T`, which runs `flush(() => setStore(d => { r = fn(d); }))` and returns `r`. It never lets `fn`'s result reach the setter, and the new state can be read as soon as it returns.
@@ -170,10 +177,12 @@ npm scripts (final names, introduced in Tasks 2–3):
 ### Task 5: App shell and static court
 
 **Files:**
+
 - Create: `src/app/App.jsx`, `src/app/court/Court.jsx`, `src/app/court/geometry.js`, `src/app/hash.js`
 - Modify: `src/app/main.jsx` (boot as in `src/ui/50-boot.js`: hot hooks, `loadStore`, render, `checkHash`, `pagehide`/`visibilitychange` → `saveNow`, the "store.off" toast)
 
 **Interfaces:**
+
 - Consumes: Task 4 modules.
 - Produces: `App` renders the full `#app` tree of `src/index.template.html` with the same ids, classes and nesting. Elements that later tasks fill in render as empty placeholders with their final ids.
 - Produces: `Court` props `{ onReady(refs) }`. `refs = { svg, layers: {region, lines, routes, ghost, pucks, ball}, nodes: {[id]: {g, ring, shadow, disc, footL, footR, label, name, zb, zt}}, ballG, ballShadow, courtText: {them, zone, bench} }`. The static drawing and attributes are as in `buildCourt` in `src/ui/10-court.js`. Puck code, name, zone text and `aria-label` are reactive JSX. Zone text and the bench label read `script()` from Task 6, so until then they render empty.
@@ -187,10 +196,12 @@ npm scripts (final names, introduced in Tasks 2–3):
 ### Task 6: Engine and per-frame drawing
 
 **Files:**
+
 - Create: `src/app/engine.js`, `src/app/court/draw.js`
 - Modify: `src/app/court/Court.jsx` (start the engine in `onSettled`; `ResizeObserver` + `resize` → `applyScale`)
 
 **Interfaces:**
+
 - Consumes: `refs` and `applyScale` (Task 5), `store`/`mutate` (Task 4).
 - Produces (`engine.js`), with behaviour and constants as in `src/ui/20-engine.js`:
   - signals: `script()` (the current `VB.buildScript` result), `stage()` (rounded stage index), `playing()`, `info()` (`{state, badge, title, text}` with an equality check on all four fields), `version()`
@@ -205,9 +216,11 @@ npm scripts (final names, introduced in Tasks 2–3):
 ### Task 7: Dragging
 
 **Files:**
+
 - Create: `src/app/court/drag.js` (port of `src/ui/30-drag.js`, attached in `Court`'s `onSettled`, removed by the cleanup `onSettled` returns)
 
 **Interfaces:**
+
 - Consumes: `timeline`, `drawn`, `rebuild`, `showHint`, `setPlaying` (Task 6); `mutate` with `VB.setWhistle` / `VB.setAnchor` / `VB.clampWhistle`.
 
 - [ ] **Step 1:** Implement `drag.js`.
@@ -217,10 +230,12 @@ npm scripts (final names, introduced in Tasks 2–3):
 ### Task 8: Controls, transport, verdict, tabs, shortcuts
 
 **Files:**
+
 - Create: `src/app/Transport.jsx`, `src/app/Verdict.jsx`, `src/app/Controls.jsx`, `src/app/Nav.jsx`, `src/app/keyboard.js`
 - Modify: `src/app/App.jsx` (use them)
 
 **Interfaces:**
+
 - Consumes: engine signals and actions (Task 6), `ui`/`setUi`/`isWide` (Task 4).
 - Produces: `recordRally(weWin)`, `undoRally()`, `showSheet(name|null)`, `closeSheet()` in `src/app/actions.js`, with behaviour from the functions of the same names in `src/ui/40-panels.js`. Later sheets use these.
 - Behaviour to port exactly:
@@ -236,13 +251,16 @@ npm scripts (final names, introduced in Tasks 2–3):
 ### Task 9: Sheets frame, Rules and Quiz
 
 **Files:**
+
 - Create: `src/app/sheets/Sheets.jsx` (five sections with the `open` class from `ui.sheet`, `#scrim` logic, the shared bits `SheetHead, Field, Seg, Chips, Btn, Toggle`, each emitting the same markup as `sheetHead`, `field`, `seg`, `chips`, `btn`, `toggle` in `40-panels.js`, including `data-act`/`data-v`/`aria-pressed`), `src/app/sheets/Rules.jsx` (with the feet figure), `src/app/sheets/Quiz.jsx`
 - Modify: `src/app/court/drag.js` only if the quiz tap-to-place path needs it
 
 **Mount policy (decided):** the five `<section>` elements are always in the DOM. Inside them, only the **last opened** sheet's content is mounted (`shownSheet()` = last non-null `ui.sheet`). So a closing sheet keeps its content while it slides away, and closed sheets do no work, which means no share-code recompute while dragging. Legacy keeps stale HTML in every sheet opened before; no check depends on that.
+
 - `shownSheet` is a `createMemo` that keeps the previous name when `ui.sheet` becomes `null` (Claude's call, since Michele was unsure).
 
 **Interfaces:**
+
 - Consumes: `actions.js` (Task 8), `VB.quizQuestion`, `VB.quizCheck`.
 - Produces: `quizNext()`, `quizCheck()`, `leaveQuiz()` in `actions.js`.
 
@@ -253,9 +271,11 @@ npm scripts (final names, introduced in Tasks 2–3):
 ### Task 10: Score and Rally sheets
 
 **Files:**
+
 - Create: `src/app/sheets/Score.jsx`, `src/app/sheets/Rally.jsx`
 
 **Interfaces:**
+
 - Consumes: `Field/Seg/Chips/Btn/Toggle` (Task 9); `changeScript`, `refreshScript`, `stage`, `script` (Task 6); `armed(name)` two-step confirm (4 s), which goes into `actions.js`.
 - Behaviour to port exactly:
   - every `onSheetClick` case for `side, passer, setTo, lane, lines, resetW, resetP, resetL, nsStep, nsServe, nsTarget, newSet, resetMatch` (`40-panels.js`)
@@ -270,10 +290,12 @@ npm scripts (final names, introduced in Tasks 2–3):
 ### Task 11: Team sheet, sharing and import
 
 **Files:**
+
 - Create: `src/app/sheets/Team.jsx`
 - Modify: `src/app/actions.js` (`copyCode`, `linkCode`, `doImport`, `resetAll`), `src/app/hash.js` (banner load and ignore)
 
 **Behaviour to port exactly:**
+
 - names update the pucks and the share code as you type, using `VB.cleanName`
 - libero toggle and zone, the serve-mode radios
 - copy falls back to selecting the code; link sets `location.hash`
@@ -295,6 +317,7 @@ npm scripts (final names, introduced in Tasks 2–3):
 ### Task 13: Cutover
 
 **Files:**
+
 - Modify: `vite.config.js` (`outDir: '../../dist'`, plus a `closeBundle` hook that copies `dist/index.html` to the repository root `index.html`)
 - Delete: `build-legacy.cjs`, `src/index.template.html`, `src/ui/`, script `build:legacy`
 - Modify: `test/build.test.js` (single build `dist/index.html`), `test/render.mjs` (default `LABEL=board`), `README.md` "Develop" section (`npm run build`, `npm test`, `npm run render`, Playwright note), `docs/superpowers/port-notes.md` (final results)

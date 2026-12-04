@@ -4,7 +4,10 @@ import fs from 'node:fs';
 import VB from '../src/core.js';
 
 // A tiny localStorage for Node; each test swaps in what it needs.
-const memory = () => { const m = new Map(); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; };
+const memory = () => {
+  const m = new Map();
+  return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) };
+};
 globalThis.localStorage = memory();
 const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/legacy-store.json', import.meta.url), 'utf8'));
 const { store, mutate, loadStore, saveNow, storageOk, snapshot } = await import('../src/app/state.ts');
@@ -32,20 +35,32 @@ test('mutate runs core functions unchanged and can be read at once', () => {
 test('saveNow writes vrb3', () => {
   globalThis.localStorage = memory();
   loadStore();
-  mutate(d => { d.names.OPP = 'Lia'; });
+  mutate(d => {
+    d.names.OPP = 'Lia';
+  });
   saveNow();
   assert.deepEqual(JSON.parse(localStorage.getItem('vrb3')), snapshot());
 });
 
 test('storage denied: defaults load and the page knows nothing is kept', () => {
-  globalThis.localStorage = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); }, removeItem() { throw new Error('denied'); } };
+  globalThis.localStorage = {
+    getItem() {
+      throw new Error('denied');
+    },
+    setItem() {
+      throw new Error('denied');
+    },
+    removeItem() {
+      throw new Error('denied');
+    }
+  };
   loadStore();
   assert.equal(storageOk(), false);
   assert.deepEqual(snapshot(), VB.sanitizeStore(null));
 });
 
 test('an import copies the setup: the saved board and the UI state share no objects (#9)', async () => {
-  globalThis.requestAnimationFrame ??= () => 0;                         // the import starts the court animation; Node has no frames
+  globalThis.requestAnimationFrame ??= () => 0; // the import starts the court animation; Node has no frames
   const { doImport } = await import('../src/app/hash.ts');
   const { ui, setUi } = await import('../src/app/uiState.ts');
   const from = VB.sanitizeStore(fixture);
@@ -56,20 +71,37 @@ test('an import copies the setup: the saved board and the UI state share no obje
     globalThis.localStorage = memory();
     loadStore();
     const setup = VB.decodeSetup(code).setup;
-    if (path === 'banner') setUi(u => { u.pending = setup; });
-    else setUi(u => { u.imp.res = { ok: true, setup }; });
-    const shown = path === 'banner' ? ui.pending : ui.imp.res.setup, kept = JSON.stringify(shown);
+    if (path === 'banner')
+      setUi(u => {
+        u.pending = setup;
+      });
+    else
+      setUi(u => {
+        u.imp.res = { ok: true, setup };
+      });
+    const shown = path === 'banner' ? ui.pending : ui.imp.res.setup,
+      kept = JSON.stringify(shown);
     doImport(shown);
     assert.equal(VB.encodeSetup(store), code, path + ': the import loads the setup');
     const counts = VB.setupSummary(store);
     assert.ok(counts.names && counts.formations && counts.spots && counts.lanes, path + ': names, formations, spots and lanes all loaded');
     // a change to the saved board does not reach the UI's copy...
-    mutate(s => { s.names.S = 'Changed'; for (const k of ['wf', 'pat', 'lanes']) for (const key of Object.keys(s[k])) delete s[k][key]; });
+    mutate(s => {
+      s.names.S = 'Changed';
+      for (const k of ['wf', 'pat', 'lanes']) for (const key of Object.keys(s[k])) delete s[k][key];
+    });
     assert.equal(JSON.stringify(shown), kept, path + ': the UI copy is untouched by changes to the saved board');
     // ...and, if the UI kept its copy after the import, a change to it would not reach the saved board
     const saved = JSON.stringify(snapshot());
-    setUi(u => { u.pending = shown; });
-    setUi(u => { const p = u.pending; p.names.OH1 = 'Leak'; for (const k of ['wf', 'pat', 'lanes']) p[k].leak = 1; u.pending = null; });
+    setUi(u => {
+      u.pending = shown;
+    });
+    setUi(u => {
+      const p = u.pending;
+      p.names.OH1 = 'Leak';
+      for (const k of ['wf', 'pat', 'lanes']) p[k].leak = 1;
+      u.pending = null;
+    });
     assert.equal(JSON.stringify(snapshot()), saved, path + ': the saved board is untouched by changes to the UI copy');
   }
 });

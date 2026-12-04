@@ -14,25 +14,105 @@ import { wireDrag } from './drag.ts';
 const ZONES: Record<string, [number, number]> = { 4: [150, 150], 3: [450, 150], 2: [750, 150], 5: [150, 600], 6: [450, 600], 1: [750, 600] };
 
 function Puck(props: { id: Id; node: PuckNodes }) {
-  const id = props.id, role = VB.roleOfId(id).toLowerCase(), n = props.node;
+  const id = props.id,
+    role = VB.roleOfId(id).toLowerCase(),
+    n = props.node;
   const onCourt = () => script().L.court.includes(id);
   return (
-    <g ref={e => { n.g = e; }} class="puck" data-id={id} aria-label={t(`player.role.${id}`)}>
-      <circle ref={e => { n.ring = e; }} class="ring" stroke-width="6" opacity="0" />
-      <circle ref={e => { n.shadow = e; }} class="shadow" cy="6" />
-      <circle ref={e => { n.disc = e; }} class="disc" stroke-width="6" style={`fill:var(--r-${role})`} />
-      <rect ref={e => { n.footL = e; }} class="foot" x="-23" y="-15" width="11" height="30" rx="4" />
-      <rect ref={e => { n.footR = e; }} class="foot" x="12" y="-15" width="11" height="30" rx="4" />
-      <text ref={e => { n.label = e; }} class="code" text-anchor="middle" style={`fill:var(--r-${role}-ink)`}>{code(id)}</text>
-      <text ref={e => { n.name = e; }} class="name" text-anchor="middle">{store.names[id] || ''}</text>
-      <circle ref={e => { n.zb = e; }} class="zb" />
-      <text ref={e => { n.zt = e; }} class="zt" text-anchor="middle">{onCourt() ? script().L.zoneOf(id) : ''}</text>
+    <g
+      ref={e => {
+        n.g = e;
+      }}
+      class="puck"
+      data-id={id}
+      aria-label={t(`player.role.${id}`)}
+    >
+      <circle
+        ref={e => {
+          n.ring = e;
+        }}
+        class="ring"
+        stroke-width="6"
+        opacity="0"
+      />
+      <circle
+        ref={e => {
+          n.shadow = e;
+        }}
+        class="shadow"
+        cy="6"
+      />
+      <circle
+        ref={e => {
+          n.disc = e;
+        }}
+        class="disc"
+        stroke-width="6"
+        style={`fill:var(--r-${role})`}
+      />
+      <rect
+        ref={e => {
+          n.footL = e;
+        }}
+        class="foot"
+        x="-23"
+        y="-15"
+        width="11"
+        height="30"
+        rx="4"
+      />
+      <rect
+        ref={e => {
+          n.footR = e;
+        }}
+        class="foot"
+        x="12"
+        y="-15"
+        width="11"
+        height="30"
+        rx="4"
+      />
+      <text
+        ref={e => {
+          n.label = e;
+        }}
+        class="code"
+        text-anchor="middle"
+        style={`fill:var(--r-${role}-ink)`}
+      >
+        {code(id)}
+      </text>
+      <text
+        ref={e => {
+          n.name = e;
+        }}
+        class="name"
+        text-anchor="middle"
+      >
+        {store.names[id] || ''}
+      </text>
+      <circle
+        ref={e => {
+          n.zb = e;
+        }}
+        class="zb"
+      />
+      <text
+        ref={e => {
+          n.zt = e;
+        }}
+        class="zt"
+        text-anchor="middle"
+      >
+        {onCourt() ? script().L.zoneOf(id) : ''}
+      </text>
     </g>
   );
 }
 
 export default function Court() {
-  const w = (V.x1 - V.x0) * U, h = (V.y1 - V.y0) * U;
+  const w = (V.x1 - V.x0) * U,
+    h = (V.y1 - V.y0) * U;
   const refs = { layers: {}, nodes: {}, courtText: {} } as CourtRefs;
   for (const id of VB.IDS) refs.nodes[id] = {} as PuckNodes;
   let wrap!: HTMLDivElement;
@@ -45,15 +125,38 @@ export default function Court() {
     resize();
     const unwire = wireDrag(refs.svg);
     let ro = null;
-    if (typeof ResizeObserver === 'function') { ro = new ResizeObserver(resize); ro.observe(wrap); }
+    if (typeof ResizeObserver === 'function') {
+      ro = new ResizeObserver(resize);
+      ro.observe(wrap);
+    }
     addEventListener('resize', resize);
     kick();
-    return () => { unwire(); if (ro) ro.disconnect(); removeEventListener('resize', resize); court.refs = null; };
+    return () => {
+      unwire();
+      if (ro) ro.disconnect();
+      removeEventListener('resize', resize);
+      court.refs = null;
+    };
   });
 
   return (
-    <div class="court-wrap" id="courtWrap" ref={e => { wrap = e; }}>
-      <svg ref={e => { refs.svg = e; }} id="court" role="img" preserveAspectRatio="xMidYMid meet" viewBox={`${V.x0 * U} ${V.y0 * U} ${w} ${h}`} aria-label={t('court.aria.court')}>
+    <div
+      class="court-wrap"
+      id="courtWrap"
+      ref={e => {
+        wrap = e;
+      }}
+    >
+      <svg
+        ref={e => {
+          refs.svg = e;
+        }}
+        id="court"
+        role="img"
+        preserveAspectRatio="xMidYMid meet"
+        viewBox={`${V.x0 * U} ${V.y0 * U} ${w} ${h}`}
+        aria-label={t('court.aria.court')}
+      >
         <defs>
           <pattern id="hatch" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect width="8" height="18" class="hatch-fill" />
@@ -63,7 +166,11 @@ export default function Court() {
         <rect x="0" y={V.y0 * U} width="900" height={-V.y0 * U} class="c-opp" />
         <rect x="0" y="0" width="900" height="900" class="c-court" />
         <rect x="0" y="0" width="900" height="300" class="c-front" />
-        {Object.keys(ZONES).map(z => <text x={ZONES[z][0]} y={ZONES[z][1] + 60} text-anchor="middle" font-size="170" class="c-zone">{z}</text>)}
+        {Object.keys(ZONES).map(z => (
+          <text x={ZONES[z][0]} y={ZONES[z][1] + 60} text-anchor="middle" font-size="170" class="c-zone">
+            {z}
+          </text>
+        ))}
         {/* Lines are 5 cm wide and belong to the court (rule 1.3). Attack-line extensions and service-zone marks as in rules 1.3.4 and 1.4.2. */}
         <g {...lines}>
           <rect x="2.5" y="0" width="895" height="897.5" />
@@ -80,19 +187,82 @@ export default function Court() {
         <circle cx="-50" cy="0" r="11" class="c-post" />
         <circle cx="950" cy="0" r="11" class="c-post" />
         {[-1, 895].flatMap(ax => [0, 1, 2, 3].map(i => <rect x={ax} y={-43 + i * 9} width="6" height="9" fill={i % 2 ? '#FFFFFF' : '#D7262E'} />))}
-        <text ref={e => { refs.courtText.them = e; }} x="22" text-anchor="start" class="c-label">{t('court.label.them')}</text>
-        <text ref={e => { refs.courtText.zone = e; }} x="450" text-anchor="middle" class="c-label">{t('court.label.serveZone')}</text>
-        <text ref={e => { refs.courtText.bench = e; }} text-anchor="start" class="c-label">{bench()}</text>
-        <g ref={e => { refs.layers.region = e; }} />
-        <g ref={e => { refs.layers.lines = e; }} />
-        <g ref={e => { refs.layers.routes = e; }} />
-        <g ref={e => { refs.layers.ghost = e; }} />
-        <g ref={e => { refs.layers.pucks = e; }}>
-          {VB.IDS.map(id => <Puck id={id} node={refs.nodes[id]} />)}
+        <text
+          ref={e => {
+            refs.courtText.them = e;
+          }}
+          x="22"
+          text-anchor="start"
+          class="c-label"
+        >
+          {t('court.label.them')}
+        </text>
+        <text
+          ref={e => {
+            refs.courtText.zone = e;
+          }}
+          x="450"
+          text-anchor="middle"
+          class="c-label"
+        >
+          {t('court.label.serveZone')}
+        </text>
+        <text
+          ref={e => {
+            refs.courtText.bench = e;
+          }}
+          text-anchor="start"
+          class="c-label"
+        >
+          {bench()}
+        </text>
+        <g
+          ref={e => {
+            refs.layers.region = e;
+          }}
+        />
+        <g
+          ref={e => {
+            refs.layers.lines = e;
+          }}
+        />
+        <g
+          ref={e => {
+            refs.layers.routes = e;
+          }}
+        />
+        <g
+          ref={e => {
+            refs.layers.ghost = e;
+          }}
+        />
+        <g
+          ref={e => {
+            refs.layers.pucks = e;
+          }}
+        >
+          {VB.IDS.map(id => (
+            <Puck id={id} node={refs.nodes[id]} />
+          ))}
         </g>
-        <g ref={e => { refs.layers.ball = e; }} pointer-events="none">
-          <ellipse ref={e => { refs.ballShadow = e; }} class="ball-shadow" />
-          <g ref={e => { refs.ballG = e; }} id="ball">
+        <g
+          ref={e => {
+            refs.layers.ball = e;
+          }}
+          pointer-events="none"
+        >
+          <ellipse
+            ref={e => {
+              refs.ballShadow = e;
+            }}
+            class="ball-shadow"
+          />
+          <g
+            ref={e => {
+              refs.ballG = e;
+            }}
+            id="ball"
+          >
             <circle r="10" fill="#FFD21F" stroke="#14213D" stroke-width="1.2" />
             <path d="M-9 -3.2C-4 -7.6 4 -7.6 9 -3.2M-9 3.2C-4 7.6 4 7.6 9 3.2" stroke="#1D4FB8" stroke-width="3" fill="none" stroke-linecap="round" />
           </g>

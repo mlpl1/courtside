@@ -8,5 +8,5 @@ export const app: Catalog['app'] = {
   close: 'Chiudi',
   cancel: 'Annulla',
   confirm: 'Tocca di nuovo per confermare',
-  lang: { label: 'Lingua', en: 'English', it: 'Italiano' },
+  lang: { label: 'Lingua', en: 'English', it: 'Italiano' }
 };

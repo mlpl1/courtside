@@ -22,12 +22,12 @@ export const score = {
     setwon: 'Set won {us}-{them}.',
     setlost: 'Set lost {us}-{them}.',
     libOut: 'The libero comes off: {server} serves and stays on.',
-    libIn: 'Libero in for {mb}.',
+    libIn: 'Libero in for {mb}.'
   },
   aria: {
     usWon: 'We won the rally',
     themWon: 'They won the rally',
     undo: 'Undo the last rally',
-    serveSwitch: 'Who serves',
-  },
+    serveSwitch: 'Who serves'
+  }
 };

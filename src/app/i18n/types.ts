@@ -2,7 +2,7 @@
 import type { en } from './en/index.ts';
 
 /** One text: a plain string, or a function for a text with a count. */
-type Text = string | ((...args: any[]) => string);
+type Text = string | ((...args: never[]) => string);
 /** "group.text" for every text in a catalog; a group on its own is not a key. */
 type Paths<T, P extends string = ''> = { [K in keyof T & string]: T[K] extends Text ? `${P}${K}` : Paths<T[K], `${P}${K}.`> }[keyof T & string];
 /** The entry a dotted key points to. */

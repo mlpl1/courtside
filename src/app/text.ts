@@ -11,25 +11,35 @@ export const lang = (): Lang => store.lang || LANGS.find(l => (navigator.languag
 // Keys are checked by tsc: a key that is not in the English catalog does not compile.
 export const t = translator((): Flat => catalogs[lang()], fill, missingKeyAsPath);
 export const code = (id: Id): string => t(`player.code.${id}`);
-export const nameOf = (id: Id): string => store.names[id] || code(id);                 // how a player is called in sentences
+export const nameOf = (id: Id): string => store.names[id] || code(id); // how a player is called in sentences
 export const rotName = (step: number): string => t('court.rotation', { z: VB.ROT_ZONES[VB.normStep(step)] });
 export const phaseName = (weServe: boolean): string => t(weServe ? 'court.phase.serve' : 'court.phase.recv');
 export function listOf(items: string[]): string {
-  try { return new Intl.ListFormat(LOCALES[lang()], { style: 'long', type: 'conjunction' }).format(items); }
-  catch (e) { return items.length < 2 ? items.join('') : items.slice(0, -1).join(', ') + ' ' + t('app.and') + ' ' + items[items.length - 1]; }
+  try {
+    return new Intl.ListFormat(LOCALES[lang()], { style: 'long', type: 'conjunction' }).format(items);
+  } catch {
+    return items.length < 2 ? items.join('') : items.slice(0, -1).join(', ') + ' ' + t('app.and') + ' ' + items[items.length - 1];
+  }
 }
 export const metres = (v: number): string => v.toLocaleString(LOCALES[lang()], { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 /* ---------- what the court and the strip under it say ---------- */
-export const firstSentence = (s: string): string => { const i = s.indexOf('. '); return i < 0 ? s : s.slice(0, i + 1); };
-export const pairText = (kind: 'fault' | 'level', p: Pair): string => t(`verdict.${kind}.${p.kind}`, { A: nameOf(p.A), B: nameOf(p.B), za: t('court.zone', { z: p.a }), zb: t('court.zone', { z: p.b }) });
+export const firstSentence = (s: string): string => {
+  const i = s.indexOf('. ');
+  return i < 0 ? s : s.slice(0, i + 1);
+};
+export const pairText = (kind: 'fault' | 'level', p: Pair): string =>
+  t(`verdict.${kind}.${p.kind}`, { A: nameOf(p.A), B: nameOf(p.B), za: t('court.zone', { z: p.a }), zb: t('court.zone', { z: p.b }) });
 export const stageTitle = (cur: Script, st: StageId): string => t(cur.scenario === 'free' && st === 'pass' ? 'rally.stage.freepass' : `rally.stage.${st}`);
-const at = (lane: LaneCode | null): string => t(`rally.laneAt.${lane ?? '-'}`);    // a set or attack always has a lane
+const at = (lane: LaneCode | null): string => t(`rally.laneAt.${lane ?? '-'}`); // a set or attack always has a lane
 export function stageText(cur: Script, st: StageId): string {
-  const L = cur.L, N = nameOf, S = N('S'), names: Record<string, string> = {};
+  const L = cur.L,
+    N = nameOf,
+    S = N('S'),
+    names: Record<string, string> = {};
   for (const k in cur.slots) names[k] = N(cur.slots[k]);
   if (cur.scenario === 'start' && st === 'whistle') {
-    if (L.weServe && cur.mode !== 'recv') return t(`rally.explain.serve.${cur.mode}`);   // when we serve, the mode is the serve rule
+    if (L.weServe && cur.mode !== 'recv') return t(`rally.explain.serve.${cur.mode}`); // when we serve, the mode is the serve rule
     return cur.passers.length ? t('rally.explain.recv.whistle', { passers: listOf(cur.passers.map(N)), S }) : t('rally.explain.recv.whistle0', { S });
   }
   if (st === 'pass') return t(cur.scenario === 'free' ? 'rally.explain.free.pass' : 'rally.explain.recv.pass', { passer: N(cur.passer as Id) });

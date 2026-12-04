@@ -10,6 +10,7 @@ const rules: Partial<Record<Lang, Intl.PluralRules>> = {};
 
 /** Picks the form for `count` with the language's plural rules (Italian: 1 is "one", 0 is "other"), then fills it. */
 export function plural(lang: Lang, count: number, forms: { one: string; other: string }, params: Record<string, unknown>): string {
-  const pr = (rules[lang] ??= new Intl.PluralRules(lang));
+  const pr = rules[lang] ?? new Intl.PluralRules(lang);
+  rules[lang] = pr;
   return fill(pr.select(count) === 'one' ? forms.one : forms.other, params);
 }
