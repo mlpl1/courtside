@@ -43,6 +43,15 @@ Every issue gets one or more `area/*` labels and one `priority/*` label at triag
 | `good first issue`         | Small and self-contained; GitHub shows it to newcomers                          |
 | `help wanted`              | Open for anyone to pick up                                                      |
 
+## Lint and format
+
+[Biome](https://biomejs.dev) lints and formats the code, with the settings in `biome.jsonc`:
+
+- `npm run lint` reports lint errors and unformatted code without changing anything; CI runs the same checks in the `test` job.
+- `npm run format` formats everything and applies the safe lint fixes.
+- **Turning a rule off:** do it in `biome.jsonc` with a comment saying why. To silence one place, put `// biome-ignore lint/<group>/<rule>: <reason>` on the line before it.
+- **`git blame`:** the one-time formatting commit is listed in `.git-blame-ignore-revs`. GitHub skips it already; to skip it locally too, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
+
 ## Branches, commits and pull requests
 
 - **Branch:** start from the issue, with `gh issue develop <N> --name <type>/<N>-<slug> --base main`, for example `fix/8-name-field-spaces`. The branch is then linked to the issue.
