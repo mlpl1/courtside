@@ -14,5 +14,5 @@
     "skipLibCheck": true,
     "types": ["vite/client"]
   },
-  "include": ["src/app", "src/core.d.ts"]
+  "include": ["src/app", "src/core.d.ts", "test/types"]
 }

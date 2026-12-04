@@ -15,10 +15,10 @@ import Sheets from './sheets/Sheets.tsx';
 function Banner() {
   return (
     <div class="banner" id="banner" hidden={!ui.pending}>
-      <span id="bannerText">{t('hash.found')}</span>
+      <span id="bannerText">{t('team.fromLink.found')}</span>
       <span class="banner-btns">
-        <button class="btn primary small" id="bannerLoad" onClick={() => { if (ui.pending) doImport(ui.pending); }}>{t('hash.load')}</button>
-        <button class="btn small" id="bannerIgnore" onClick={() => setUi(u => { u.pending = null; })}>{t('hash.ignore')}</button>
+        <button class="btn primary small" id="bannerLoad" onClick={() => { if (ui.pending) doImport(ui.pending); }}>{t('team.fromLink.load')}</button>
+        <button class="btn small" id="bannerIgnore" onClick={() => setUi(u => { u.pending = null; })}>{t('team.fromLink.ignore')}</button>
       </span>
     </div>
   );
@@ -28,7 +28,7 @@ export default function App() {
   return (
     <div class={ui.quiz.on ? 'app is-quiz' : 'app'} id="app">
       <header class="top">
-        <h1 id="appTitle">{t('title')}</h1>
+        <h1 id="appTitle">{t('app.title')}</h1>
         <p class="top-sub" id="appSub">{rotName(store.match.step) + ', ' + phaseName(store.match.weServe)}</p>
       </header>
       <Banner />

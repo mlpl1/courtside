@@ -2,17 +2,18 @@
 // whether the rally on screen changed (changeScript) or only its details (refreshScript).
 import { snapshot as plain } from 'solid-js';
 import VB from '../core.js';
-import type { Id, LogEntry, Scenario } from '../core.js';
+import type { Id, Lang, LogEntry, Scenario } from '../core.js';
 import type { SheetName } from './types.ts';
 import { store, mutate, save } from './state.ts';
 import { ui, setUi, isWide } from './uiState.ts';
 import { changeScript, resetTimeline, showHint, kick } from './engine.ts';
 import { t, nameOf, lang } from './text.ts';
+import { LANGS } from './i18n/catalogs.ts';
 
 export function logLine(e: LogEntry): string {
-  let s = t('log.' + e.code, { rot: t('rot', { z: e.rot }), server: nameOf(e.server), us: e.us, them: e.them });
-  if (e.libero === 'out') s += ' ' + t('log.libOut', { server: nameOf(e.server) });
-  if (e.libero === 'in' && e.libFor) s += ' ' + t('log.libIn', { mb: nameOf(e.libFor) });
+  let s = t(`score.log.${e.code}`, { rot: t('court.rotation', { z: e.rot }), server: nameOf(e.server), us: e.us, them: e.them });
+  if (e.libero === 'out') s += ' ' + t('score.log.libOut', { server: nameOf(e.server) });
+  if (e.libero === 'in' && e.libFor) s += ' ' + t('score.log.libIn', { mb: nameOf(e.libFor) });
   return s;
 }
 
@@ -22,7 +23,7 @@ export function recordRally(weWin: boolean): void {
   mutate(s => { s.view.scenario = 'start'; });
   changeScript();
   // the reason for the rotation (or for none) shows under the court
-  if (VB.setOver(store.match)) showHint(t(store.match.us > store.match.them ? 'log.setwon' : 'log.setlost', { us: e.us, them: e.them }) + ' ' + t('set.next'), 8000);
+  if (VB.setOver(store.match)) showHint(t(store.match.us > store.match.them ? 'score.log.setwon' : 'score.log.setlost', { us: e.us, them: e.them }) + ' ' + t('score.set.next'), 8000);
   else showHint(logLine(e), 3600);
 }
 export function undoRally(): void {
@@ -40,8 +41,8 @@ export function chooseScenario(sc: Scenario): void {
   });
   changeScript();
 }
-export function setLang(l: 'en' | 'it'): void { mutate(s => { s.lang = l; }); save(); kick(); }
-export const toggleLang = (): void => setLang(lang() === 'it' ? 'en' : 'it');
+export function setLang(l: Lang): void { mutate(s => { s.lang = l; }); save(); kick(); }
+export const toggleLang = (): void => setLang(LANGS[(LANGS.indexOf(lang()) + 1) % LANGS.length]);
 
 /* ---------- sheets ---------- */
 export function leaveQuiz(): void { setUi(u => { u.quiz.on = false; u.quiz.q = null; u.quiz.p = null; u.quiz.res = null; }); }

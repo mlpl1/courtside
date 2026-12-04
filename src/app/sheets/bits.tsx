@@ -7,7 +7,7 @@ import { closeSheet } from '../actions.ts';
 
 export function SheetHead(props: { title: string }) {
   return (
-    <div class="sheet-head"><h2>{props.title}</h2><button class="x" data-act="close" aria-label={t('close')} onClick={closeSheet}>×</button></div>
+    <div class="sheet-head"><h2>{props.title}</h2><button class="x" data-act="close" aria-label={t('app.close')} onClick={closeSheet}>×</button></div>
   );
 }
 export function Field(props: { label: string; children: JSX.Element }) {

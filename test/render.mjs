@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import VB from '../src/core.js';
+import { catalogs, format } from '../src/app/i18n/catalogs.ts';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const pageFile = process.env.PAGE || 'dist/index.html';
@@ -40,7 +41,8 @@ async function section(name, fn) {
 async function open(opts, hash) {
   const ctx = await browser.newContext({
     viewport: { width: opts.w, height: opts.h }, deviceScaleFactor: opts.dpr || 1,
-    isMobile: !!opts.mobile, hasTouch: !!opts.mobile, colorScheme: opts.dark ? 'dark' : 'light', locale: opts.locale || 'en-GB'
+    isMobile: !!opts.mobile, hasTouch: !!opts.mobile, colorScheme: opts.dark ? 'dark' : 'light', locale: opts.locale || 'en-GB',
+    reducedMotion: opts.reduce ? 'reduce' : 'no-preference'
   });
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
   const page = await ctx.newPage();
@@ -499,19 +501,19 @@ if (want('text fits')) await section('text fits', async () => { for (const [w, h
   const { ctx, page, errors } = await open({ w, h, dpr: 2, mobile: true, locale });
   const lang = locale.slice(0, 2), LONG = 'Massimiliano14';                 // 14 characters, the longest name the board accepts
   const P = { A: LONG, B: LONG, S: LONG, MB: LONG, BM: LONG, FL: LONG, FM: LONG, FR: LONG, BL: LONG, BR: LONG, hitter: LONG, passer: LONG, digger: LONG, server: LONG, mb: LONG, name: LONG,
-    passers: [LONG, LONG, LONG, LONG].join(', '), za: VB.t(lang, 'zone', { z: 1 }), zb: VB.t(lang, 'zone', { z: 2 }), n: 9, rot: VB.t(lang, 'rot', { z: 6 }), phase: VB.t(lang, 'phase.recv'), us: 25, them: 23, dist: '10,5', at: VB.t(lang, 'at.BR') };
-  const T = k => VB.t(lang, k, P), first = x => { const i = x.indexOf('. '); return i < 0 ? x : x.slice(0, i + 1); };
+    passers: [LONG, LONG, LONG, LONG].join(', '), za: format(lang, 'court.zone', { z: 1 }), zb: format(lang, 'court.zone', { z: 2 }), n: 9, rot: format(lang, 'court.rotation', { z: 6 }), phase: format(lang, 'court.phase.recv'), us: 25, them: 23, dist: '10,5', at: format(lang, 'rally.laneAt.BR') };
+  const T = k => format(lang, k, P), first = x => { const i = x.indexOf('. '); return i < 0 ? x : x.slice(0, i + 1); };
   const strip = [];
-  for (const k of Object.keys(VB.I18N.en)) {
-    if (/^v\./.test(k) && k !== 'v.more') strip.push([k, T(k) + (/fault|level/.test(k) ? ' ' + VB.t(lang, 'v.more', { n: 2 }) : '')]);
-    if (/^hint\./.test(k)) strip.push([k, T(k)]);
-    if (/^txt\./.test(k)) strip.push([k, first(T(k))]);
-    if (/^log\.(point|sideout|lost|their)$/.test(k)) strip.push([k + ' + libero out', T(k) + ' ' + T('log.libOut')], [k + ' + libero in', T(k) + ' ' + T('log.libIn')]);
+  for (const k of Object.keys(catalogs.en)) {
+    if (/^verdict\.(?!badge\.|hint\.)/.test(k) && k !== 'verdict.more') strip.push([k, T(k) + (/fault|level/.test(k) ? ' ' + format(lang, 'verdict.more', { n: 2 }) : '')]);
+    if (/^verdict\.hint\./.test(k)) strip.push([k, T(k)]);
+    if (/^rally\.explain\./.test(k)) strip.push([k, first(T(k))]);
+    if (/^score\.log\.(point|sideout|lost|their)$/.test(k)) strip.push([k + ' + libero out', T(k) + ' ' + T('score.log.libOut')], [k + ' + libero in', T(k) + ' ' + T('score.log.libIn')]);
   }
-  strip.push(['set end', T('log.setwon') + ' ' + T('set.next')], ['quiz question', T('quiz.q') + ' ' + T('quiz.how')], ['quiz fault', T('quiz.fault') + ' ' + first(T('v.fault.col'))], ['quiz far', T('quiz.far')], ['quiz ok', T('quiz.ok')]);
-  const titles = Object.keys(VB.I18N.en).filter(k => /^stage\./.test(k)).map(k => [T(k), '']);
-  for (const b of ['clear', 'level', 'fault', 'free', 'softok', 'softoff']) titles.push([T('stage.whistle'), T('badge.' + b)]);
-  titles.push([T('tab.quiz') + ' 10/12', T('badge.fault')]);
+  strip.push(['set end', T('score.log.setwon') + ' ' + T('score.set.next')], ['quiz question', T('quiz.q') + ' ' + T('quiz.how')], ['quiz fault', T('quiz.fault') + ' ' + first(T('verdict.fault.col'))], ['quiz far', T('quiz.far')], ['quiz ok', T('quiz.ok')]);
+  const titles = Object.keys(catalogs.en).filter(k => /^rally\.stage\./.test(k)).map(k => [T(k), '']);
+  for (const b of ['clear', 'level', 'fault', 'free', 'softok', 'softoff']) titles.push([T('rally.stage.whistle'), T('verdict.badge.' + b)]);
+  titles.push([T('app.tab.quiz') + ' 10/12', T('verdict.badge.fault')]);
   const bad = await page.evaluate(({ strip, titles }) => {
     const out = [], el = document.getElementById('stageText'), h2 = document.getElementById('stageTitle'), badge = document.getElementById('badge');
     for (const [k, text] of strip) { el.textContent = text; if (el.scrollHeight > el.clientHeight + 1) out.push('strip ' + k + ' (' + text.length + ' characters)'); }
@@ -730,6 +732,52 @@ if (want('probe')) await section('probe', async () => {
   check('drag: the Rally sheet is not rebuilt while a puck is dragged', kept === true, kept);
   await ctx.close();
 });
+
+/* ================= no text shows an unreplaced {placeholder}, in either language ================= */
+if (want('placeholders')) await section('placeholders', async () => { for (const locale of ['en-GB', 'it-IT']) {
+  const lang = locale.slice(0, 2);
+  const { ctx, page } = await open({ w: 390, h: 740, mobile: true, locale, reduce: true });
+  const tap = sel => page.tap(sel).catch(e => { throw new Error(`tap ${sel}: ${e.message.split('\n')[0]}`); });
+  const seen = {};                                                        // {placeholder} -> where it was first seen
+  const look = async where => {
+    const found = await page.evaluate(() => {
+      const out = new Set(), add = s => { for (const m of (s || '').match(/\{[a-zA-Z]+\}/g) || []) out.add(m); };
+      add(document.body.innerText);
+      for (const el of document.querySelectorAll('[aria-label], [aria-valuetext], [placeholder], [title]'))
+        for (const a of ['aria-label', 'aria-valuetext', 'placeholder', 'title']) add(el.getAttribute(a));
+      return [...out];
+    });
+    for (const h of found) seen[h] ??= where;
+  };
+  const sheet = async (name, then) => { await tap('#tab-' + name); await sleep(300); await look(name + ' sheet'); if (then) await then(); await tap('#tab-' + name); await sleep(300); };
+  for (const serve of ['first', 'switched']) {
+    for (const scen of ['start', 'attack', 'free']) {
+      await tap(`#scen button[data-scen="${scen}"]`); await sleep(200);
+      for (let i = 0; i < 8; i++) { await look(`${scen}, serve ${serve}, stage ${i + 1}`); await tap('#btnNext'); await sleep(150); }
+      await sheet('rally');
+    }
+    await tap('#serveSwitch'); await sleep(200);
+  }
+  await tap('#scen button[data-scen="start"]'); await sleep(200);
+  await dragPuckTo(page, 'S', [8.4, 4.0]); await sleep(300);
+  await look('a fault at the whistle');
+  for (const b of ['#btnUs', '#btnUs', '#btnThem', '#btnUs']) { await tap(b); await sleep(150); }
+  await sheet('score');
+  await sheet('team', async () => { await page.fill('#importText', 'vrb-not-a-code'); await sleep(300); await look('team sheet, a broken code'); });
+  await sheet('rules');
+  await tap('#tab-quiz'); await sleep(300); await look('quiz sheet');
+  await tap('#sheet-quiz [data-act="quizStart"]'); await sleep(300); await look('quiz question');
+  const m = await mapper(page), spot = m.px([4.5, 5.0]);                // answer by tapping the court, then check
+  await page.touchscreen.tap(spot.x, spot.y); await sleep(250);
+  await tap('#sheet-quiz [data-act="quizCheck"]'); await sleep(300); await look('quiz answer');
+  await ctx.close();
+  // the laptop layout shows the header and keeps a sheet open beside the court
+  const wide = await open({ w: 1280, h: 800, locale, reduce: true });
+  const found = await wide.page.evaluate(() => (document.body.innerText.match(/\{[a-zA-Z]+\}/g) || []));
+  for (const h of found) seen[h] ??= 'laptop layout';
+  await wide.ctx.close();
+  check(`placeholders, ${lang}: no visible text or label shows an unreplaced {placeholder}`, Object.keys(seen).length === 0, seen);
+}});
 
 await browser.close();
 fs.writeFileSync(path.join(shots, 'results.json'), JSON.stringify(results.map(({ name, ok, detail }) => ({ name, ok, detail })), null, 1));

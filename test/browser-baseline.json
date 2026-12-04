@@ -572,10 +572,10 @@
   "ok": true,
   "detail": {
    "v": [
-    "OH1"
+    "MB2"
    ],
    "q1": {
-    "q": "S6, we receive: where does OH1 stand at the whistle?",
+    "q": "S4, we receive: where does MB2 stand at the whistle?",
     "checkOff": true,
     "dim": "none"
    }
@@ -593,7 +593,7 @@
   "name": "quiz: checking reveals everyone, marks the team spot and gives a verdict",
   "ok": true,
   "detail": {
-   "res": "Positional fault. S (zone 6) has both feet to the right of OH1 (zone 1). S must be level with OH1 or to the left.",
+   "res": "Legal, but the team's spot is 3.5 m away. It is the dashed circle.",
    "score": "0 right out of 1",
    "ghost": 1
   }
@@ -1540,5 +1540,15 @@
   "name": "drag: the Rally sheet is not rebuilt while a puck is dragged",
   "ok": true,
   "detail": true
+ },
+ {
+  "name": "placeholders, en: no visible text or label shows an unreplaced {placeholder}",
+  "ok": true,
+  "detail": {}
+ },
+ {
+  "name": "placeholders, it: no visible text or label shows an unreplaced {placeholder}",
+  "ok": true,
+  "detail": {}
  }
 ]
