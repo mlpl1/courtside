@@ -16,17 +16,6 @@ export const rally: Catalog['rally'] = {
     free: 'Free ball',
     freepass: 'Appoggio',
   },
-  tick: {
-    whistle: 'Fischio',
-    pass: 'Ricez.',
-    set: 'Alzata',
-    attack: 'Attacco',
-    over: 'Base',
-    base: 'Base',
-    block: 'Muro',
-    dig: 'Difesa',
-    free: 'Free',
-  },
   explain: {
     recv: {
       whistle: '{passers} aspettano la battuta. {S} parte verso la zona di alzata appena la palla viene colpita.',

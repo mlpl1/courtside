@@ -15,17 +15,6 @@ export const rally = {
     free: 'Free ball',
     freepass: 'Free-ball pass',
   },
-  tick: {
-    whistle: 'Whistle',
-    pass: 'Pass',
-    set: 'Set',
-    attack: 'Attack',
-    over: 'Base',
-    base: 'Base',
-    block: 'Block',
-    dig: 'Dig',
-    free: 'Free',
-  },
   explain: {
     recv: {
       whistle: '{passers} wait for the serve. {S} runs to the target as soon as it is hit.',

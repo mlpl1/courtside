@@ -52,7 +52,7 @@ test('Italian uses the volleyball terms: palleggiatore, schiacciatore, centrale,
 test('every stage, lane, verdict and log code the core can produce has a text', () => {
   const store = VB.defaultStore(), need = new Set();
   for (const step of STEPS) for (const weServe of BOTH) for (const scenario of ['start', 'attack', 'free'])
-    for (const st of VB.buildScript(store, { step, weServe, scenario }).stages) { need.add('rally.stage.' + st.id); need.add('rally.tick.' + st.id); }
+    for (const st of VB.buildScript(store, { step, weServe, scenario }).stages) { need.add('rally.stage.' + st.id); }
   for (const l of VB.FRONT_LANES.concat(VB.BACK_LANES)) { need.add('rally.lane.' + l); need.add('rally.laneAt.' + l); }
   for (const c of ['point', 'sideout', 'lost', 'their', 'setwon', 'setlost']) need.add('score.log.' + c);
   for (const e of ['format', 'version', 'damaged']) need.add('team.error.' + e);
