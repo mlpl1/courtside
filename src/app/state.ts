@@ -28,10 +28,10 @@ export const snapshot = (): Store => JSON.parse(JSON.stringify(plain(store)));
 
 export function loadStore(): void {
   let ok = true, raw: string | null = null, data: unknown = null;
-  try { raw = localStorage.getItem(LS_KEY); } catch (e) { ok = false; }
-  if (raw) { try { data = JSON.parse(raw); } catch (e) { data = null; } }
+  try { raw = localStorage.getItem(LS_KEY); } catch { ok = false; }
+  if (raw) { try { data = JSON.parse(raw); } catch { data = null; } }
   replaceStore(VB.sanitizeStore(data));
-  if (ok) { try { localStorage.setItem(LS_KEY + ':probe', '1'); localStorage.removeItem(LS_KEY + ':probe'); } catch (e) { ok = false; } }
+  if (ok) { try { localStorage.setItem(LS_KEY + ':probe', '1'); localStorage.removeItem(LS_KEY + ':probe'); } catch { ok = false; } }
   flush(() => setStorageOk(ok));
 }
 
@@ -39,6 +39,6 @@ let saveTimer: ReturnType<typeof setTimeout> | undefined;
 export function saveNow(): void {
   clearTimeout(saveTimer);
   if (!storageOk()) return;
-  try { localStorage.setItem(LS_KEY, JSON.stringify(plain(store))); } catch (e) { flush(() => setStorageOk(false)); }
+  try { localStorage.setItem(LS_KEY, JSON.stringify(plain(store))); } catch { flush(() => setStorageOk(false)); }
 }
 export function save(): void { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 200); }

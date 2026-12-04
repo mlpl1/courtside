@@ -9,7 +9,7 @@ import { toast } from './toast.ts';
 
 export function checkHash(): void {
   let h = '';
-  try { h = decodeURIComponent(location.hash.replace(/^#/, '')); } catch (e) { return; }
+  try { h = decodeURIComponent(location.hash.replace(/^#/, '')); } catch { return; }
   if (!/^vrb\d[0-9A-Za-z]+$/.test(h) || h === ui.hashSeen) return;
   setUi(u => { u.hashSeen = h; });
   const res = VB.decodeSetup(h);

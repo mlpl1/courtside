@@ -31,7 +31,7 @@ const sameInfo = (a: Info, b: Info): boolean => a.state === b.state && a.badge =
 const [info, setInfoSignal] = createSignal<Info>({ state: 'play', badge: '', title: '', text: '' }, { equals: sameInfo });
 export { version, stage, playing, info };
 export const setInfo = (m: Info): void => { setInfoSignal(m); };
-export const script = (): Script => (version(), cur);                    // the script, for components (tracks rebuilds)
+export const script = (): Script => { version(); return cur; };                  // the script, for components (tracks rebuilds)
 
 export function view(): ScriptView {
   const q = ui.quiz;

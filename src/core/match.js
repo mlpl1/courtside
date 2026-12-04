@@ -1,5 +1,4 @@
 export default function (VB) {
-  'use strict';
 
   /* ---------- score, serve and rotation (rule 7.6) ---------- */
   VB.newMatch = function (o) {

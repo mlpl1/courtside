@@ -34,7 +34,7 @@ const newContext = browser.newContext.bind(browser);
 browser.newContext = async opts => { const c = await newContext(opts); c.setDefaultTimeout(4000); live.add(c); return c; };
 async function section(name, fn) {
   try { await fn(); }
-  catch (e) { check(`${name}: section crashed`, false, String(e && e.message || e).split('\n')[0].slice(0, 200)); }
+  catch (e) { check(`${name}: section crashed`, false, String(e?.message || e).split('\n')[0].slice(0, 200)); }
   finally { for (const c of live) await c.close().catch(() => {}); live.clear(); }
 }
 
@@ -76,7 +76,7 @@ const state = page => page.evaluate(() => ({
   rot: [...document.querySelectorAll('#rots button')].findIndex(b => b.getAttribute('aria-pressed') === 'true'),
   serve: document.getElementById('serveSwitch').getAttribute('aria-checked') === 'true',
   scrub: +document.getElementById('scrub').value, max: +document.getElementById('scrub').max,
-  lang: document.documentElement.lang, sheet: (document.querySelector('.sheet.open') || {}).id || null
+  lang: document.documentElement.lang, sheet: document.querySelector('.sheet.open')?.id || null
 }));
 const saved = page => page.evaluate(() => JSON.parse(localStorage.getItem('vrb3') || 'null'));
 const LIFT = 46;                                   // px a touched puck rides above the finger
@@ -151,7 +151,7 @@ if (want('phone light')) await section('phone light', async () => {
   check('drag: both pucks of the faulty pair are marked', /is-fault/.test(pk.S.cls) && /is-fault/.test(pk.OH1.cls));
   await sleep(350);
   let st = await saved(page);
-  check('drag: the formation is saved for S1 receive', st && st.wf['0r'] && near(st.wf['0r'].S, [8.4, 4.0], 0.25), st && st.wf);
+  check('drag: the formation is saved for S1 receive', st?.wf['0r'] && near(st.wf['0r'].S, [8.4, 4.0], 0.25), st?.wf);
   await page.screenshot({ path: path.join(shots, 'phone-fault.png') });
 
   // level band: same depth as the front player
@@ -276,7 +276,7 @@ if (want('phone light')) await section('phone light', async () => {
   await page.screenshot({ path: path.join(shots, 'phone-sheet-team.png') });
   await page.tap('[data-act="copy"]'); await sleep(300);
   const clip = await page.evaluate(() => navigator.clipboard.readText()).catch(() => null);
-  check('share: "Copy the code" puts the code on the clipboard', clip === code, clip && clip.length);
+  check('share: "Copy the code" puts the code on the clipboard', clip === code, clip?.length);
   check('phone, light: no script errors', errors.length === 0, errors);
   await ctx.close();
 
@@ -285,7 +285,7 @@ if (want('phone light')) await section('phone light', async () => {
   check('language: an Italian phone starts in Italian', (await state(b.page)).lang === 'it');
   await b.page.tap('#tab-team'); await sleep(350);
   await b.page.fill('#importText', 'ciao'); await b.page.tap('[data-act="read"]'); await sleep(200);
-  const bad = await b.page.evaluate(() => { const n = document.getElementById('importPreview'); return n && n.classList.contains('bad') && n.textContent; });
+  const bad = await b.page.evaluate(() => { const n = document.getElementById('importPreview'); return n?.classList.contains('bad') && n.textContent; });
   check('import: text that is not a code is refused with a reason', !!bad, bad);
   await b.page.fill('#importText', '  ' + code.slice(0, 30) + '\n' + code.slice(30) + ' '); await b.page.tap('[data-act="read"]'); await sleep(200);
   const prev = await b.page.evaluate(() => { const n = document.getElementById('importPreview'); return n && !n.classList.contains('bad') && n.textContent; });
@@ -322,7 +322,7 @@ if (want('quiz')) await section('quiz', async () => {
   await page.screenshot({ path: path.join(shots, 'phone-quiz.png') });
   await page.tap('[data-act="quizCheck"]'); await sleep(400);
   v = await vis();
-  const q2 = await page.evaluate(() => ({ res: (document.getElementById('quizResult') || {}).textContent, score: document.getElementById('quizScore').textContent, ghost: document.querySelectorAll('#court .ghost').length }));
+  const q2 = await page.evaluate(() => ({ res: document.getElementById('quizResult')?.textContent, score: document.getElementById('quizScore').textContent, ghost: document.querySelectorAll('#court .ghost').length }));
   check('quiz: checking reveals everyone, marks the team spot and gives a verdict', v.length >= 6 && !!q2.res && q2.ghost === 1 && /1/.test(q2.score), q2);
   await page.screenshot({ path: path.join(shots, 'phone-quiz-result.png') });
   await page.tap('[data-act="quizNext"]'); await sleep(400);
@@ -351,7 +351,7 @@ if (want('laptop')) await section('laptop', async () => {
   check('set-to: choosing the middle sends the set to the quick', near(pk.MB1.p, VB.ANCHORS['hit.C'], 0.05) && near(pk.OH1.p, VB.ANCHORS['hit.L'], 0.05) === false, pk.MB1.p);
   await page.click('#btnPrev'); await sleep(1100); await page.click('#btnPrev'); await sleep(1100);
   await page.click('[data-act="passer"][data-v="OH2"]'); await sleep(700);
-  pk = await all(); let b = await ball();
+  pk = await all(); const b = await ball();
   check('serve-to: the serve can be sent to another passer', Math.hypot(b[0] - pk.OH2.p[0], b[1] - pk.OH2.p[1]) < 0.75, { b, oh2: pk.OH2.p });
   await page.click('[data-act="resetL"]'); await sleep(700);
   lanes = await page.evaluate(() => [...document.querySelectorAll('[data-act="lane"][aria-pressed="true"]')].map(b => b.dataset.v));
@@ -458,7 +458,7 @@ if (want('sizes')) await section('sizes', async () => { for (const v of [
     const de = document.documentElement, r = id => document.getElementById(id).getBoundingClientRect();
     const bg = getComputedStyle(document.body).backgroundColor, court = getComputedStyle(document.querySelector('.c-court')).fill;
     const clipped = [...document.querySelectorAll('.stage *, .controls *, .nav *, .sheet.open *')].filter(e => e.children.length === 0 && e.offsetParent && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible').map(e => e.textContent);
-    return { iw: innerWidth, ih: innerHeight, sw: de.scrollWidth, sh: de.scrollHeight, court: r('court'), side: r('score'), nav: r('nav'), verdict: r('verdict'), bg, courtFill: court, open: (document.querySelector('.sheet.open') || {}).id || null, clipped };
+    return { iw: innerWidth, ih: innerHeight, sw: de.scrollWidth, sh: de.scrollHeight, court: r('court'), side: r('score'), nav: r('nav'), verdict: r('verdict'), bg, courtFill: court, open: document.querySelector('.sheet.open')?.id || null, clipped };
   });
   check(`${v.name}: no label is cut off`, lay.clipped.length === 0, lay.clipped);
   const m = await mapper(page);
@@ -539,7 +539,7 @@ if (want('text fits')) await section('text fits', async () => { for (const [w, h
 const contrastAudit = page => page.evaluate(() => {
   const parse = s => { const m = (s || '').match(/[\d.]+/g); return m && m.length >= 3 ? { c: m.slice(0, 3).map(Number), a: m.length > 3 ? +m[3] : 1 } : null; };
   const over = (top, a, under) => top.map((v, i) => v * a + under[i] * (1 - a));
-  const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   const need = (px, weight) => (px >= 24 || (px >= 18.66 && weight >= 700)) ? 3 : 4.5;
   const bgOf = el => { const chain = []; for (let e = el; e; e = e.parentElement) chain.unshift(e); let c = [255, 255, 255]; for (const e of chain) { const p = parse(getComputedStyle(e).backgroundColor); if (p && p.a > 0) c = over(p.c, p.a, c); } return c; };
@@ -653,7 +653,7 @@ if (want('focus')) await section('focus', async () => {
   await page.tap('#tab-rally'); await sleep(350);
   const before = await page.evaluate(() => { const b = document.querySelector('#sheet-rally [data-act="lane"]'); b.focus(); return { act: b.dataset.act, v: b.dataset.v }; });
   await page.keyboard.press('Enter'); await sleep(350);
-  const after = await page.evaluate(() => { const a = document.activeElement; return a && a.dataset ? { act: a.dataset.act, v: a.dataset.v } : null; });
+  const after = await page.evaluate(() => { const a = document.activeElement; return a?.dataset ? { act: a.dataset.act, v: a.dataset.v } : null; });
   check('focus: a sheet control keeps keyboard focus after it is used', !!after && after.act === before.act && after.v === before.v, { before, after });
   await ctx.close();
 });
@@ -709,7 +709,7 @@ if (want('reduced motion')) await section('reduced motion', async () => {
 /* ================= the window resized between the narrow and the wide layout while the page is open ================= */
 if (want('resize')) await section('resize', async () => {
   const { ctx, page, errors } = await open({ w: 390, h: 740 });
-  const look = () => page.evaluate(() => ({ sheet: (document.querySelector('.sheet.open') || {}).id || null, scrim: !document.getElementById('scrim').hidden, verdictTab: document.getElementById('verdict').tabIndex }));
+  const look = () => page.evaluate(() => ({ sheet: document.querySelector('.sheet.open')?.id || null, scrim: !document.getElementById('scrim').hidden, verdictTab: document.getElementById('verdict').tabIndex }));
   const size = async (width, height) => { await page.setViewportSize({ width, height }); await sleep(450); return look(); };
   let s = await look();
   check('resize: narrow, at start no sheet is open, no scrim, the verdict is in the tab order', s.sheet === null && !s.scrim && s.verdictTab === 0, s);
@@ -767,7 +767,7 @@ if (want('drag')) await section('drag', async () => {
   const p = (await puck(page, 'OH1')).p, target = [p[0] + 1, p[1]];
   await dragPuckTo(page, 'OH1', target);
   await sleep(300);
-  const after = (await puck(page, 'OH1')).p, wf = (await saved(page) || {}).wf || {};
+  const after = (await puck(page, 'OH1')).p, wf = (await saved(page))?.wf || {};
   check('drag: a whistle puck can be moved and stays where it is dropped', near(after, target, 0.05) && Object.keys(wf).length === 1, { target, after, wf });
   await ctx.close();
 });
@@ -792,6 +792,7 @@ if (want('placeholders')) await section('placeholders', async () => { for (const
   const look = async where => {
     const found = await page.evaluate(() => {
       const out = new Set(), add = s => { for (const m of (s || '').match(/\{[a-zA-Z]+\}/g) || []) out.add(m); };
+      // biome-ignore lint/performance/useDomNodeTextContent: only text a person can see; textContent would also read closed sheets and inline script
       add(document.body.innerText);
       for (const el of document.querySelectorAll('[aria-label], [aria-valuetext], [placeholder], [title]'))
         for (const a of ['aria-label', 'aria-valuetext', 'placeholder', 'title']) add(el.getAttribute(a));
@@ -823,6 +824,7 @@ if (want('placeholders')) await section('placeholders', async () => { for (const
   await ctx.close();
   // the laptop layout shows the header and keeps a sheet open beside the court
   const wide = await open({ w: 1280, h: 800, locale, reduce: true });
+  // biome-ignore lint/performance/useDomNodeTextContent: as above, only the text on screen
   const found = await wide.page.evaluate(() => (document.body.innerText.match(/\{[a-zA-Z]+\}/g) || []));
   for (const h of found) seen[h] ??= 'laptop layout';
   await wide.ctx.close();

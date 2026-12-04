@@ -6,7 +6,7 @@ import { closeSheet, recordRally, undoRally, setStep } from './actions.ts';
 
 export function wireKeyboard(): void {
   document.addEventListener('keydown', e => {
-    const f = e.target as HTMLElement | null, tag = f && f.tagName;
+    const f = e.target as HTMLElement | null, tag = f?.tagName;
     if ((tag === 'INPUT' && (f as HTMLInputElement).type !== 'range') || tag === 'TEXTAREA' || tag === 'SELECT') return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();

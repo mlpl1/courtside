@@ -24,7 +24,7 @@ export function infoModel(res: Overlap | null): Info {
   }
   const title = stageTitle(cur, st);
   if (!res) return { state: 'play', badge: '', title, text: tl.hint || firstSentence(stageText(cur, st)) };
-  const dragging = tl.drag && tl.drag.moved;
+  const dragging = tl.drag?.moved;
   if (!res.applies) {
     const server = !!dragging && tl.drag!.id === cur.L.byZone[1];
     return { state: 'free', badge: t('verdict.badge.free'), title, text: dragging ? t(server ? 'verdict.hint.dragServer' : 'verdict.hint.dragFree') : tl.hint || t('verdict.free') };
@@ -43,7 +43,7 @@ export function infoModel(res: Overlap | null): Info {
 
 function drawPairs(layer: SVGGElement, res: Overlap | null, pos: Partial<Record<Id, Pt>>): void {
   layer.replaceChildren();
-  if (!res || !res.applies) return;
+  if (!res?.applies) return;
   for (const p of res.pairs) {
     const far = (p.a === 4 && p.b === 2) || (p.a === 5 && p.b === 1);
     if (p.state === 'clear' && (far || !store.set.lines)) continue;
@@ -61,7 +61,7 @@ function drawPairs(layer: SVGGElement, res: Overlap | null, pos: Partial<Record<
 function drawRegion(layer: SVGGElement, pos: Partial<Record<Id, Pt>>): void {
   layer.replaceChildren();
   const d = tl.drag;
-  if (!d || !d.moved || ui.quiz.on || d.key !== 'w') return;
+  if (!d?.moved || ui.quiz.on || d.key !== 'w') return;
   const reg = VB.legalRegion(cur.L, pos, d.id, cur.mode);
   const box = (r: { x0: number; y0: number; x1: number; y1: number }) => ({ x: r.x0 * U, y: r.y0 * U, width: (r.x1 - r.x0) * U, height: (r.y1 - r.y0) * U });
   const path = (r: { x0: number; y0: number; x1: number; y1: number }) => `M${r.x0 * U} ${r.y0 * U}H${r.x1 * U}V${r.y1 * U}H${r.x0 * U}Z`;
@@ -115,7 +115,7 @@ export function draw(now: number): void {
     let p: Pt | null = on ? lerp((cur.poses[i][id] as { p: Pt }).p, (cur.poses[i + 1][id] as { p: Pt }).p, u) : cur.bench[id] || null;
     if (id === asked) p = (q.p as Pt | null) || VB.BENCH;
     if (!p || (q.on && !q.res && id !== asked)) { node.g.setAttribute('display', 'none'); continue; }
-    const from = tl.morph && tl.morph.from[id];
+    const from = tl.morph?.from[id];
     if (from) p = lerp(from, p, mk);
     next[id] = p;
     node.g.removeAttribute('display');
@@ -144,12 +144,12 @@ export function draw(now: number): void {
   }
   // while a puck is dragged at the whistle, it and the players it is judged against turn see-through and show their feet
   const bad = new Set<Id>(), near = new Set<Id>();
-  if (res && res.applies) {
+  if (res?.applies) {
     for (const p of res.pairs) if (p.state === 'fault' && !res.soft) { bad.add(p.A); bad.add(p.B); }
-    if (tl.drag && tl.drag.moved) { const z = L.zoneOf(tl.drag.id); near.add(tl.drag.id); for (const p of res.pairs) if (p.a === z || p.b === z) { near.add(p.A); near.add(p.B); } }
+    if (tl.drag?.moved) { const z = L.zoneOf(tl.drag.id); near.add(tl.drag.id); for (const p of res.pairs) if (p.a === z || p.b === z) { near.add(p.A); near.add(p.B); } }
   }
   for (const id of VB.IDS) {
-    const node = nodes[id], judged = !!(res && res.applies && L.court.includes(id));
+    const node = nodes[id], judged = !!(res?.applies && L.court.includes(id));
     const feet = judged && near.has(id) ? 0.95 : 0;
     node.footL.setAttribute('opacity', String(feet)); node.footR.setAttribute('opacity', String(feet));
     node.disc.setAttribute('fill-opacity', near.has(id) ? '0.45' : '1');

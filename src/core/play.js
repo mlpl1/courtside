@@ -1,5 +1,4 @@
 export default function (VB) {
-  'use strict';
 
   // What the court drawing shows, in metres (our half plus a strip of the opponent's court and the service zone).
   VB.VIEW = { x0: -0.6, x1: 9.6, y0: -1.6, y1: 10.75 };
@@ -52,7 +51,7 @@ export default function (VB) {
   const THEIR_HIT = { R: [8.0, -0.5], C: [3.8, -0.5], L: [1.0, -0.5] };
   const OVER = { L: [6.6, -1.3], C: [3.6, -1.2], R: [2.4, -1.3], BR: [3.0, -1.4], BC: [6.0, -1.4] };
 
-  VB.anchor = (store, key) => (store && store.pat && store.pat[key] ? store.pat[key] : VB.ANCHORS[key]).slice();
+  VB.anchor = (store, key) => (store?.pat?.[key] ? store.pat[key] : VB.ANCHORS[key]).slice();
   VB.setAnchor = function (store, key, p) {
     if (!(key in VB.ANCHORS)) return false;
     const minY = key.indexOf('hit.B') === 0 ? 3.2 : 0.3;      // back-row attacks take off behind the 3 m line
@@ -102,7 +101,8 @@ export default function (VB) {
   };
   VB.setWhistle = function (store, L, cid, p) {
     const key = VB.whistleKey(L.step, L.weServe, store.set.serveMode);
-    (store.wf[key] = store.wf[key] || {})[L.starterOf(cid)] = VB.clampWhistle(L, cid, p);
+    store.wf[key] = store.wf[key] || {};
+    store.wf[key][L.starterOf(cid)] = VB.clampWhistle(L, cid, p);
   };
   VB.resetWhistle = function (store, step, weServe) { delete store.wf[VB.whistleKey(step, weServe, store.set.serveMode)]; };
   VB.hasWhistle = (store, step, weServe) => !!store.wf[VB.whistleKey(step, weServe, store.set.serveMode)];

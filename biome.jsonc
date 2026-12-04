@@ -1,0 +1,31 @@
+// Biome: linting and formatting (npm run lint / npm run format; CI runs `biome ci`).
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    // build output, screenshots, recorded data and the lock file are not source
+    "includes": ["**", "!dist", "!shots", "!test/fixtures", "!test/browser-baseline.json", "!docs/superpowers/baseline-results.json", "!package-lock.json"]
+  },
+  "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 160 },
+  "javascript": {
+    "formatter": { "quoteStyle": "single", "jsxQuoteStyle": "double", "semicolons": "always", "trailingCommas": "none", "arrowParentheses": "asNeeded" }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "style": {
+        // Strings are built with + throughout; template literals are used where they read better. A style preference, not a bug.
+        "useTemplate": "off",
+        // `x!` marks facts TypeScript cannot see (refs set before use, ids always present); strict mode checks the rest.
+        "noNonNullAssertion": "off"
+      },
+      "complexity": {
+        // The core defines its API as `VB.name = function (…) {…}` and keeps arrows for short callbacks. Same behaviour, a style choice.
+        "useArrowFunction": "off"
+      }
+    }
+  },
+  // import sorting and other assists: not turned on, to keep this change to linting and formatting
+  "assist": { "enabled": false }
+}

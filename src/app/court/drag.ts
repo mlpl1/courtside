@@ -48,7 +48,7 @@ export function wireDrag(svg: SVGSVGElement): () => void {
       const at = pose.p;
       tl.drag = { id, key: pose.key, i, pid: e.pointerId, off: [at[0] - p[0], at[1] - p[1]], touch: e.pointerType === 'touch', moved: false, sx: e.clientX, sy: e.clientY, t0: 0, tap: false };
     }
-    try { svg.setPointerCapture(e.pointerId); } catch (err) { /* capture is a convenience */ }
+    try { svg.setPointerCapture(e.pointerId); } catch { /* capture is a convenience */ }
     e.preventDefault();
     kick();
   }
@@ -82,7 +82,7 @@ export function wireDrag(svg: SVGSVGElement): () => void {
     const d = tl.drag;
     if (!d || (e && e.pointerId !== d.pid)) return;
     tl.drag = null;
-    try { svg.releasePointerCapture(d.pid); } catch (err) { /* already released */ }
+    try { svg.releasePointerCapture(d.pid); } catch { /* already released */ }
     if (d.key === 'quiz') {
       if (!d.moved && d.tap && e && e.type === 'pointerup') { const p = courtPoint(e); if (p) { const L = cur.L; setUi(u => { u.quiz.p = VB.clampWhistle(L, d.id, p); }); } }
     } else if (d.moved) {

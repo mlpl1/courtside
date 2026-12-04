@@ -1,5 +1,4 @@
 export default function (VB) {
-  'use strict';
 
   /* ---------- rotation ---------- */
   // Zones: front row 4-3-2 (left to right, facing the net), back row 5-6-1. Zone 1 serves.
@@ -32,7 +31,7 @@ export default function (VB) {
     const server = VB.STARTERS.find(id => zones[id] === 1);
     const backMB = pick('MB', false), frontMB = pick('MB', true);
     const mbServing = weServe && server === backMB;
-    const useLibero = !set || set.libero !== false;
+    const useLibero = set?.libero !== false;
     const liberoIn = useLibero && !mbServing;
     const liberoFor = liberoIn ? backMB : null;
     const byZone = {};
@@ -87,8 +86,8 @@ export default function (VB) {
       const d = kind === 'col' ? pos[B][1] - pos[A][1] : pos[B][0] - pos[A][0];
       pairs.push({ kind, a, b, A, B, d, state: pairState(d, kind === 'col' ? VB.FOOT.len : VB.FOOT.stance) });
     };
-    VB.COL_PAIRS.forEach(([a, b]) => add('col', a, b));
-    VB.ROW_PAIRS.forEach(([a, b]) => add('row', a, b));
+    for (const [a, b] of VB.COL_PAIRS) add('col', a, b);
+    for (const [a, b] of VB.ROW_PAIRS) add('row', a, b);
     const worst = pairs.reduce((w, p) => (RANK[p.state] > RANK[w] ? p.state : w), 'clear');
     return { applies: true, soft: mode === 'order', pairs, worst };
   };

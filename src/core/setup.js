@@ -1,5 +1,4 @@
 export default function (VB) {
-  'use strict';
 
   /* ---------- the one object the page saves ---------- */
   VB.defaultStore = function () {
@@ -77,7 +76,7 @@ export default function (VB) {
   const okSets = s => isObj(s) && isInt(s.us, 0, 9) && isInt(s.them, 0, 9);
   function cleanSnap(raw) {
     if (typeof raw !== 'string') return null;
-    let s; try { s = JSON.parse(raw); } catch (e) { return null; }
+    let s; try { s = JSON.parse(raw); } catch { return null; }
     return isObj(s) && isInt(s.step, 0, 5) && typeof s.weServe === 'boolean' && isInt(s.us, 0, 99) && isInt(s.them, 0, 99) &&
       okSets(s.sets) && isInt(s.n, 0, 999) && isInt(s.logLen, 0, 999) ? raw : null;
   }
@@ -161,7 +160,7 @@ export default function (VB) {
     const bytes = all.slice(1, -2), sum = fletcher(bytes);
     if (sum[0] !== all[all.length - 2] || sum[1] !== all[all.length - 1]) return bad;
     let p;
-    try { p = JSON.parse(fromUtf8(bytes)); } catch (e) { return bad; }
+    try { p = JSON.parse(fromUtf8(bytes)); } catch { return bad; }
     if (!Array.isArray(p) || p.length !== 5 || !isInt(p[1], 0, 11)) return bad;
     const names = {}, wf = {}, pat = {}, lanes = {};
     if (Array.isArray(p[0])) p[0].forEach((v, i) => { if (VB.IDS[i]) names[VB.IDS[i]] = v; });

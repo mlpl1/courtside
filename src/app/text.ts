@@ -16,7 +16,7 @@ export const rotName = (step: number): string => t('court.rotation', { z: VB.ROT
 export const phaseName = (weServe: boolean): string => t(weServe ? 'court.phase.serve' : 'court.phase.recv');
 export function listOf(items: string[]): string {
   try { return new Intl.ListFormat(LOCALES[lang()], { style: 'long', type: 'conjunction' }).format(items); }
-  catch (e) { return items.length < 2 ? items.join('') : items.slice(0, -1).join(', ') + ' ' + t('app.and') + ' ' + items[items.length - 1]; }
+  catch { return items.length < 2 ? items.join('') : items.slice(0, -1).join(', ') + ' ' + t('app.and') + ' ' + items[items.length - 1]; }
 }
 export const metres = (v: number): string => v.toLocaleString(LOCALES[lang()], { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 

@@ -18,12 +18,12 @@ export default function Team() {
   let shareBox!: HTMLTextAreaElement;
   const copy = () => {
     const done = (ok: boolean) => { setNote(t(ok ? 'team.copied' : 'team.copyFail')); if (!ok) { shareBox.focus(); shareBox.select(); } };
-    try { navigator.clipboard.writeText(shareCode()).then(() => done(true), () => done(false)); } catch (e) { done(false); }
+    try { navigator.clipboard.writeText(shareCode()).then(() => done(true), () => done(false)); } catch { done(false); }
   };
   const link = () => {
     const text = shareCode();
     setUi(u => { u.hashSeen = text; });
-    try { location.hash = text; } catch (e) { /* the code can still be copied */ }
+    try { location.hash = text; } catch { /* the code can still be copied */ }
     setNote(t('team.linked'));
   };
   const read = () => setUi(u => { u.imp.res = VB.decodeSetup(u.imp.text); u.imp.done = false; });
