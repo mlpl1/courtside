@@ -1518,6 +1518,35 @@
   }
  },
  {
+  "name": "keys: with the scrubber focused, ↑ moves it to the next stage and leaves the rotation alone",
+  "ok": true,
+  "detail": {
+   "before": {
+    "scrub": 0,
+    "rot": 0
+   },
+   "after": {
+    "scrub": 1,
+    "rot": 0
+   }
+  }
+ },
+ {
+  "name": "keys: away from the scrubber, ↓ still changes the rotation",
+  "ok": true,
+  "detail": 1
+ },
+ {
+  "name": "keys: Escape closes a sheet while one of its text fields has focus",
+  "ok": true,
+  "detail": null
+ },
+ {
+  "name": "keys: no script errors",
+  "ok": true,
+  "detail": []
+ },
+ {
   "name": "name field: what is typed stays as typed while the field has focus",
   "ok": true,
   "detail": "  anna   b  "
