@@ -76,9 +76,12 @@ export function leaveQuiz(): void {
 }
 export function showSheet(name: SheetName | null): void {
   const wasQuiz = ui.quiz.on && name !== 'quiz';
+  const prev = ui.sheet,
+    focusInside = !!prev && !!document.getElementById('sheet-' + prev)?.contains(document.activeElement);
   setUi(u => {
     u.sheet = name;
   });
+  if (focusInside && name !== prev) document.getElementById('tab-' + prev)?.focus(); // or focus drops to <body> with the hidden sheet
   if (wasQuiz) {
     leaveQuiz();
     changeScript(false);

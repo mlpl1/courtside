@@ -1518,6 +1518,27 @@
   }
  },
  {
+  "name": "focus: closing a sheet with Escape or its × button puts focus back on its tab",
+  "ok": true,
+  "detail": {
+   "byEsc": "tab-rally",
+   "byX": "tab-team"
+  }
+ },
+ {
+  "name": "focus: in the wide layout the first score button has room for its whole focus ring",
+  "ok": true,
+  "detail": {
+   "out": 4,
+   "room": {
+    "top": 5,
+    "left": 5,
+    "right": 339.90625
+   },
+   "focused": true
+  }
+ },
+ {
   "name": "keys: with the scrubber focused, ↑ moves it to the next stage and leaves the rotation alone",
   "ok": true,
   "detail": {
