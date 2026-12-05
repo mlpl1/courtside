@@ -3,12 +3,13 @@
 import { defineConfig } from 'vite';
 import solid from '@solidjs/vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
+import Icons from 'unplugin-icons/vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
 export default defineConfig({
   root: 'src/app',
   base: './',
-  plugins: [solid(), tailwindcss(), viteSingleFile()],
+  plugins: [solid(), tailwindcss(), Icons({ compiler: 'solid', scale: 0 }), viteSingleFile()], // icons: ~icons/<set>/<name>, inline SVG made at build time; their size comes from CSS
   build: {
     outDir: '../../dist',
     emptyOutDir: true,

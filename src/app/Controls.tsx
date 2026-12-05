@@ -5,6 +5,8 @@ import { store } from './state.ts';
 import { ui } from './uiState.ts';
 import { t, tf, nameOf, rotName } from './text.ts';
 import { ICON, ICON_BTN } from './look.ts';
+import IconUndo from '~icons/lucide/undo-2';
+import IconCycle from '~icons/lucide/rotate-cw';
 import { chooseScenario, setStep, recordRally, undoRally, toggleServe } from './actions.ts';
 
 const SIDE_ZONE = { R: 4, C: 3, L: 2 } as const;
@@ -34,16 +36,7 @@ export default function Controls() {
               {t(`rally.scenario.${s}`)}
               {tagged() ? (
                 <span class="zone-tag ml-[5px] inline-flex items-center gap-[3px] rounded-full border-[1.5px] border-current py-0 pr-1.5 pl-1 align-[1px] text-[12px] leading-[1.3]">
-                  <svg class="size-[11px]" viewBox="0 0 24 24" aria-hidden="true">
-                    <path
-                      d="M12 5a7 7 0 106.3 4M12 5l3.5-3M12 5l3.5 3"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.6"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
+                  <IconCycle class="size-[11px] [&_*]:stroke-[2.6]" aria-hidden="true" />
                   {SIDE_ZONE[store.view.side]}
                 </span>
               ) : null}
@@ -123,9 +116,7 @@ export default function Controls() {
           disabled={!m().hist.length}
           onClick={undoRally}
         >
-          <svg class={ICON} viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 6L4 11l5 5v-3.5h5.5a3.5 3.5 0 010 7H9v2.5h5.5a6 6 0 000-12H9z" />
-          </svg>
+          <IconUndo class={ICON} aria-hidden="true" />
         </button>
       </div>
     </section>

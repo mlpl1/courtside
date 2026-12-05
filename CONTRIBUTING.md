@@ -92,6 +92,20 @@ Writing utilities:
 - **Checking the look:** run `node test/screens.mjs shoot <dir>` on a build of `main` (`PAGE=<file>`) and on yours,
   then `node test/screens.mjs compare <mainDir> <yourDir>`. Every view must match, or each difference be explained.
 
+### Icons
+
+Icons come from [Lucide](https://lucide.dev/icons) through `unplugin-icons`, which turns each one into inline SVG at
+build time, so only the icons used reach the page.
+
+- **Adding one:** find its name on lucide.dev and import it as a component, such as
+  `import IconPlay from '~icons/lucide/play'`. Use it as `<IconPlay class={ICON} aria-hidden="true" />`, inside a
+  button that has an `aria-label`.
+- **Size and style:** `ICON` (20px outline) and `ICON_FILLED` (20px, shapes filled, for play, pause and skip) are in
+  `src/app/look.ts`. Lucide draws outlines with a 2px stroke; a smaller icon may need a heavier one
+  (`[&_*]:stroke-[2.6]`, as the zone tag does).
+- **Colour:** icons draw in `currentColor`, so they follow the text colour of their button.
+- **Types:** `src/app/icons.d.ts` types the `~icons/*` imports for Solid 2.
+
 ## Agent skills
 
 Instructions for coding agents (Claude Code and others) live in `.claude/skills/`. An agent loads a skill when its description matches the task.

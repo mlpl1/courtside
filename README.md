@@ -85,3 +85,4 @@ after a change that adds, renames or fixes checks: open the latest green run on 
 ## Credits
 
 Font: Titillium Web, Accademia di Belle Arti di Urbino, SIL Open Font License 1.1.
+Icons: [Lucide](https://lucide.dev), Lucide Contributors, ISC License.
