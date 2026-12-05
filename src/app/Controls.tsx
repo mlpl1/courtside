@@ -2,6 +2,7 @@
 import VB from '../core.js';
 import type { Scenario } from '../core.js';
 import { store } from './state.ts';
+import { ui } from './uiState.ts';
 import { t, tf, nameOf, rotName } from './text.ts';
 import { chooseScenario, setStep, recordRally, undoRally, toggleServe } from './actions.ts';
 
@@ -12,7 +13,7 @@ export default function Controls() {
   const m = () => store.match;
   const over = () => VB.setOver(store.match);
   return (
-    <section class="controls">
+    <section class="controls" inert={ui.quiz.on}>
       {/* biome-ignore lint/a11y/useSemanticElements: a row of buttons named by aria-label; a <fieldset> would need a <legend> and a reset of its default border, padding and min-width */}
       <div class="scen" id="scen" role="group" aria-label={t('rally.aria.scenario')}>
         {SCENARIOS.map(s => {

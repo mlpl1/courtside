@@ -582,6 +582,14 @@
   }
  },
  {
+  "name": "quiz: Tab never reaches the dimmed score and transport controls, and they cannot take focus",
+  "ok": true,
+  "detail": {
+   "reached": [],
+   "scored": false
+  }
+ },
+ {
   "name": "quiz: tapping the court places the puck there",
   "ok": true,
   "detail": [
@@ -604,6 +612,10 @@
  },
  {
   "name": "quiz: leaving the quiz brings the board back",
+  "ok": true
+ },
+ {
+  "name": "quiz: after leaving, the score and transport controls take focus again",
   "ok": true
  },
  {
