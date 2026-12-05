@@ -25,9 +25,9 @@ for (const b of BUILDS) {
     assert.match(html, /<title>[^<]+<\/title>/);
     assert.equal((html.match(/<script/g) || []).length, 1, 'one inline script');
     assert.ok(!/<script[^>]+src=/.test(html) && !/<link[^>]+href=/.test(html), 'no external script or stylesheet');
-    // nothing is fetched at run time: the only URLs allowed are the font licence note and SVG namespaces
+    // nothing is fetched at run time: the only URLs allowed are the font and Tailwind licence notes and SVG namespaces
     const urls = (html.match(/https?:\/\/[^\s"'<>)]+/g) || []).filter(
-      u => !/^http:\/\/www\.w3\.org\//.test(u) && !/openfontlicense\.org|scripts\.sil\.org/.test(u)
+      u => !/^http:\/\/www\.w3\.org\//.test(u) && !/openfontlicense\.org|scripts\.sil\.org|^https:\/\/tailwindcss\.com$/.test(u)
     );
     assert.deepEqual(urls, []);
     assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|@import/.test(html), 'no network calls');
