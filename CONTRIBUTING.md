@@ -66,7 +66,7 @@ Instructions for coding agents (Claude Code and others) live in `.claude/skills/
 
 - **Our skills:** edit them like any other file.
 - **Installed skills:** don't edit them. `skills-lock.json` pins each one to a commit and a hash of its files, and Biome leaves their Markdown alone so the hash stays valid. Their examples are often React: read them as ideas, not code to copy.
-- **Restore** (a fresh clone has them already; this repairs a changed copy): `DISABLE_TELEMETRY=1 npx skills install --frozen-lockfile`.
+- **Restore** (a fresh clone has them already; this repairs a changed copy): `DISABLE_TELEMETRY=1 npx skills install --frozen-lockfile -a claude-code`. Without `-a`, the CLI also links the skills into every other agent it finds on the machine. It keeps its own copy in `.agents/`, which git ignores.
 - **Update:** `DISABLE_TELEMETRY=1 npx skills check` lists newer versions. Before `npx skills update <name>`, read what changed in the source between the two commits; commit the new files with `skills-lock.json`.
 - **Adding one:** read every file it ships before installing. Leave it out if it runs or downloads code, fetches its rules at run time, sends telemetry, or tells the agent to commit, push, open pull requests or add attribution. Install with `DISABLE_TELEMETRY=1 npx skills add <source> --skill <name> -a claude-code --copy -y`, try it once on a real task here, and remove it if it finds nothing.
 
