@@ -3,8 +3,18 @@
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
-    // build output, screenshots, recorded data and the lock file are not source
-    "includes": ["**", "!dist", "!shots", "!test/fixtures", "!test/browser-baseline.json", "!docs/superpowers/baseline-results.json", "!package-lock.json"]
+    // build output, screenshots, recorded data and the lock file are not source; installed agent skills must stay
+    // byte-identical to the hash in skills-lock.json, so their Markdown is left as it came (scripts are still checked)
+    "includes": [
+      "**",
+      "!dist",
+      "!shots",
+      "!test/fixtures",
+      "!test/browser-baseline.json",
+      "!docs/superpowers/baseline-results.json",
+      "!package-lock.json",
+      "!.claude/skills/**/*.md"
+    ]
   },
   "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 160 },
   "javascript": {

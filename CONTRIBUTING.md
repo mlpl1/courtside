@@ -52,6 +52,24 @@ Every issue gets one or more `area/*` labels and one `priority/*` label at triag
 - **Turning a rule off:** do it in `biome.jsonc` with a comment saying why. To silence one place, put `// biome-ignore lint/<group>/<rule>: <reason>` on the line before it.
 - **`git blame`:** the one-time formatting commit is listed in `.git-blame-ignore-revs`. GitHub skips it already; to skip it locally too, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
 
+## Agent skills
+
+Instructions for coding agents (Claude Code and others) live in `.claude/skills/`. An agent loads a skill when its description matches the task.
+
+| Skill                   | For                                                                                                 | Source                     |
+| ----------------------- | --------------------------------------------------------------------------------------------------- | -------------------------- |
+| `add-text`              | adding or changing a text in both languages; `update-golden.mjs` updates `test/fixtures/texts.json` | ours                       |
+| `add-browser-check`     | adding a check to `test/render.mjs` and to the baseline                                             | ours                       |
+| `fixing-accessibility`  | keyboard, focus, names and announcements                                                            | `ibelick/skills`           |
+| `web-design-guidelines` | reviewing UI code against a list of interface rules                                                 | `vercel-labs/agent-skills` |
+| `emil-design-eng`       | animation, easing, drag and press feedback                                                          | `emilkowalski/skills`      |
+
+- **Our skills:** edit them like any other file.
+- **Installed skills:** don't edit them. `skills-lock.json` pins each one to a commit and a hash of its files, and Biome leaves their Markdown alone so the hash stays valid. Their examples are often React: read them as ideas, not code to copy.
+- **Restore** (a fresh clone has them already; this repairs a changed copy): `DISABLE_TELEMETRY=1 npx skills install --frozen-lockfile`.
+- **Update:** `DISABLE_TELEMETRY=1 npx skills check` lists newer versions. Before `npx skills update <name>`, read what changed in the source between the two commits; commit the new files with `skills-lock.json`.
+- **Adding one:** read every file it ships before installing. Leave it out if it runs or downloads code, fetches its rules at run time, sends telemetry, or tells the agent to commit, push, open pull requests or add attribution. Install with `DISABLE_TELEMETRY=1 npx skills add <source> --skill <name> -a claude-code --copy -y`, try it once on a real task here, and remove it if it finds nothing.
+
 ## Branches, commits and pull requests
 
 - **Branch:** start from the issue, with `gh issue develop <N> --name <type>/<N>-<slug> --base main`, for example `fix/8-name-field-spaces`. The branch is then linked to the issue.
