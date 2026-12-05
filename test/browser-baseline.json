@@ -619,6 +619,47 @@
   "ok": true
  },
  {
+  "name": "quiz keyboard: Tab reaches the court, which asks to place the player with the arrow keys",
+  "ok": true,
+  "detail": {
+   "at": "court",
+   "court": {
+    "role": "application",
+    "label": "Court. Place L with the arrow keys, then press Enter."
+   }
+  }
+ },
+ {
+  "name": "quiz keyboard: the first arrow puts the puck mid-court, the next ones move it (0.5 m, Shift 0.1 m), and its position is read out",
+  "ok": true,
+  "detail": {
+   "placed": [
+    5.5,
+    4.4
+   ],
+   "said": "L: 4.4 m from the net, 5.5 m from the left sideline."
+  }
+ },
+ {
+  "name": "quiz keyboard: Enter checks the answer, and Enter again asks the next question",
+  "ok": true,
+  "detail": {
+   "res": {
+    "result": true,
+    "score": "0 right out of 1"
+   },
+   "next": {
+    "result": false,
+    "pos": ""
+   }
+  }
+ },
+ {
+  "name": "quiz keyboard: no script errors",
+  "ok": true,
+  "detail": []
+ },
+ {
   "name": "quiz: no script errors",
   "ok": true,
   "detail": []

@@ -215,7 +215,10 @@
   "app.lang.label": "Language",
   "app.lang.en": "English",
   "app.lang.it": "Italiano",
-  "rules.diagram": "Three stances seen from above: legal, tight and fault."
+  "rules.diagram": "Three stances seen from above: legal, tight and fault.",
+  "quiz.keys": "With a keyboard: Tab to the court, move the puck with the arrow keys (Shift for small steps), then press Enter.",
+  "quiz.court": "Court. Place <name> with the arrow keys, then press Enter.",
+  "quiz.pos": "<name>: <net> m from the net, <left> m from the left sideline."
  },
  "it": {
   "app.title": "Lavagna rotazioni",
@@ -433,6 +436,9 @@
   "app.lang.label": "Lingua",
   "app.lang.en": "English",
   "app.lang.it": "Italiano",
-  "rules.diagram": "Tre posizioni viste dall'alto: regolare, al limite e fallo."
+  "rules.diagram": "Tre posizioni viste dall'alto: regolare, al limite e fallo.",
+  "quiz.keys": "Con la tastiera: Tab fino al campo, sposta la pedina con le frecce (Maiusc per passi piccoli), poi premi Invio.",
+  "quiz.court": "Campo. Posiziona <name> con le frecce, poi premi Invio.",
+  "quiz.pos": "<name>: <net> m dalla rete, <left> m dalla linea laterale sinistra."
  }
 }

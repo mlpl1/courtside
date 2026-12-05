@@ -4,7 +4,7 @@ import VB from '../../core.js';
 import type { Id } from '../../core.js';
 import { store } from '../state.ts';
 import { ui, setUi } from '../uiState.ts';
-import { t, code, nameOf, rotName, phaseName, pairText } from '../text.ts';
+import { t, code, nameOf, rotName, phaseName, pairText, metres } from '../text.ts';
 import { infoModel } from '../court/draw.ts';
 import { quizStart, quizNext, quizCheck, quizStop } from '../actions.ts';
 import { SheetHead, Field, Btn } from './bits.tsx';
@@ -47,13 +47,27 @@ export default function Quiz() {
         <p class="long" id="quizQ">
           {t('quiz.q', { rot: rotName(q().q!.step), phase: phaseName(q().q!.weServe), name: nameOf(q().q!.id) })}
         </p>
-        <Show when={q().res} fallback={<p class="muted">{t('quiz.how')}</p>}>
+        <Show
+          when={q().res}
+          fallback={
+            <>
+              <p class="muted">{t('quiz.how')}</p>
+              <p class="muted keys">{t('quiz.keys')}</p>
+            </>
+          }
+        >
           {r => (
             <p class={'note ' + (r().ok ? 'good' : r().legal ? '' : 'bad')} id="quizResult">
               {r().legal ? infoModel(null).text : t('quiz.fault') + ' ' + pairText('fault', r().faults[0])}
             </p>
           )}
         </Show>
+        {/* where the puck is, read out as it moves (always in the page, so it is announced) */}
+        <div role="status" id="quizPos">
+          <Show when={!q().res && q().p}>
+            {p => <p class="muted">{t('quiz.pos', { name: nameOf(q().q!.id), net: metres(p()[1]), left: metres(p()[0]) })}</p>}
+          </Show>
+        </div>
         <p class="muted" id="quizScore">
           {t('quiz.score', { right: q().right, total: q().total })}
         </p>
