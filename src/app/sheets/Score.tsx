@@ -10,6 +10,7 @@ import { SheetHead, Field, Seg, Btn } from './bits.tsx';
 
 export default function Score() {
   const m = () => store.match;
+  const inProgress = () => m().us + m().them > 0 && !VB.setOver(m()); // rallies played and the set not over
   const restart = (fn: Parameters<typeof mutate>[0]) => {
     mutate(fn);
     mutate(d => {
@@ -78,9 +79,10 @@ export default function Score() {
       <div class="row">
         <Btn
           act="newSet"
-          label={t('score.start')}
+          label={ui.armed === 'newSet' ? t('app.confirm') : t('score.start')}
           cls="primary"
           onClick={() => {
+            if (inProgress() && !armed('newSet')) return; // a set in progress has no undo once replaced: ask first
             const o = { ...ui.newSet };
             restart(d => {
               VB.newSet(d.match, o);

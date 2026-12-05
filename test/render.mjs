@@ -782,6 +782,27 @@ if (want('laptop'))
     s = await state(page);
     check('set end: undo steps back into the set', s.us === '14' && !(await page.evaluate(() => document.getElementById('btnUs').disabled)), s.us);
 
+    // starting a new set: a set in progress is lost for good (no undo), so it asks first; a finished one does not
+    const startLabel = () => page.evaluate(() => document.querySelector('[data-act="newSet"]').textContent);
+    await page.click('[data-act="newSet"]');
+    await sleep(300);
+    const asked = { us: (await state(page)).us, label: await startLabel() };
+    check('new set mid-set: the first tap only asks to confirm, the score stays', asked.us === '14' && asked.label === format('en', 'app.confirm'), asked);
+    await page.click('[data-act="newSet"]');
+    await sleep(900);
+    s = await state(page);
+    check('new set mid-set: the second tap starts the new set', s.us === '0' && s.them === '0' && (await startLabel()) === format('en', 'score.start'), s);
+    for (let i = 0; i < 15; i++) {
+      await page.click('#btnUs');
+      await sleep(120);
+    }
+    await sleep(600);
+    const won = (await state(page)).us;
+    await page.click('[data-act="newSet"]');
+    await sleep(900);
+    s = await state(page);
+    check('new set after a finished set: one tap starts it', won === '15' && s.us === '0', { won, us: s.us });
+
     // share through the address, then reset everything
     await page.click('#tab-team');
     await sleep(200);

@@ -819,6 +819,40 @@
   "detail": "14"
  },
  {
+  "name": "new set mid-set: the first tap only asks to confirm, the score stays",
+  "ok": true,
+  "detail": {
+   "us": "14",
+   "label": "Tap again to confirm"
+  }
+ },
+ {
+  "name": "new set mid-set: the second tap starts the new set",
+  "ok": true,
+  "detail": {
+   "verdict": "clear",
+   "text": "All 9 pairs are clear.",
+   "title": "Whistle",
+   "badge": "Legal",
+   "us": "0",
+   "them": "0",
+   "rot": 3,
+   "serve": false,
+   "scrub": 0,
+   "max": 4,
+   "lang": "en",
+   "sheet": "sheet-score"
+  }
+ },
+ {
+  "name": "new set after a finished set: one tap starts it",
+  "ok": true,
+  "detail": {
+   "won": "15",
+   "us": "0"
+  }
+ },
+ {
   "name": "share: \"Put it in the link\" writes the code to the page address without re-importing it",
   "ok": true,
   "detail": {
