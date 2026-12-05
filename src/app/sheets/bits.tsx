@@ -1,6 +1,6 @@
 // Small building blocks shared by the sheets. They produce the same markup as the legacy board
 // (class names, data-act/data-v, aria-pressed), and keep their nodes when the state changes, so focus stays put.
-import { For, createEffect } from 'solid-js';
+import { For, createEffect, createUniqueId } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { t, tf } from '../text.ts';
 import { closeSheet } from '../actions.ts';
@@ -16,9 +16,13 @@ export function SheetHead(props: { title: string }) {
   );
 }
 export function Field(props: { label: string; children: JSX.Element }) {
+  const id = createUniqueId();
   return (
-    <div class="field">
-      <span class="flabel">{props.label}</span>
+    // biome-ignore lint/a11y/useSemanticElements: a <fieldset> would need a <legend> and a reset of its default border, padding and min-width
+    <div class="field" role="group" aria-labelledby={id}>
+      <span class="flabel" id={id}>
+        {props.label}
+      </span>
       {props.children}
     </div>
   );

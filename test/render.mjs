@@ -580,6 +580,23 @@ if (want('quiz'))
       v.length === 1 && /S\d/.test(q1.q) && q1.checkOff && q1.dim === 'none',
       { v, q1 }
     );
+    // the dimmed score and transport controls must be out of reach from the keyboard too, not only for the pointer
+    const tabbed = [];
+    await page.evaluate(() => document.activeElement?.blur());
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press('Tab');
+      tabbed.push(
+        await page.evaluate(() =>
+          document.activeElement?.closest('.controls, .transport') ? document.activeElement.id || document.activeElement.textContent : null
+        )
+      );
+    }
+    const reached = tabbed.filter(Boolean);
+    const scored = await page.evaluate(() => {
+      document.getElementById('btnUs').focus();
+      return document.activeElement?.id === 'btnUs';
+    });
+    check('quiz: Tab never reaches the dimmed score and transport controls, and they cannot take focus', reached.length === 0 && !scored, { reached, scored });
     const m = await mapper(page),
       spot = m.px([4.5, 5.0]);
     await page.touchscreen.tap(spot.x, spot.y);
@@ -606,7 +623,66 @@ if (want('quiz'))
       'quiz: leaving the quiz brings the board back',
       (await vis()).length === 7 && (await page.evaluate(() => getComputedStyle(document.querySelector('.controls')).pointerEvents)) !== 'none'
     );
+    check(
+      'quiz: after leaving, the score and transport controls take focus again',
+      await page.evaluate(() => {
+        document.getElementById('btnUs').focus();
+        const us = document.activeElement?.id === 'btnUs';
+        document.getElementById('btnPlay').focus();
+        return us && document.activeElement?.id === 'btnPlay';
+      })
+    );
     check('quiz: no script errors', errors.length === 0, errors);
+    await ctx.close();
+  });
+
+/* ================= the quiz from the keyboard alone ================= */
+if (want('quiz keyboard'))
+  await section('quiz keyboard', async () => {
+    const { ctx, page, errors } = await open({ w: 1280, h: 800 });
+    await page.click('#tab-quiz');
+    await sleep(350);
+    await page.selectOption('#quizWho', 'L'); // the libero never serves, so the court's edges are the only limit on the puck
+    await page.click('[data-act="quizStart"]');
+    await sleep(500);
+    let at = null;
+    for (let i = 0; i < 60 && at !== 'court'; i++) {
+      await page.keyboard.press('Tab');
+      at = await page.evaluate(() => document.activeElement?.id);
+    }
+    const court = await page.evaluate(() => {
+      const c = document.getElementById('court');
+      return { role: c.getAttribute('role'), label: c.getAttribute('aria-label') };
+    });
+    check(
+      'quiz keyboard: Tab reaches the court, which asks to place the player with the arrow keys',
+      at === 'court' && court.role === 'application' && court.label.startsWith('Court. Place ') && court.label.endsWith('arrow keys, then press Enter.'),
+      { at, court }
+    );
+    for (const k of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'Shift+ArrowUp']) await page.keyboard.press(k);
+    await sleep(300);
+    const placed = (await puck(page, 'L')).p,
+      said = await page.evaluate(() => document.getElementById('quizPos')?.textContent ?? null);
+    check(
+      'quiz keyboard: the first arrow puts the puck mid-court, the next ones move it (0.5 m, Shift 0.1 m), and its position is read out',
+      near(placed, [5.5, 4.4], 0.02) && /4\.4 m from the net, 5\.5 m from the left sideline/.test(said),
+      { placed, said }
+    );
+    await page.keyboard.press('Enter');
+    await sleep(400);
+    const res = await page.evaluate(() => ({
+      result: !!document.getElementById('quizResult'),
+      score: document.getElementById('quizScore')?.textContent ?? null
+    }));
+    await page.keyboard.press('Enter');
+    await sleep(400);
+    const next = await page.evaluate(() => ({ result: !!document.getElementById('quizResult'), pos: document.getElementById('quizPos')?.textContent ?? null }));
+    check(
+      'quiz keyboard: Enter checks the answer, and Enter again asks the next question',
+      res.result && /out of 1/.test(res.score) && !next.result && next.pos === '',
+      { res, next }
+    );
+    check('quiz keyboard: no script errors', errors.length === 0, errors);
     await ctx.close();
   });
 
@@ -1346,6 +1422,116 @@ if (want('focus'))
       return a?.dataset ? { act: a.dataset.act, v: a.dataset.v } : null;
     });
     check('focus: a sheet control keeps keyboard focus after it is used', !!after && after.act === before.act && after.v === before.v, { before, after });
+    // closing a sheet hides everything in it; focus must not fall to <body>
+    const focused = () => page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName);
+    await page.keyboard.press('Escape');
+    await sleep(400);
+    const byEsc = await focused();
+    await page.click('#tab-team');
+    await sleep(350);
+    await page.focus('#sheet-team [data-act="close"]');
+    await page.keyboard.press('Enter');
+    await sleep(400);
+    const byX = await focused();
+    check('focus: closing a sheet with Escape or its × button puts focus back on its tab', byEsc === 'tab-rally' && byX === 'tab-team', { byEsc, byX });
+    await ctx.close();
+    // wide layout: the side column scrolls, and a scroll box clips what sticks out of it, focus rings included
+    const wide = await open({ w: 1280, h: 800 });
+    await wide.page.keyboard.press('Tab');
+    const ring = await wide.page.evaluate(() => {
+      const b = document.getElementById('btnUs'),
+        side = document.querySelector('.side');
+      b.focus();
+      const o = getComputedStyle(b),
+        out = parseFloat(o.outlineWidth) + parseFloat(o.outlineOffset),
+        r = b.getBoundingClientRect(),
+        sr = side.getBoundingClientRect();
+      return { out, room: { top: r.top - sr.top, left: r.left - sr.left, right: sr.right - r.right }, focused: document.activeElement === b };
+    });
+    check(
+      'focus: in the wide layout the first score button has room for its whole focus ring',
+      ring.focused && ring.out > 0 && ring.room.top >= ring.out && ring.room.left >= ring.out && ring.room.right >= ring.out,
+      ring
+    );
+    await wide.ctx.close();
+  });
+
+/* ================= what screen readers get: names, groups, live regions ================= */
+if (want('names'))
+  await section('names', async () => {
+    const { ctx, page, errors } = await open({ w: 390, h: 740, mobile: true });
+    const T = (k, p) => format('en', k, p);
+    const named = (role, name) => page.getByRole(role, { name, exact: true }).count();
+    await page.tap('#btnUs');
+    await sleep(500);
+    const score = {
+      us: await named('button', `${T('score.us')} 1. ${T('score.aria.usWon')}`),
+      them: await named('button', `${T('score.them')} 0. ${T('score.aria.themWon')}`)
+    };
+    check('names: the "Us" and "Them" buttons are named with their word and their score', score.us === 1 && score.them === 1, score);
+    const v0 = await page.evaluate(() => {
+      const b = document.getElementById('verdict');
+      return {
+        live: b.getAttribute('aria-live'),
+        textLive: document.getElementById('stageText').getAttribute('aria-live'),
+        expanded: b.getAttribute('aria-expanded'),
+        controls: b.getAttribute('aria-controls')
+      };
+    });
+    await page.tap('#verdict');
+    await sleep(400);
+    const v1 = await page.evaluate(() => document.getElementById('verdict').getAttribute('aria-expanded'));
+    check(
+      'names: the verdict text is the live region, and on a phone the verdict says whether the Rally sheet is open',
+      v0.live === null && v0.textLive === 'polite' && v0.expanded === 'false' && v0.controls === 'sheet-rally' && v1 === 'true',
+      { v0, v1 }
+    );
+    await page.tap('#tab-score');
+    await sleep(400);
+    const group = page.getByRole('group', { name: T('score.to'), exact: true });
+    const inGroup = { groups: await group.count(), b25: await group.getByRole('button', { name: '25', exact: true }).count() };
+    check('names: a group of choices is named by its label ("Played to" holds 25 and 15)', inGroup.groups === 1 && inGroup.b25 === 1, inGroup);
+    await page.tap('#tab-team');
+    await sleep(400);
+    const regions = await page.evaluate(() => document.querySelectorAll('#sheet-team [role="status"]').length);
+    await page.fill('#importText', 'not a code');
+    await page.tap('[data-act="read"]');
+    await sleep(400);
+    const err = await page.evaluate(() => !!document.getElementById('importPreview')?.closest('[role="status"]'));
+    check('names: Team sheet messages appear inside status regions that are there before them', regions >= 2 && err, { regions, err });
+    await page.tap('#tab-rules');
+    await sleep(400);
+    const fig = await page.evaluate(() => document.querySelector('.feet-fig')?.getAttribute('aria-label'));
+    check('names: the Rules diagram has a short name of its own', fig === T('rules.diagram'), fig);
+    check('names: no script errors', errors.length === 0, errors);
+    await ctx.close();
+  });
+
+/* ================= keyboard: the scrubber's arrows, and Escape from a text field ================= */
+if (want('keys'))
+  await section('keys', async () => {
+    const { ctx, page, errors } = await open({ w: 390, h: 740, mobile: true });
+    await page.focus('#scrub');
+    const s0 = await state(page);
+    await page.keyboard.press('ArrowUp');
+    await sleep(1500);
+    const s1 = await state(page);
+    check(
+      'keys: with the scrubber focused, ↑ moves it to the next stage and leaves the rotation alone',
+      s0.scrub === 0 && Math.abs(s1.scrub - 1) < 0.01 && s1.rot === s0.rot,
+      { before: { scrub: s0.scrub, rot: s0.rot }, after: { scrub: s1.scrub, rot: s1.rot } }
+    );
+    await page.evaluate(() => document.activeElement?.blur());
+    await page.keyboard.press('ArrowDown');
+    await sleep(900);
+    check('keys: away from the scrubber, ↓ still changes the rotation', (await state(page)).rot !== s1.rot, (await state(page)).rot);
+    await page.click('#tab-team');
+    await sleep(350);
+    await page.focus('#name-S');
+    await page.keyboard.press('Escape');
+    await sleep(400);
+    check('keys: Escape closes a sheet while one of its text fields has focus', (await state(page)).sheet === null, (await state(page)).sheet);
+    check('keys: no script errors', errors.length === 0, errors);
     await ctx.close();
   });
 

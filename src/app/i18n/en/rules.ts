@@ -4,6 +4,7 @@ export const rules = {
   h1: 'How positions are judged',
   p1: 'Positions are checked at the instant the server hits the ball, and only for the receiving team (FIPAV rules 2025-28, rule 7.4). After the hit everyone is free to move.',
   p2: 'Referees look at the feet (7.4.3). A back-row player is out of position only when both feet are in front of the front-row player of the same column. A side player is out of position only when both feet are past another player of the same row. Level is legal.',
+  diagram: 'Three stances seen from above: legal, tight and fault.',
   p3: 'On this board each puck stands for two feet side by side, 30 cm long and 46 cm wide together. A real stance wins or loses a few centimetres, so leave a margin.',
   h2: 'Rotation and libero',
   p4: 'You rotate one position clockwise only when you win the rally on their serve (7.6).',

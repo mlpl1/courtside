@@ -5,6 +5,7 @@ export const rules: Catalog['rules'] = {
   h1: 'Come si giudicano le posizioni',
   p1: "Le posizioni si controllano nell'istante in cui il battitore colpisce la palla, e solo per la squadra in ricezione (Regole di Gioco FIPAV 2025-28, regola 7.4). Dopo il colpo tutti sono liberi di muoversi.",
   p2: 'Gli arbitri guardano i piedi (7.4.3). Un giocatore di seconda linea è in fallo solo se ha entrambi i piedi davanti al giocatore di prima linea corrispondente. Un giocatore laterale è in fallo solo se ha entrambi i piedi oltre un compagno della stessa linea. In linea è regolare.',
+  diagram: "Tre posizioni viste dall'alto: regolare, al limite e fallo.",
   p3: 'Su questa lavagna ogni pedina rappresenta due piedi affiancati, lunghi 30 cm e larghi 46 cm in tutto. Una postura reale guadagna o perde qualche centimetro, quindi lasciate margine.',
   h2: 'Rotazione e libero',
   p4: 'Si ruota di una posizione in senso orario solo quando si vince lo scambio sulla loro battuta (7.6).',

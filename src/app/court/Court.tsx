@@ -8,8 +8,9 @@ import { V, U } from './geometry.ts';
 import { court, resize, kick, script } from '../engine.ts';
 import { ui } from '../uiState.ts';
 import { store } from '../state.ts';
-import { t, code } from '../text.ts';
+import { t, code, nameOf } from '../text.ts';
 import { wireDrag } from './drag.ts';
+import { quizKey } from './quizKeys.ts';
 
 const ZONES: Record<string, [number, number]> = { 4: [150, 150], 3: [450, 150], 2: [750, 150], 5: [150, 600], 6: [450, 600], 1: [750, 600] };
 
@@ -114,6 +115,7 @@ export default function Court() {
   const w = (V.x1 - V.x0) * U,
     h = (V.y1 - V.y0) * U;
   const refs = { layers: {}, nodes: {}, courtText: {} } as CourtRefs;
+  const placing = () => ui.quiz.on && !!ui.quiz.q; // a quiz question is open: the court takes keys
   for (const id of VB.IDS) refs.nodes[id] = {} as PuckNodes;
   let wrap!: HTMLDivElement;
   const lines = { class: 'c-line', 'stroke-width': 5 };
@@ -152,10 +154,12 @@ export default function Court() {
           refs.svg = e;
         }}
         id="court"
-        role="img"
+        role={placing() ? 'application' : 'img'}
+        tabindex={placing() ? 0 : undefined}
         preserveAspectRatio="xMidYMid meet"
         viewBox={`${V.x0 * U} ${V.y0 * U} ${w} ${h}`}
-        aria-label={t('court.aria.court')}
+        aria-label={placing() ? t('quiz.court', { name: nameOf(ui.quiz.q!.id) }) : t('court.aria.court')}
+        onKeyDown={quizKey}
       >
         <defs>
           <pattern id="hatch" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">

@@ -2,6 +2,7 @@
 import { ui, isWide } from './uiState.ts';
 import { info } from './engine.ts';
 import { showSheet } from './actions.ts';
+import { tf } from './text.ts';
 
 export default function Verdict() {
   return (
@@ -10,13 +11,16 @@ export default function Verdict() {
       class="info"
       id="verdict"
       data-state={info().state}
-      aria-live="polite"
       tabindex={isWide() ? -1 : 0}
+      aria-expanded={isWide() ? undefined : tf(ui.sheet === 'rally')}
+      aria-controls={isWide() ? undefined : 'sheet-rally'}
       onClick={() => {
         if (!isWide() && !ui.quiz.on) showSheet(ui.sheet === 'rally' ? null : 'rally');
       }}
     >
-      <span id="stageText">{info().text}</span>
+      <span id="stageText" aria-live="polite">
+        {info().text}
+      </span>
     </button>
   );
 }
