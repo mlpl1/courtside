@@ -1,7 +1,10 @@
 /* Layout: the court fills the top and everything a thumb needs sits under it, on one screen.
    On wide screens the court keeps the left and the controls become a right rail.
    The court is a tactics board: neutral surface, ink lines, coloured magnets. The chrome stays ink and paper. */
-/* Tailwind: its theme and utilities, without its base reset (preflight); the reset below stays ours.
+/* Components carry Tailwind utilities; this file keeps the tokens, the base reset, the page grid, the court drawing,
+   the text inside sheets, and the parts built from pseudo-elements, transitions or data-state looks
+   (CONTRIBUTING.md, "Styles", says which goes where).
+   Tailwind: its theme and utilities, without its base reset (preflight); the reset below stays ours.
    The layer order makes every utility win over the rules in this file, whatever their specificity. */
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);

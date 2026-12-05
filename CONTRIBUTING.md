@@ -52,6 +52,46 @@ Every issue gets one or more `area/*` labels and one `priority/*` label at triag
 - **Turning a rule off:** do it in `biome.jsonc` with a comment saying why. To silence one place, put `// biome-ignore lint/<group>/<rule>: <reason>` on the line before it.
 - **`git blame`:** the one-time formatting commit is listed in `.git-blame-ignore-revs`. GitHub skips it already; to skip it locally too, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
 
+## Styles
+
+Components are styled with [Tailwind CSS](https://tailwindcss.com) v4 utilities; `src/styles.css` keeps what reads
+better as CSS. The page supports Safari and iOS 15.4 and later, because Tailwind's utilities live in cascade layers.
+
+**Utilities** style a component's own boxes: layout, spacing, size, colour, its pressed or open state
+(`aria-pressed:`, `aria-expanded:`) and its look in each layout (`short:`, `wide:`).
+
+**`styles.css`** keeps:
+
+- the tokens (colours for light and dark), the base reset and the page grid (`.app`, `.stage`, `.side`, `.sheets`);
+- the court drawing: SVG whose classes are set from code;
+- the text inside sheets (`p`, `h3`, `.muted`, `.note`, lists): its rules depend on each other, such as the gap
+  between two paragraphs;
+- looks chosen by a state attribute with several values, such as the stage badge and the verdict by `data-state`;
+- parts built from pseudo-elements or transitions: the sheet, the toast, the switches;
+- the score bar, laid out with named grid areas that change with the layout.
+
+Writing utilities:
+
+- **Theme names:**
+  - colours are the tokens: `bg-panel`, `text-muted`, `border-line`, `bg-ink text-ink-fg`, and so on;
+  - text sizes are `text-xs` 13px, `text-sm` 13.5px, `text-md` 14px, `text-base` 14.5px, `text-lg` 15px and
+    `text-xl` 20px (font size only);
+  - radii are `rounded-sm` 7px, `rounded-md` 10px, `rounded-lg` 12px, `rounded-xl` 16px and `rounded-full`;
+  - spacing steps are 4px, so `p-3` is 12px; an odd size goes in brackets (`gap-[5px]`).
+
+  Tailwind's own colours, sizes and breakpoints are turned off.
+- **Layouts:** `wide:` is the two-column layout and `short:` the short phone. Do not use `sm:` or `md:`: they are
+  turned off, and their media query syntax needs Safari 16.4.
+- **Write class lists out whole.** Tailwind finds classes by reading the source, so `'bg-' + colour` produces no CSS.
+  Lists used by more than one component live in `src/app/look.ts` and `src/app/sheets/bits.tsx`.
+- **One class per property in a list.** In `h-11 h-12`, the stylesheet's order decides which wins, not the list's.
+  Give each variant its own whole list, as `btnClass` does.
+- **Moving a rule to utilities:** move every rule that touches the class, short-phone and two-column ones included,
+  and delete them from `styles.css`. A utility wins over any rule in `styles.css`, so a rule left behind that used to
+  win stops applying.
+- **Checking the look:** run `node test/screens.mjs shoot <dir>` on a build of `main` (`PAGE=<file>`) and on yours,
+  then `node test/screens.mjs compare <mainDir> <yourDir>`. Every view must match, or each difference be explained.
+
 ## Agent skills
 
 Instructions for coding agents (Claude Code and others) live in `.claude/skills/`. An agent loads a skill when its description matches the task.
