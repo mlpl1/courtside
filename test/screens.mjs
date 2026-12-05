@@ -54,6 +54,17 @@ const SCENES = {
     await page.click('#sheet-rally [data-act="lines"]');
     await snap('rally-lines');
   },
+  // the pass and set choices (chips) show only when we receive or they attack
+  rallyReceive: async ({ page, snap, sheet }) => {
+    await page.click('#serveSwitch');
+    await sheet('rally');
+    await snap('rally-receive');
+  },
+  rallyAttack: async ({ page, snap, sheet }) => {
+    await page.click('#scen button[data-scen="attack"]');
+    await sheet('rally');
+    await snap('rally-attack');
+  },
   score: async ({ page, snap, sheet }) => {
     for (const id of ['#btnUs', '#btnUs', '#btnThem', '#btnUs']) await page.click(id);
     await sheet('score');

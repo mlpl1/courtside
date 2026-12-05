@@ -1,5 +1,6 @@
-// Small building blocks shared by the sheets. They produce the same markup as the legacy board
-// (class names, data-act/data-v, aria-pressed), and keep their nodes when the state changes, so focus stays put.
+// Small building blocks shared by the sheets, styled with Tailwind utilities. They keep their nodes when the state
+// changes, so focus stays put. Every class list is written out whole, so Tailwind finds each class in the source,
+// and no two classes in one list set the same property (which one wins would depend on the stylesheet's order).
 import { For, createEffect, createUniqueId } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { t, tf } from '../text.ts';
@@ -7,20 +8,28 @@ import { closeSheet } from '../actions.ts';
 
 export function SheetHead(props: { title: string }) {
   return (
-    <div class="sheet-head">
-      <h2>{props.title}</h2>
-      <button type="button" class="x" data-act="close" aria-label={t('app.close')} onClick={closeSheet}>
+    <div class="mb-1 flex items-center justify-between gap-2">
+      <h2 class="font-bold text-title leading-[1.2]">{props.title}</h2>
+      <button
+        type="button"
+        class="-mt-1.5 -mr-2 size-11 flex-none rounded-md border-0 bg-transparent text-[22px] text-muted leading-none wide:hidden"
+        data-act="close"
+        aria-label={t('app.close')}
+        onClick={closeSheet}
+      >
         ×
       </button>
     </div>
   );
 }
+export const FIELD = 'mt-3.5 flex flex-col gap-[5px]';
+export const FIELD_LABEL = 'font-semibold text-label text-muted';
 export function Field(props: { label: string; children: JSX.Element }) {
   const id = createUniqueId();
   return (
     // biome-ignore lint/a11y/useSemanticElements: a <fieldset> would need a <legend> and a reset of its default border, padding and min-width
-    <div class="field" role="group" aria-labelledby={id}>
-      <span class="flabel" id={id}>
+    <div class={FIELD} role="group" aria-labelledby={id}>
+      <span class={FIELD_LABEL} id={id}>
         {props.label}
       </span>
       {props.children}
@@ -35,7 +44,7 @@ interface Choice<V> {
   pick: (v: V) => void;
   dv?: (v: V) => string;
 }
-function choices<V>(props: Choice<V>, cls?: string) {
+function choices<V>(props: Choice<V>, cls: string) {
   return (
     <For each={props.values}>
       {v => (
@@ -54,16 +63,35 @@ function choices<V>(props: Choice<V>, cls?: string) {
   );
 }
 export function Seg<V>(props: Choice<V>) {
-  return <div class="seg">{choices(props)}</div>;
+  return (
+    <div class="grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-[3px] rounded-md border border-line bg-panel-2 p-[3px]">
+      {choices(
+        props,
+        'min-h-10 min-w-0 truncate rounded-sm border-0 bg-transparent px-2 py-0 font-semibold text-control text-muted aria-pressed:bg-ink aria-pressed:text-ink-fg'
+      )}
+    </div>
+  );
 }
 export function Chips<V>(props: Choice<V>) {
-  return <div class="chips">{choices(props, 'chip')}</div>;
+  return (
+    <div class="flex flex-wrap gap-1.5">
+      {choices(
+        props,
+        'min-h-10.5 rounded-full border border-line bg-panel px-[13px] py-0 font-semibold text-control aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-ink-fg'
+      )}
+    </div>
+  );
 }
-export function Btn(props: { act: string; label: string; disabled?: boolean; cls?: string; onClick: () => void }) {
+const BTN_SIZE = { normal: 'min-h-11 px-3.5 py-0 text-button', small: 'min-h-9.5 px-3 py-0 text-control' };
+const BTN_LOOK = { plain: 'border-line bg-panel', primary: 'border-ink bg-ink text-ink-fg', danger: 'border-line bg-panel text-fault' };
+export type BtnLook = keyof typeof BTN_LOOK;
+export const btnClass = (look: BtnLook = 'plain', small = false): string =>
+  `rounded-md border font-semibold ${BTN_SIZE[small ? 'small' : 'normal']} ${BTN_LOOK[look]}`;
+export function Btn(props: { act: string; label: string; disabled?: boolean; look?: BtnLook; small?: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
-      class={'btn ' + (props.cls || '')}
+      class={btnClass(props.look, props.small)}
       data-act={props.act}
       disabled={!!props.disabled}
       onClick={() => {

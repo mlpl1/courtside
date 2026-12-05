@@ -68,6 +68,13 @@
   --color-r-l: var(--r-l);
   --color-r-l-ink: var(--r-l-ink);
   --font-sans: var(--font);
+  /* font sizes only: line heights stay where they are set */
+  --text-label: 13px;
+  --text-small: 13.5px;
+  --text-control: 14px;
+  --text-button: 14.5px;
+  --text-body: 15px;
+  --text-title: 20px;
   --radius-sm: 7px;
   --radius-md: 10px;
   --radius-lg: 12px;
@@ -794,18 +801,6 @@
     visibility: visible;
     transition: transform 0.2s ease;
   }
-  .sheet-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 4px;
-  }
-  .sheet h2 {
-    font-size: 20px;
-    font-weight: 700;
-    line-height: 1.2;
-  }
   .sheet h3 {
     font-size: 16px;
     font-weight: 700;
@@ -821,99 +816,7 @@
     color: var(--muted);
     font-size: 13.5px;
   }
-  .x {
-    flex: none;
-    width: 44px;
-    height: 44px;
-    margin: -6px -8px 0 0;
-    border: 0;
-    background: transparent;
-    border-radius: 10px;
-    font-size: 22px;
-    line-height: 1;
-    color: var(--muted);
-  }
 
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    margin-top: 14px;
-  }
-  .flabel {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--muted);
-  }
-  .seg {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    gap: 3px;
-    padding: 3px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--panel-2);
-  }
-  .seg button {
-    min-height: 40px;
-    min-width: 0;
-    padding: 0 8px;
-    border: 0;
-    border-radius: 7px;
-    background: transparent;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .seg button[aria-pressed="true"] {
-    background: var(--ink);
-    color: var(--ink-fg);
-  }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .chip {
-    min-height: 42px;
-    padding: 0 13px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--panel);
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .chip[aria-pressed="true"] {
-    background: var(--ink);
-    color: var(--ink-fg);
-    border-color: var(--ink);
-  }
-  .btn {
-    min-height: 44px;
-    padding: 0 14px;
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    background: var(--panel);
-    font-weight: 600;
-    font-size: 14.5px;
-  }
-  .btn.primary {
-    background: var(--ink);
-    color: var(--ink-fg);
-    border-color: var(--ink);
-  }
-  .btn.danger {
-    color: var(--fault);
-  }
-  .btn.small {
-    min-height: 38px;
-    padding: 0 12px;
-    font-size: 14px;
-  }
   .row {
     display: flex;
     flex-wrap: wrap;
@@ -1319,9 +1222,6 @@
     .sheet.open {
       display: block;
       transition: none;
-    }
-    .x {
-      display: none;
     }
     .scrim {
       display: none;

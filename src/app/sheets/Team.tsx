@@ -8,7 +8,7 @@ import { changeScript, refreshScript } from '../engine.ts';
 import { t, code } from '../text.ts';
 import { setName, resetAll, armed } from '../actions.ts';
 import { doImport } from '../hash.ts';
-import { SheetHead, Field, Seg, Btn, Toggle, syncValue } from './bits.tsx';
+import { SheetHead, Field, FIELD, FIELD_LABEL, Seg, Btn, Toggle, syncValue } from './bits.tsx';
 
 const MODES: ServeMode[] = ['free', 'order', 'old'];
 
@@ -108,8 +108,8 @@ export default function Team() {
           }}
         />
       </Field>
-      <div class="field" role="radiogroup" aria-label={t('team.serve.title')}>
-        <span class="flabel">{t('team.serve.title')}</span>
+      <div class={FIELD} role="radiogroup" aria-label={t('team.serve.title')}>
+        <span class={FIELD_LABEL}>{t('team.serve.title')}</span>
         {MODES.map(mo => (
           <label class="radio">
             <input
@@ -131,7 +131,7 @@ export default function Team() {
       </div>
       <h3>{t('team.share')}</h3>
       <p class="muted">{t('team.shareText')}</p>
-      <div class="field">
+      <div class={FIELD}>
         <textarea
           ref={e => {
             shareBox = e;
@@ -144,7 +144,7 @@ export default function Team() {
         ></textarea>
       </div>
       <div class="row">
-        <Btn act="copy" label={t('team.copy')} cls="primary" onClick={copy} />
+        <Btn act="copy" label={t('team.copy')} look="primary" onClick={copy} />
         <Btn act="link" label={t('team.link')} onClick={link} />
       </div>
       {/* status regions are always in the page, so screen readers announce what appears in them */}
@@ -156,7 +156,7 @@ export default function Team() {
         </Show>
       </div>
       <h3>{t('team.load')}</h3>
-      <div class="field">
+      <div class={FIELD}>
         <textarea
           ref={e => syncValue(e, () => ui.imp.text)}
           id="importText"
@@ -194,7 +194,7 @@ export default function Team() {
       <Show when={okImport()} keyed>
         {res => (
           <div class="row">
-            <Btn act="replace" label={t('team.replace')} cls="primary" onClick={() => doImport(res.setup)} />
+            <Btn act="replace" label={t('team.replace')} look="primary" onClick={() => doImport(res.setup)} />
             <Btn
               act="cancelImport"
               label={t('app.cancel')}
@@ -214,7 +214,7 @@ export default function Team() {
         <Btn
           act="resetAll"
           label={ui.armed === 'resetAll' ? t('app.confirm') : t('team.resetAll')}
-          cls="danger"
+          look="danger"
           onClick={() => {
             if (armed('resetAll')) resetAll();
           }}

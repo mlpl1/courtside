@@ -11,6 +11,7 @@ import Verdict from './Verdict.tsx';
 import Controls from './Controls.tsx';
 import Nav from './Nav.tsx';
 import Sheets from './sheets/Sheets.tsx';
+import { btnClass } from './sheets/bits.tsx';
 
 function Banner() {
   return (
@@ -19,7 +20,7 @@ function Banner() {
       <span class="banner-btns">
         <button
           type="button"
-          class="btn primary small"
+          class={btnClass('primary', true)}
           id="bannerLoad"
           onClick={() => {
             if (ui.pending) doImport(ui.pending);
@@ -29,7 +30,7 @@ function Banner() {
         </button>
         <button
           type="button"
-          class="btn small"
+          class={btnClass('plain', true)}
           id="bannerIgnore"
           onClick={() =>
             setUi(u => {
