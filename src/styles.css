@@ -616,49 +616,6 @@
   }
 
   /* ---------- tabs and sheets ---------- */
-  .nav {
-    position: sticky;
-    bottom: 0;
-    z-index: 30;
-    flex: none;
-    height: var(--nav-h);
-    margin: 0 -16px;
-    padding: 0 10px;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
-    gap: 2px;
-    align-items: center;
-    background: var(--bg);
-    border-top: 1px solid var(--line);
-  }
-  .nav .tab {
-    height: 44px;
-    min-width: 0;
-    border: 0;
-    background: transparent;
-    border-radius: 10px;
-    padding: 0 2px;
-    font-size: 13.5px;
-    font-weight: 600;
-    color: var(--muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .nav .tab[aria-expanded="true"] {
-    background: var(--ink);
-    color: var(--ink-fg);
-  }
-  .nav .lang {
-    height: 36px;
-    min-width: 44px;
-    margin-left: 4px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--panel);
-    font-size: 13px;
-    font-weight: 700;
-  }
   .scrim {
     position: fixed;
     inset: 0;
@@ -984,9 +941,6 @@
     .team b {
       font-size: 24px;
     }
-    .nav .tab {
-      height: 40px;
-    }
   }
 
   /* ---------- two columns (laptops, tablets and phones held sideways); keep the query in step with WIDE in 00-base.js ---------- */
@@ -1062,19 +1016,6 @@
     }
     .info {
       height: 72px;
-      font-size: 14.5px;
-    }
-    .nav {
-      position: static;
-      margin: 4px 0 0;
-      padding: 0;
-      height: auto;
-      background: transparent;
-      border-top: 0;
-      flex: none;
-    }
-    .nav .tab {
-      height: 40px;
       font-size: 14.5px;
     }
     .sheets {
