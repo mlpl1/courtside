@@ -582,6 +582,14 @@
   }
  },
  {
+  "name": "quiz: Tab never reaches the dimmed score and transport controls, and they cannot take focus",
+  "ok": true,
+  "detail": {
+   "reached": [],
+   "scored": false
+  }
+ },
+ {
   "name": "quiz: tapping the court places the puck there",
   "ok": true,
   "detail": [
@@ -605,6 +613,51 @@
  {
   "name": "quiz: leaving the quiz brings the board back",
   "ok": true
+ },
+ {
+  "name": "quiz: after leaving, the score and transport controls take focus again",
+  "ok": true
+ },
+ {
+  "name": "quiz keyboard: Tab reaches the court, which asks to place the player with the arrow keys",
+  "ok": true,
+  "detail": {
+   "at": "court",
+   "court": {
+    "role": "application",
+    "label": "Court. Place L with the arrow keys, then press Enter."
+   }
+  }
+ },
+ {
+  "name": "quiz keyboard: the first arrow puts the puck mid-court, the next ones move it (0.5 m, Shift 0.1 m), and its position is read out",
+  "ok": true,
+  "detail": {
+   "placed": [
+    5.5,
+    4.4
+   ],
+   "said": "L: 4.4 m from the net, 5.5 m from the left sideline."
+  }
+ },
+ {
+  "name": "quiz keyboard: Enter checks the answer, and Enter again asks the next question",
+  "ok": true,
+  "detail": {
+   "res": {
+    "result": true,
+    "score": "0 right out of 1"
+   },
+   "next": {
+    "result": false,
+    "pos": ""
+   }
+  }
+ },
+ {
+  "name": "quiz keyboard: no script errors",
+  "ok": true,
+  "detail": []
  },
  {
   "name": "quiz: no script errors",
@@ -1504,6 +1557,103 @@
     "v": "OH:L"
    }
   }
+ },
+ {
+  "name": "focus: closing a sheet with Escape or its × button puts focus back on its tab",
+  "ok": true,
+  "detail": {
+   "byEsc": "tab-rally",
+   "byX": "tab-team"
+  }
+ },
+ {
+  "name": "focus: in the wide layout the first score button has room for its whole focus ring",
+  "ok": true,
+  "detail": {
+   "out": 4,
+   "room": {
+    "top": 5,
+    "left": 5,
+    "right": 339.90625
+   },
+   "focused": true
+  }
+ },
+ {
+  "name": "names: the \"Us\" and \"Them\" buttons are named with their word and their score",
+  "ok": true,
+  "detail": {
+   "us": 1,
+   "them": 1
+  }
+ },
+ {
+  "name": "names: the verdict text is the live region, and on a phone the verdict says whether the Rally sheet is open",
+  "ok": true,
+  "detail": {
+   "v0": {
+    "live": null,
+    "textLive": "polite",
+    "expanded": "false",
+    "controls": "sheet-rally"
+   },
+   "v1": "true"
+  }
+ },
+ {
+  "name": "names: a group of choices is named by its label (\"Played to\" holds 25 and 15)",
+  "ok": true,
+  "detail": {
+   "groups": 1,
+   "b25": 1
+  }
+ },
+ {
+  "name": "names: Team sheet messages appear inside status regions that are there before them",
+  "ok": true,
+  "detail": {
+   "regions": 2,
+   "err": true
+  }
+ },
+ {
+  "name": "names: the Rules diagram has a short name of its own",
+  "ok": true,
+  "detail": "Three stances seen from above: legal, tight and fault."
+ },
+ {
+  "name": "names: no script errors",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "keys: with the scrubber focused, ↑ moves it to the next stage and leaves the rotation alone",
+  "ok": true,
+  "detail": {
+   "before": {
+    "scrub": 0,
+    "rot": 0
+   },
+   "after": {
+    "scrub": 1,
+    "rot": 0
+   }
+  }
+ },
+ {
+  "name": "keys: away from the scrubber, ↓ still changes the rotation",
+  "ok": true,
+  "detail": 1
+ },
+ {
+  "name": "keys: Escape closes a sheet while one of its text fields has focus",
+  "ok": true,
+  "detail": null
+ },
+ {
+  "name": "keys: no script errors",
+  "ok": true,
+  "detail": []
  },
  {
   "name": "name field: what is typed stays as typed while the field has focus",

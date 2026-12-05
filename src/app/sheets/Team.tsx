@@ -51,6 +51,10 @@ export default function Team() {
       u.imp.done = false;
     });
   const imp = () => ui.imp.res;
+  const okImport = () => {
+    const r = imp();
+    return r?.ok ? r : null;
+  };
 
   return (
     <>
@@ -143,9 +147,14 @@ export default function Team() {
         <Btn act="copy" label={t('team.copy')} cls="primary" onClick={copy} />
         <Btn act="link" label={t('team.link')} onClick={link} />
       </div>
-      <p class="note" id="shareNote" hidden={!note()}>
-        {note() || ''}
-      </p>
+      {/* status regions are always in the page, so screen readers announce what appears in them */}
+      <div role="status">
+        <Show when={note()}>
+          <p class="note" id="shareNote">
+            {note()}
+          </p>
+        </Show>
+      </div>
       <h3>{t('team.load')}</h3>
       <div class="field">
         <textarea
@@ -168,37 +177,35 @@ export default function Team() {
       <div class="row">
         <Btn act="read" label={t('team.loadBtn')} onClick={read} />
       </div>
-      <Show when={imp()} keyed>
-        {res => {
-          return res.ok ? (
-            <>
-              <p class="note" id="importPreview">
-                {t('team.preview', VB.setupSummary(res.setup))}
-              </p>
-              <div class="row">
-                <Btn act="replace" label={t('team.replace')} cls="primary" onClick={() => doImport(res.setup)} />
-                <Btn
-                  act="cancelImport"
-                  label={t('app.cancel')}
-                  onClick={() =>
-                    setUi(u => {
-                      u.imp = { text: '', res: null, done: false };
-                    })
-                  }
-                />
-              </div>
-            </>
-          ) : (
-            <p class="note bad" id="importPreview">
-              {t(`team.error.${res.error}`)}
+      <div role="status">
+        <Show when={imp()} keyed>
+          {res => (
+            <p class={res.ok ? 'note' : 'note bad'} id="importPreview">
+              {res.ok ? t('team.preview', VB.setupSummary(res.setup)) : t(`team.error.${res.error}`)}
             </p>
-          );
-        }}
-      </Show>
-      <Show when={ui.imp.done}>
-        <p class="note good" id="importDone">
-          {t('team.loaded')}
-        </p>
+          )}
+        </Show>
+        <Show when={ui.imp.done}>
+          <p class="note good" id="importDone">
+            {t('team.loaded')}
+          </p>
+        </Show>
+      </div>
+      <Show when={okImport()} keyed>
+        {res => (
+          <div class="row">
+            <Btn act="replace" label={t('team.replace')} cls="primary" onClick={() => doImport(res.setup)} />
+            <Btn
+              act="cancelImport"
+              label={t('app.cancel')}
+              onClick={() =>
+                setUi(u => {
+                  u.imp = { text: '', res: null, done: false };
+                })
+              }
+            />
+          </div>
+        )}
       </Show>
       <Show when={!storageOk()}>
         <p class="note bad">{t('team.storeOff')}</p>

@@ -1167,7 +1167,9 @@ textarea {
     grid-column: 2;
     min-height: 0;
     overflow-y: auto;
-    padding: 0 4px 4px 0;
+    /* room for focus rings (2.5px + 2px offset), which the scroll box would clip; the margin keeps the layout where it was */
+    padding: 5px 9px 9px 5px;
+    margin: -5px;
   }
   .controls {
     flex-direction: column-reverse;

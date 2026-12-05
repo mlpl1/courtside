@@ -14,7 +14,7 @@ export default function Transport() {
     kick();
   });
   return (
-    <div class="transport">
+    <div class="transport" inert={ui.quiz.on}>
       <button type="button" class="ic" id="btnPrev" aria-label={t('rally.aria.prev')} onClick={stepPrev}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z" />
