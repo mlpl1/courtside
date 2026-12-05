@@ -11,15 +11,20 @@ import Verdict from './Verdict.tsx';
 import Controls from './Controls.tsx';
 import Nav from './Nav.tsx';
 import Sheets from './sheets/Sheets.tsx';
+import { btnClass } from './sheets/bits.tsx';
 
 function Banner() {
   return (
-    <div class="banner" id="banner" hidden={!ui.pending}>
+    <div
+      class="flex flex-wrap items-center justify-between gap-2.5 rounded-md bg-level-bg px-2.5 py-2 font-semibold text-fg text-md wide:col-span-full"
+      id="banner"
+      hidden={!ui.pending}
+    >
       <span id="bannerText">{t('team.fromLink.found')}</span>
-      <span class="banner-btns">
+      <span class="flex gap-1.5">
         <button
           type="button"
-          class="btn primary small"
+          class={btnClass('primary', true)}
           id="bannerLoad"
           onClick={() => {
             if (ui.pending) doImport(ui.pending);
@@ -29,7 +34,7 @@ function Banner() {
         </button>
         <button
           type="button"
-          class="btn small"
+          class={btnClass('plain', true)}
           id="bannerIgnore"
           onClick={() =>
             setUi(u => {
@@ -47,9 +52,11 @@ function Banner() {
 export default function App() {
   return (
     <div class={ui.quiz.on ? 'app is-quiz' : 'app'} id="app">
-      <header class="top">
-        <h1 id="appTitle">{t('app.title')}</h1>
-        <p class="top-sub" id="appSub">
+      <header class="hidden wide:col-span-full wide:flex wide:items-baseline wide:gap-3.5">
+        <h1 class="font-bold text-[26px] leading-[1.1]" id="appTitle">
+          {t('app.title')}
+        </h1>
+        <p class="text-base text-muted" id="appSub">
           {rotName(store.match.step) + ', ' + phaseName(store.match.weServe)}
         </p>
       </header>

@@ -53,7 +53,8 @@ It is not fixed during the port and not counted against the new build.
   not republished at cutover. The viewer hot-reload hooks (`window.claude.hot.snapshot` / `ready`) are kept for the
   port only because `render.mjs` checks them and they cost a few lines (Claude's call); they and that check can be
   removed together after the port.
-- Browsers (Michele): no one needs iOS older than 14. Build target `es2020` + `safari14` (Claude's call; Vite's
+- Browsers (Michele): no one needs iOS older than 14. _Raised to iOS 15.4 in #17: Tailwind's utilities live in cascade
+  layers, which Safari reads from 15.4; every device that ran iOS 14 can update to 15.8._ Build target `es2020` + `safari14` (Claude's call; Vite's
   default is newer). No WebKit test run; the suite stays on Chromium. Fallbacks for pre-14 Safari
   (`MediaQueryList.addListener`) may be dropped; the `Intl.ListFormat` and `ResizeObserver` guards stay.
 - The DOM contract the browser suite relies on is kept exactly: ids (`#court`, `#verdict`, `#stageText`,

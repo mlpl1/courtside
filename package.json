@@ -17,7 +17,9 @@
     "@fontsource/titillium-web": "^5.3.0",
     "@solidjs/babel-plugin": "^2.0.3",
     "@solidjs/vite-plugin": "^3.0.1",
+    "@tailwindcss/vite": "^4.3.5",
     "playwright": "^1.65.2",
+    "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vite-plugin-singlefile": "^2.3.4"

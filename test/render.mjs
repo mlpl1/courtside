@@ -170,7 +170,7 @@ if (want('phone light'))
         return { t: r.top, b: r.bottom, l: r.left, r: r.right, w: r.width, h: r.height };
       };
       const de = document.documentElement;
-      const small = [...document.querySelectorAll('.transport button, .controls button, .nav button, #verdict')]
+      const small = [...document.querySelectorAll('.transport button, .controls button, #nav button, #verdict')]
         .filter(b => b.offsetParent)
         .map(b => {
           const r = b.getBoundingClientRect();
@@ -467,8 +467,8 @@ if (want('phone light'))
     const it = await page.evaluate(() => ({
       rots: [...document.querySelectorAll('#rots button')].map(b => b.textContent),
       scen: [...document.querySelectorAll('#scen button')].map(b => b.textContent),
-      tabs: [...document.querySelectorAll('#nav .tab')].map(b => b.textContent),
-      clipped: [...document.querySelectorAll('.controls button, .nav button')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent)
+      tabs: [...document.querySelectorAll('#nav [data-sheet]')].map(b => b.textContent),
+      clipped: [...document.querySelectorAll('.controls button, #nav button')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent)
     }));
     check(
       'Italian: rotations P1..P2, pucks P / S1 / C1 / O, Italian stage names',
@@ -955,7 +955,7 @@ if (want('sizes'))
           r = id => document.getElementById(id).getBoundingClientRect();
         const bg = getComputedStyle(document.body).backgroundColor,
           court = getComputedStyle(document.querySelector('.c-court')).fill;
-        const clipped = [...document.querySelectorAll('.stage *, .controls *, .nav *, .sheet.open *')]
+        const clipped = [...document.querySelectorAll('.stage *, .controls *, #nav *, .sheet.open *')]
           .filter(e => e.children.length === 0 && e.offsetParent && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible')
           .map(e => e.textContent);
         return {
@@ -1118,7 +1118,7 @@ if (want('text fits'))
       await sleep(300);
       const cut = () =>
         page.evaluate(() =>
-          [...document.querySelectorAll('.sheet.open *, .controls *, .nav *')]
+          [...document.querySelectorAll('.sheet.open *, .controls *, #nav *')]
             .filter(
               e =>
                 e.offsetParent &&

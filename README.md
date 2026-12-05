@@ -30,10 +30,12 @@ npm run render       # browser checks and screenshots in shots/board/ (Playwrigh
 `npm run render` uses Playwright's own Chromium; run `npx playwright install chromium` once, or set `CHROME_PATH`
 to another Chrome. `PAGE` picks the HTML file to check and `LABEL` the output folder. To compare a run with the CI
 baseline: `node test/diff-results.mjs test/browser-baseline.json shots/board/results.json`.
+`node test/screens.mjs shoot <dir>` and `compare <dirA> <dirB>` check that a styling change leaves every view
+looking the same (see [Styles](CONTRIBUTING.md#styles)).
 
 Source: `src/core/` holds the rules, rally scripts, match logic and setup codes (plain JavaScript, typed by
 `src/core.d.ts`); `src/app/` the board, in SolidJS and TypeScript, with its texts in `src/app/i18n/`;
-`src/styles.css` the look. The built page is not committed: GitHub builds it (see below).
+Tailwind utilities on the components and `src/styles.css` the look (tokens, reset, court, sheet text). The built page is not committed: GitHub builds it (see below).
 
 ### Texts and languages
 

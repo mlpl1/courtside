@@ -2,6 +2,7 @@
 import { createEffect } from 'solid-js';
 import { ui } from './uiState.ts';
 import { t } from './text.ts';
+import { ICON, ICON_BTN, PLAY_BTN } from './look.ts';
 import { stageTitle } from './text.ts';
 import { court, info, playing, script, stage, setPlaying, stepNext, stepPrev, scrubTo, kick } from './engine.ts';
 
@@ -14,31 +15,33 @@ export default function Transport() {
     kick();
   });
   return (
-    <div class="transport" inert={ui.quiz.on}>
-      <button type="button" class="ic" id="btnPrev" aria-label={t('rally.aria.prev')} onClick={stepPrev}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
+    <div class="transport flex items-center gap-1.5" inert={ui.quiz.on}>
+      <button type="button" class={`${ICON_BTN} size-11`} id="btnPrev" aria-label={t('rally.aria.prev')} onClick={stepPrev}>
+        <svg class={ICON} viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z" />
         </svg>
       </button>
       <button
         type="button"
-        class="ic play"
+        class={`${PLAY_BTN} size-11`}
         id="btnPlay"
         aria-label={t(playing() ? 'rally.aria.pause' : 'rally.aria.play')}
         onClick={() => setPlaying(!playing())}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true" id="playIcon">
+        <svg class={ICON} viewBox="0 0 24 24" aria-hidden="true" id="playIcon">
           {playing() ? <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /> : <path d="M8 5l12 7-12 7z" />}
         </svg>
       </button>
-      <button type="button" class="ic" id="btnNext" aria-label={t('rally.aria.next')} onClick={stepNext}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
+      <button type="button" class={`${ICON_BTN} size-11`} id="btnNext" aria-label={t('rally.aria.next')} onClick={stepNext}>
+        <svg class={ICON} viewBox="0 0 24 24" aria-hidden="true">
           <path d="M15.5 5H18v14h-2.5zM5 5l9.5 7L5 19z" />
         </svg>
       </button>
-      <div class="now">
-        <div class="now-head">
-          <h2 id="stageTitle">{info().title}</h2>
+      <div class="flex h-11 min-w-0 flex-auto flex-col justify-between">
+        <div class="flex min-w-0 items-baseline justify-between gap-2">
+          <h2 class="min-w-0 truncate font-bold text-lg leading-[1.15]" id="stageTitle">
+            {info().title}
+          </h2>
           <span class="badge" id="badge" data-state={info().state} hidden={!info().badge}>
             {info().badge}
           </span>

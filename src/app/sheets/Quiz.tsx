@@ -39,7 +39,7 @@ export default function Quiz() {
               </select>
             </Field>
             <div class="row">
-              <Btn act="quizStart" label={t('quiz.start')} cls="primary" onClick={quizStart} />
+              <Btn act="quizStart" label={t('quiz.start')} look="primary" onClick={quizStart} />
             </div>
           </>
         }
@@ -73,9 +73,9 @@ export default function Quiz() {
         </p>
         <div class="row">
           {q().res ? (
-            <Btn act="quizNext" label={t('quiz.next')} cls="primary" onClick={quizNext} />
+            <Btn act="quizNext" label={t('quiz.next')} look="primary" onClick={quizNext} />
           ) : (
-            <Btn act="quizCheck" label={t('quiz.check')} disabled={!q().p} cls="primary" onClick={quizCheck} />
+            <Btn act="quizCheck" label={t('quiz.check')} disabled={!q().p} look="primary" onClick={quizCheck} />
           )}
           <Btn act="quizStop" label={t('quiz.stop')} onClick={quizStop} />
         </div>

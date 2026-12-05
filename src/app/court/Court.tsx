@@ -32,7 +32,7 @@ function Puck(props: { id: Id; node: PuckNodes }) {
         ref={e => {
           n.ring = e;
         }}
-        class="ring"
+        class="puck-ring"
         stroke-width="6"
         opacity="0"
       />
@@ -40,7 +40,7 @@ function Puck(props: { id: Id; node: PuckNodes }) {
         ref={e => {
           n.shadow = e;
         }}
-        class="shadow"
+        class="puck-shadow"
         cy="6"
       />
       <circle

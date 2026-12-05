@@ -80,7 +80,7 @@ export default function Score() {
         <Btn
           act="newSet"
           label={ui.armed === 'newSet' ? t('app.confirm') : t('score.start')}
-          cls="primary"
+          look="primary"
           onClick={() => {
             if (inProgress() && !armed('newSet')) return; // a set in progress has no undo once replaced: ask first
             const o = { ...ui.newSet };
@@ -92,7 +92,7 @@ export default function Score() {
         <Btn
           act="resetMatch"
           label={ui.armed === 'resetMatch' ? t('app.confirm') : t('score.reset')}
-          cls="danger"
+          look="danger"
           onClick={() => {
             if (armed('resetMatch'))
               restart(d => {
