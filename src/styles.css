@@ -445,57 +445,6 @@
   }
 
   /* ---------- transport ---------- */
-  .transport {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .ic {
-    flex: none;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    background: var(--panel);
-    display: grid;
-    place-items: center;
-  }
-  .ic svg {
-    width: 20px;
-    height: 20px;
-    fill: currentColor;
-  }
-  .ic.play {
-    border-radius: 50%;
-    background: var(--ink);
-    color: var(--ink-fg);
-    border-color: var(--ink);
-  }
-  .now {
-    flex: 1 1 auto;
-    min-width: 0;
-    height: 44px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-  .now-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-    min-width: 0;
-  }
-  .now h2 {
-    font-size: 15px;
-    font-weight: 700;
-    line-height: 1.15;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
-  }
   .badge {
     flex: none;
     font-size: 12.5px;
@@ -721,9 +670,6 @@
     line-height: 1;
     color: var(--muted);
     white-space: nowrap;
-  }
-  .score .ic {
-    height: 48px;
   }
 
   /* ---------- tabs and sheets ---------- */
@@ -1093,8 +1039,7 @@
       height: 40px;
     }
     .team,
-    .serve-switch,
-    .score .ic {
+    .serve-switch {
       height: 44px;
     }
     .team {
@@ -1181,8 +1126,7 @@
       height: 30px;
       font-size: 22px;
     }
-    .serve-switch,
-    .score .ic {
+    .serve-switch {
       height: 68px;
     }
     .info {

@@ -4,6 +4,7 @@ import type { Scenario } from '../core.js';
 import { store } from './state.ts';
 import { ui } from './uiState.ts';
 import { t, tf, nameOf, rotName } from './text.ts';
+import { ICON, ICON_BTN } from './look.ts';
 import { chooseScenario, setStep, recordRally, undoRally, toggleServe } from './actions.ts';
 
 const SIDE_ZONE = { R: 4, C: 3, L: 2 } as const;
@@ -110,8 +111,15 @@ export default function Controls() {
             {t('score.them')}
           </span>
         </button>
-        <button type="button" class="ic" id="btnUndo" aria-label={t('score.aria.undo')} disabled={!m().hist.length} onClick={undoRally}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
+        <button
+          type="button"
+          class={`${ICON_BTN} h-12 w-11 short:h-11 wide:h-17`}
+          id="btnUndo"
+          aria-label={t('score.aria.undo')}
+          disabled={!m().hist.length}
+          onClick={undoRally}
+        >
+          <svg class={ICON} viewBox="0 0 24 24" aria-hidden="true">
             <path d="M9 6L4 11l5 5v-3.5h5.5a3.5 3.5 0 010 7H9v2.5h5.5a6 6 0 000-12H9z" />
           </svg>
         </button>
