@@ -62,7 +62,14 @@ export default function Controls() {
         ))}
       </div>
       <div class="score" id="score">
-        <button type="button" class="team us" id="btnUs" aria-label={t('score.aria.usWon')} disabled={over()} onClick={() => recordRally(true)}>
+        <button
+          type="button"
+          class="team us"
+          id="btnUs"
+          aria-label={t('score.us') + ' ' + m().us + '. ' + t('score.aria.usWon')}
+          disabled={over()}
+          onClick={() => recordRally(true)}
+        >
           <span class="lbl" id="lblUs">
             {t('score.us')}
           </span>
@@ -87,7 +94,14 @@ export default function Controls() {
             {over() ? t(m().us > m().them ? 'score.set.won' : 'score.set.lost') : t(m().weServe ? 'score.serve.us' : 'score.serve.them')}
           </span>
         </button>
-        <button type="button" class="team them" id="btnThem" aria-label={t('score.aria.themWon')} disabled={over()} onClick={() => recordRally(false)}>
+        <button
+          type="button"
+          class="team them"
+          id="btnThem"
+          aria-label={t('score.them') + ' ' + m().them + '. ' + t('score.aria.themWon')}
+          disabled={over()}
+          onClick={() => recordRally(false)}
+        >
           <span class="plus" aria-hidden="true">
             +
           </span>

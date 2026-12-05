@@ -1539,6 +1539,53 @@
   }
  },
  {
+  "name": "names: the \"Us\" and \"Them\" buttons are named with their word and their score",
+  "ok": true,
+  "detail": {
+   "us": 1,
+   "them": 1
+  }
+ },
+ {
+  "name": "names: the verdict text is the live region, and on a phone the verdict says whether the Rally sheet is open",
+  "ok": true,
+  "detail": {
+   "v0": {
+    "live": null,
+    "textLive": "polite",
+    "expanded": "false",
+    "controls": "sheet-rally"
+   },
+   "v1": "true"
+  }
+ },
+ {
+  "name": "names: a group of choices is named by its label (\"Played to\" holds 25 and 15)",
+  "ok": true,
+  "detail": {
+   "groups": 1,
+   "b25": 1
+  }
+ },
+ {
+  "name": "names: Team sheet messages appear inside status regions that are there before them",
+  "ok": true,
+  "detail": {
+   "regions": 2,
+   "err": true
+  }
+ },
+ {
+  "name": "names: the Rules diagram has a short name of its own",
+  "ok": true,
+  "detail": "Three stances seen from above: legal, tight and fault."
+ },
+ {
+  "name": "names: no script errors",
+  "ok": true,
+  "detail": []
+ },
+ {
   "name": "keys: with the scrubber focused, ↑ moves it to the next stage and leaves the rotation alone",
   "ok": true,
   "detail": {

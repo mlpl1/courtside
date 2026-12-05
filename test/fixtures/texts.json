@@ -214,7 +214,8 @@
   "rules.keys": "Arrow left and right step through the rally, Space plays, arrow up and down change rotation, W and L record the rally, U undoes.",
   "app.lang.label": "Language",
   "app.lang.en": "English",
-  "app.lang.it": "Italiano"
+  "app.lang.it": "Italiano",
+  "rules.diagram": "Three stances seen from above: legal, tight and fault."
  },
  "it": {
   "app.title": "Lavagna rotazioni",
@@ -431,6 +432,7 @@
   "rules.keys": "Freccia sinistra e destra scorrono l'azione, Spazio la avvia, freccia su e giù cambiano rotazione, W e L registrano lo scambio, U annulla.",
   "app.lang.label": "Lingua",
   "app.lang.en": "English",
-  "app.lang.it": "Italiano"
+  "app.lang.it": "Italiano",
+  "rules.diagram": "Tre posizioni viste dall'alto: regolare, al limite e fallo."
  }
 }

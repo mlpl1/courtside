@@ -22,7 +22,7 @@ function FeetFigure() {
     );
   };
   return (
-    <svg class="feet-fig" viewBox="0 0 396 150" role="img" aria-label={t('rules.p2')}>
+    <svg class="feet-fig" viewBox="0 0 396 150" role="img" aria-label={t('rules.diagram')}>
       <rect x="0" y="10" width="396" height="6" style="fill:var(--net)" />
       <text x="8" y="34" font-size="12" font-weight="600" style="fill:var(--court-ink)">
         {t('court.label.net')}
