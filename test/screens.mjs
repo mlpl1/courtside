@@ -4,6 +4,8 @@
 //   node test/screens.mjs compare <dirA> <dirB>  -> lists every PNG that differs and how many pixels; writes <dirB>/diff/<name>.png in red
 // Chromium's anti-aliasing of rounded corners in a scrolled column can change by a few levels between two runs of the same
 // page; a file whose pixels all differ by at most NOISE is listed apart as "noise", not as a difference.
+// Once in a while the ball over the server is drawn a frame apart (seen in the laptop Team scene, about 50 pixels
+// on the ball and the setter's puck): a difference there that a second shoot of the same page does not repeat is timing.
 // Scenes run with reduced motion so nothing is mid-animation; a sheet or side column that scrolls is shot once per screenful.
 import path from 'node:path';
 import fs from 'node:fs';

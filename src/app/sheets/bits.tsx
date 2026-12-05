@@ -9,7 +9,7 @@ import { closeSheet } from '../actions.ts';
 export function SheetHead(props: { title: string }) {
   return (
     <div class="mb-1 flex items-center justify-between gap-2">
-      <h2 class="font-bold text-title leading-[1.2]">{props.title}</h2>
+      <h2 class="font-bold text-xl leading-[1.2]">{props.title}</h2>
       <button
         type="button"
         class="-mt-1.5 -mr-2 size-11 flex-none rounded-md border-0 bg-transparent text-[22px] text-muted leading-none wide:hidden"
@@ -23,7 +23,7 @@ export function SheetHead(props: { title: string }) {
   );
 }
 export const FIELD = 'mt-3.5 flex flex-col gap-[5px]';
-export const FIELD_LABEL = 'font-semibold text-label text-muted';
+export const FIELD_LABEL = 'font-semibold text-xs text-muted';
 export function Field(props: { label: string; children: JSX.Element }) {
   const id = createUniqueId();
   return (
@@ -67,7 +67,7 @@ export function Seg<V>(props: Choice<V>) {
     <div class="grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-[3px] rounded-md border border-line bg-panel-2 p-[3px]">
       {choices(
         props,
-        'min-h-10 min-w-0 truncate rounded-sm border-0 bg-transparent px-2 py-0 font-semibold text-control text-muted aria-pressed:bg-ink aria-pressed:text-ink-fg'
+        'min-h-10 min-w-0 truncate rounded-sm border-0 bg-transparent px-2 py-0 font-semibold text-md text-muted aria-pressed:bg-ink aria-pressed:text-ink-fg'
       )}
     </div>
   );
@@ -77,12 +77,12 @@ export function Chips<V>(props: Choice<V>) {
     <div class="flex flex-wrap gap-1.5">
       {choices(
         props,
-        'min-h-10.5 rounded-full border border-line bg-panel px-[13px] py-0 font-semibold text-control aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-ink-fg'
+        'min-h-10.5 rounded-full border border-line bg-panel px-[13px] py-0 font-semibold text-md aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-ink-fg'
       )}
     </div>
   );
 }
-const BTN_SIZE = { normal: 'min-h-11 px-3.5 py-0 text-button', small: 'min-h-9.5 px-3 py-0 text-control' };
+const BTN_SIZE = { normal: 'min-h-11 px-3.5 py-0 text-base', small: 'min-h-9.5 px-3 py-0 text-md' };
 const BTN_LOOK = { plain: 'border-line bg-panel', primary: 'border-ink bg-ink text-ink-fg', danger: 'border-line bg-panel text-fault' };
 export type BtnLook = keyof typeof BTN_LOOK;
 export const btnClass = (look: BtnLook = 'plain', small = false): string =>

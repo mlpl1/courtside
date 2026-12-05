@@ -15,7 +15,7 @@ export default function Nav() {
       {SHEETS.map(s => (
         <button
           type="button"
-          class="h-11 min-w-0 truncate rounded-md border-0 bg-transparent px-0.5 py-0 font-semibold text-muted text-small short:h-10 wide:h-10 wide:text-button aria-expanded:bg-ink aria-expanded:text-ink-fg"
+          class="h-11 min-w-0 truncate rounded-md border-0 bg-transparent px-0.5 py-0 font-semibold text-muted text-sm short:h-10 wide:h-10 wide:text-base aria-expanded:bg-ink aria-expanded:text-ink-fg"
           id={'tab-' + s}
           data-sheet={s}
           aria-expanded={tf(ui.sheet === s)}
@@ -27,7 +27,7 @@ export default function Nav() {
       ))}
       <button
         type="button"
-        class="ml-1 h-9 min-w-11 rounded-full border border-line bg-panel font-bold text-label"
+        class="ml-1 h-9 min-w-11 rounded-full border border-line bg-panel font-bold text-xs"
         id="langBtn"
         aria-label={t('app.lang.label') + ': ' + t(`app.lang.${lang()}`)}
         onClick={toggleLang}

@@ -25,7 +25,7 @@ export default function Controls() {
           return (
             <button
               type="button"
-              class="h-9.5 min-w-0 truncate rounded-md border border-line bg-panel px-1 py-0 font-semibold text-muted text-small short:h-9 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-ink-fg"
+              class="h-9.5 min-w-0 truncate rounded-md border border-line bg-panel px-1 py-0 font-semibold text-muted text-sm short:h-9 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-ink-fg"
               data-scen={s}
               aria-pressed={tf(on())}
               aria-label={tagged() ? t('rally.scenario.attack') + ', ' + t(`rally.side.${store.view.side}`) + '. ' + t('rally.aria.cycle') : undefined}

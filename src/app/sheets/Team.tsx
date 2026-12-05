@@ -12,6 +12,15 @@ import { SheetHead, Field, FIELD, FIELD_LABEL, Seg, Btn, Toggle, syncValue } fro
 
 const MODES: ServeMode[] = ['free', 'order', 'old'];
 
+// the role colours of the name tags, as on the pucks
+const TAG: Record<string, string> = {
+  S: 'bg-r-s text-r-s-ink',
+  OH: 'bg-r-oh text-r-oh-ink',
+  MB: 'bg-r-mb text-r-mb-ink',
+  OPP: 'bg-r-opp text-r-opp-ink',
+  L: 'bg-r-l text-r-l-ink'
+};
+
 export default function Team() {
   const shareCode = createMemo(() => VB.encodeSetup(store));
   const [note, setNote] = createSignal<string | null>(null);
@@ -59,10 +68,12 @@ export default function Team() {
   return (
     <>
       <SheetHead title={t('team.players')} />
-      <div class="names">
+      <div class="mt-2.5 grid grid-cols-2 gap-2">
         {VB.IDS.map(id => (
-          <label>
-            <span class="tag" data-role={VB.roleOfId(id)}>
+          <label class="flex min-w-0 items-center gap-2">
+            <span
+              class={`grid h-7.5 w-10.5 flex-none place-items-center rounded-full border-[1.5px] border-puck-rim font-bold text-sm ${TAG[VB.roleOfId(id)]}`}
+            >
               {code(id)}
             </span>
             <input
@@ -111,8 +122,9 @@ export default function Team() {
       <div class={FIELD} role="radiogroup" aria-label={t('team.serve.title')}>
         <span class={FIELD_LABEL}>{t('team.serve.title')}</span>
         {MODES.map(mo => (
-          <label class="radio">
+          <label class="flex min-h-11 items-start gap-2.5 py-[9px] text-base">
             <input
+              class="m-0 size-5.5 flex-none accent-ink"
               type="radio"
               name="serveMode"
               id={'serve-' + mo}

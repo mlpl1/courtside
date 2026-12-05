@@ -39,7 +39,7 @@ export default function Transport() {
       </button>
       <div class="flex h-11 min-w-0 flex-auto flex-col justify-between">
         <div class="flex min-w-0 items-baseline justify-between gap-2">
-          <h2 class="min-w-0 truncate font-bold text-body leading-[1.15]" id="stageTitle">
+          <h2 class="min-w-0 truncate font-bold text-lg leading-[1.15]" id="stageTitle">
             {info().title}
           </h2>
           <span class="badge" id="badge" data-state={info().state} hidden={!info().badge}>
