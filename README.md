@@ -98,6 +98,8 @@ On `main`, once both pass, it publishes `dist/` to GitHub Pages. Pages source: S
 After adding, renaming or removing a check on purpose, run the suite and `node test/check-results.mjs --write`, which
 puts the run's check names into `test/browser-checks.json`; commit it with the change. It refuses while any check
 fails. After a run of one section (`node test/render.mjs contrast`) both commands look only at the sections that ran.
+The sections run at the same time, each in its own process (as many as the machine has cores, up to 6); `JOBS=1`
+runs them one after another.
 
 ## Credits
 
