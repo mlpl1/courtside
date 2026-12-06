@@ -1,5 +1,7 @@
 # Courtside on SolidJS: design
 
+> **History.** Done in #1 and merged as #2 (2026-12-03); kept as the record of the port. File names and steps below may no longer exist. Current state: README.md, CONTRIBUTING.md and the code.
+
 Status: approved by Michele, 2026-12-03. Tracking issue: #1. Branch: `chore/1-port-the-ui-to-solidjs-exact-port`.
 
 ## Intent and why

@@ -1,12 +1,14 @@
 # SolidJS port: notes
 
+> **History.** Done in #1 and merged as #2 (2026-12-03); kept as the record of the port. File names and steps below may no longer exist. Current state: README.md, CONTRIBUTING.md and the code.
+
 Tracking issue #1. Plan: `docs/superpowers/plans/2026-12-03-solid-port.md`.
 
 ## Baseline
 
 Legacy build (`node build.js`, commit b453028), Playwright 1.65.2 with its bundled Chromium
 (`~/.cache/ms-playwright/chromium-1255`), on this machine (WSL2). Full run: **180/181 checks pass**
-(178 original + 3 added in Task 1: `focus`, `reduced motion`, `rapid`). Results: `docs/superpowers/baseline-results.json`.
+(178 original + 3 added in Task 1: `focus`, `reduced motion`, `rapid`). Results: `docs/superpowers/baseline-results.json` (removed in #43; it stays in git history).
 
 Failing on legacy:
 

@@ -1,5 +1,7 @@
 # SolidJS Port Implementation Plan
 
+> **History.** Done in #1 and merged as #2 (2026-12-03); kept as the record of the port. File names and steps below may no longer exist. Current state: README.md, CONTRIBUTING.md and the code.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Replace the hand-written DOM UI in `src/ui/` with an idiomatic SolidJS UI that looks and behaves exactly the same, shipped as the same single offline `index.html`.

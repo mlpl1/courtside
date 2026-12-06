@@ -1,4 +1,8 @@
-# Rotation Board v3: design (approved 2026-12-01, "Build all of it")
+# Courtside: original design (approved 2026-12-01, "Build all of it")
+
+> **Status.** The design the board was first built from, before the repository existed. The rules, the house rule,
+> the feet model and the tactical defaults still describe the board (README links here for them). Intent, scope and
+> non-goals are as of 2026-12-01; later work is tracked in GitHub issues.
 
 ## Intent
 
