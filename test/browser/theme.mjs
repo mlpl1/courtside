@@ -10,19 +10,23 @@ export default async function () {
         .map(Number)
         .reduce((a, b) => a + b, 0)
     );
+  // a scheme change reaches the page's listeners on its next frame (media query events come before animation frames),
+  // so wait two frames after each change instead of a fixed time
+  const scheme = async colorScheme => {
+    await page.emulateMedia({ colorScheme });
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  };
   const light = await bg();
-  await page.emulateMedia({ colorScheme: 'dark' });
+  await scheme('dark');
   const dark = await bg();
-  await page.emulateMedia({ colorScheme: 'light' });
+  await scheme('light');
   check('theme: the system setting picks the palette, also when it changes while the board is open', light > 600 && dark < 120, { light, dark });
   // the bars' colour: one theme-color tag, the page colour of the scheme, kept in step when the scheme changes (#33)
   const bar = () => page.evaluate(() => [...document.querySelectorAll('meta[name="theme-color"]')].map(m => m.getAttribute('content')));
   const barLight = await bar();
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await sleep(100);
+  await scheme('dark');
   const barDark = await bar();
-  await page.emulateMedia({ colorScheme: 'light' });
-  await sleep(100);
+  await scheme('light');
   const barBack = await bar();
   check(
     'theme: one theme-color, the page colour of the scheme, also after the scheme changes',
