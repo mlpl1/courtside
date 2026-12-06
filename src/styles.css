@@ -83,7 +83,8 @@
   --radius-lg: 12px;
   --radius-xl: 16px;
 }
-/* the two layouts, as in the media queries below */
+/* the two layouts, written once here (and in src/app/uiState.ts, whose wideQuery must match `wide`); the rules below use
+   them as @variant wide / @variant short */
 @custom-variant wide {
   @media (min-width: 900px), (min-width: 700px) and (max-height: 600px) {
     @slot;
@@ -824,7 +825,7 @@
   }
 
   /* ---------- short phones: tighter rows so the court keeps its size ---------- */
-  @media (max-width: 899px) and (min-height: 601px) and (max-height: 700px) {
+  @variant short {
     :root {
       --nav-h: 50px;
     }
@@ -854,8 +855,8 @@
     }
   }
 
-  /* ---------- two columns (laptops, tablets and phones held sideways); keep the query in step with WIDE in 00-base.js ---------- */
-  @media (min-width: 900px), (min-width: 700px) and (max-height: 600px) {
+  /* ---------- two columns (laptops, tablets and phones held sideways) ---------- */
+  @variant wide {
     .app {
       max-width: 1200px;
       height: 100%;
@@ -963,7 +964,7 @@
   }
   /* in two columns and during the quiz the verdict strip opens nothing (Verdict.tsx): no press, no tint. :root and
      .is-quiz put these above the press rule (#verdict:active, 1-2-0), so they win wherever they sit */
-  @media (min-width: 900px), (min-width: 700px) and (max-height: 600px) {
+  @variant wide {
     #verdict {
       cursor: default;
     }

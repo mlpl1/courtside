@@ -21,7 +21,7 @@ export function setUi(fn: (draft: UiState) => void): void {
   );
 }
 
-// two-column layout, as in styles.css
+// two-column layout: must match @custom-variant wide in styles.css (the breakpoints browser check compares them)
 const wideQuery = typeof matchMedia === 'function' ? matchMedia('(min-width: 900px), (min-width: 700px) and (max-height: 600px)') : null;
 const [wide, setWide] = createSignal(!!wideQuery?.matches);
 if (wideQuery) wideQuery.addEventListener('change', e => flush(() => setWide(e.matches)));

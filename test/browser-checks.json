@@ -291,5 +291,8 @@
     "offline: a new deploy shows on the next load with the network on, and offline after that",
     "offline: when the server does not answer, the cached page shows within a few seconds",
     "offline: opening the icon in a tab does not replace the board kept for offline use"
+  ],
+  "breakpoints": [
+    "breakpoints: on either side of each layout edge, the CSS layout and the board agree"
   ]
 }
