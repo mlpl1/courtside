@@ -9,9 +9,11 @@ import { lang, t } from './text.ts';
 import { checkHash } from './hash.ts';
 import { toast } from './toast.ts';
 import { wireKeyboard } from './keyboard.ts';
+import { syncThemeColor } from './themeColor.ts';
 import App from './App.tsx';
 
 function start(): void {
+  syncThemeColor();
   loadStore();
   rebuild();
   render(() => {

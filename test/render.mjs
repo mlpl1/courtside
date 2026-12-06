@@ -1345,6 +1345,23 @@ if (want('theme'))
     const forcedDark = await bg();
     await page.screenshot({ path: path.join(shots, 'phone-forced-dark.png') });
     check('theme: data-theme="dark" on the root switches a light device to the dark palette', light > 600 && forcedDark < 120, { light, forcedDark });
+    // the bars' colour: one theme-color tag, the page colour of the scheme, kept in step when the scheme changes (#33)
+    await page.evaluate(() => {
+      delete document.documentElement.dataset.theme;
+    });
+    const bar = () => page.evaluate(() => [...document.querySelectorAll('meta[name="theme-color"]')].map(m => m.getAttribute('content')));
+    const barLight = await bar();
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await sleep(100);
+    const barDark = await bar();
+    await page.emulateMedia({ colorScheme: 'light' });
+    await sleep(100);
+    const barBack = await bar();
+    check(
+      'theme: one theme-color, the page colour of the scheme, also after the scheme changes',
+      barLight.join() === '#eef1f4' && barDark.join() === '#0b1016' && barBack.join() === '#eef1f4',
+      { barLight, barDark, barBack }
+    );
     await page.evaluate(() => {
       localStorage.setItem('vrb3', '{"v":1,"names":{"S":"Anna"},"wf":{"0r":{"S":["x",2]}},"match":{"step":99}');
     });

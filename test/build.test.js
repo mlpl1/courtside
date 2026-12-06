@@ -63,6 +63,10 @@ for (const b of BUILDS) {
     assert.equal(man.start_url, './');
     assert.equal(man.scope, './');
     assert.equal(man.display, 'standalone');
+    // dark bars and splash: a browser that reads only the manifest must not paint white bars over the dark board (#33)
+    const dark = c => /^#[0-9a-f]{6}$/i.test(c) && [1, 3, 5].every(i => parseInt(c.slice(i, i + 2), 16) < 0x30);
+    assert.ok(dark(man.theme_color) && dark(man.background_color), `${man.theme_color} ${man.background_color}`);
+    assert.equal((html.match(/<meta name="theme-color"/g) || []).length, 1, 'one theme-color tag, set from the page (themeColor.ts)');
     // a PNG's width and height are the two 32-bit numbers at bytes 16 and 20 (the IHDR chunk)
     const pngSize = f => {
       const d = fs.readFileSync(path.join(dir, f));
