@@ -5,9 +5,9 @@ import type { Id, Pt, Overlap } from '../../core.js';
 import type { Info } from '../types.ts';
 import { store } from '../state.ts';
 import { ui } from '../uiState.ts';
-import { tl, court, cur, lastStage, stageNow, atWhistle, setDrawn, setInfo } from '../engine.ts';
+import { tl, court, cur, lastStage, stageNow, atWhistle, setDrawn, setInfo, liftNow, settleNow } from '../engine.ts';
 import { t, nameOf, rotName, phaseName, metres, firstSentence, pairText, stageTitle, stageText } from '../text.ts';
-import { U, ease, lerp, dist, clamp01, el } from './geometry.ts';
+import { U, ease, easeOut, lerp, dist, clamp01, el } from './geometry.ts';
 
 // What the strip under the court says: the verdict at the whistle, the play after it.
 export function infoModel(res: Overlap | null): Info {
@@ -165,7 +165,8 @@ export function draw(now: number): void {
     tt = tl.t;
   const i = Math.min(n - 1, Math.max(0, Math.floor(tt))),
     u = ease(clamp01(tt - i));
-  const mk = tl.morph ? ease(clamp01((now - tl.morph.start) / tl.morph.dur)) : 1;
+  const mRaw = tl.morph ? clamp01((now - tl.morph.start) / tl.morph.dur) : 1,
+    mk = tl.morph ? (tl.morph.out ? easeOut : ease)(mRaw) : 1;
   const whistle = atWhistle();
   const ids = cur.stages.map(s => s.id),
     iPass = ids.indexOf('pass'),
@@ -187,8 +188,10 @@ export function draw(now: number): void {
     const from = tl.morph?.from[id];
     if (from) p = lerp(from, p, mk);
     next[id] = p;
+    // a puck under a still finger, or just let go, is only drawn higher: the verdict judges where it stands
+    const up = tl.drag && !tl.drag.moved && tl.drag.id === id ? liftNow(now) : tl.settle?.id === id ? settleNow(now) : 0;
     node.g.removeAttribute('display');
-    node.g.setAttribute('transform', `translate(${(p[0] * U).toFixed(1)} ${(p[1] * U).toFixed(1)})`);
+    node.g.setAttribute('transform', `translate(${(p[0] * U).toFixed(1)} ${((p[1] - up) * U).toFixed(1)})`);
     node.g.setAttribute('opacity', on ? '1' : '0.45');
     if (on && !L.isFront(id)) node.disc.setAttribute('stroke-dasharray', `${(tl.R * 0.3).toFixed(0)} ${(tl.R * 0.2).toFixed(0)}`);
     else node.disc.removeAttribute('stroke-dasharray');
@@ -261,7 +264,7 @@ export function draw(now: number): void {
 
   const b = lerp(cur.ball[i], cur.ball[i + 1], u),
     lift = cur.arcs[i] * 4 * u * (1 - u),
-    hide = tl.morph || q.on ? 0 : 1;
+    hide = q.on ? 0 : clamp01((mRaw - 0.6) / 0.4); // hidden while the pucks glide to a new rally, fading in as they arrive
   const s = tl.ballR / 10;
   refs.ballShadow.setAttribute('cx', String(b[0] * U));
   refs.ballShadow.setAttribute('cy', String(b[1] * U + 4));

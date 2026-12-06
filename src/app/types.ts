@@ -27,8 +27,9 @@ export interface Timeline {
   t: number;
   play: { start: number } | null;
   tween: { from: number; to: number; start: number; dur: number } | null;
-  morph: { from: Partial<Record<Id, Pt>>; start: number; dur: number } | null;
+  morph: { from: Partial<Record<Id, Pt>>; start: number; dur: number; out: boolean } | null; // out: an interrupted glide, ease-out
   drag: Drag | null;
+  settle: { id: Id; lift: number; start: number } | null; // a puck touched and let go without moving, dropping back
   raf: number;
   hint: string | null;
   hintUntil: number;

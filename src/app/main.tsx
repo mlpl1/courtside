@@ -28,6 +28,7 @@ function start(): void {
   });
   addEventListener('pagehide', saveNow);
   if (!storageOk()) toast(t('team.storeOff'), 5000);
+  document.addEventListener('touchstart', () => {}, { passive: true }); // iOS Safari shows :active (the pressed buttons) only with one
   registerWorker();
 }
 

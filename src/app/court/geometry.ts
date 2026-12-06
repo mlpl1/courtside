@@ -7,6 +7,7 @@ export const V = VB.VIEW,
   U = 100,
   NS = 'http://www.w3.org/2000/svg';
 export const ease = (x: number): number => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+export const easeOut = (x: number): number => 1 - (1 - x) ** 3; // starts at full speed: for motion that answers a touch or carries on
 export const lerp = (a: Pt, b: Pt, k: number): Pt => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 export const dist = (a: Pt, b: Pt): number => Math.hypot(a[0] - b[0], a[1] - b[1]);
 export const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));

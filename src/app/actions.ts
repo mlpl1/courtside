@@ -78,9 +78,13 @@ export function showSheet(name: SheetName | null): void {
   const wasQuiz = ui.quiz.on && name !== 'quiz';
   const prev = ui.sheet,
     focusInside = !!prev && !!document.getElementById('sheet-' + prev)?.contains(document.activeElement);
+  // from one sheet straight to another, neither slides (styles.css); the mark goes once the change is drawn
+  const box = prev && name && prev !== name ? document.getElementById('sheets') : null;
+  box?.setAttribute('data-swap', '');
   setUi(u => {
     u.sheet = name;
   });
+  if (box) requestAnimationFrame(() => requestAnimationFrame(() => box.removeAttribute('data-swap')));
   if (focusInside && name !== prev) document.getElementById('tab-' + prev)?.focus(); // or focus drops to <body> with the hidden sheet
   if (wasQuiz) {
     leaveQuiz();
