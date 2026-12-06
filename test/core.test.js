@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import VB from '../src/core.js';
 
 const SET = { libero: true, liberoZone: 5, serveMode: 'free', lines: true, target: 25 };
@@ -740,6 +741,30 @@ test('a code survives being pasted with spaces, line breaks, or inside a link', 
   assert.deepEqual(VB.decodeSetup(broken).setup, setupOf(store));
   assert.deepEqual(VB.decodeSetup('  https://example.org/board#' + code + '  ').setup, setupOf(store));
   assert.deepEqual(VB.decodeSetup('#' + code).setup, setupOf(store));
+});
+
+// A code made by an earlier build, frozen in test/fixtures/setup-v1.json: names, settings, formations, spots early,
+// middle and last in the anchor list, and lanes. If this fails, codes people have already shared no longer import.
+const V1 = JSON.parse(readFileSync(new URL('./fixtures/setup-v1.json', import.meta.url), 'utf8'));
+test('a version 1 code made by an earlier build still decodes to the same setup', () => {
+  assert.deepEqual(VB.decodeSetup(V1.code), { ok: true, setup: V1.setup });
+});
+test('every spot is in the anchor list of the setup code, which only grows at the end', () => {
+  const listed = new Set(VB.SETUP_ANCHORS);
+  assert.deepEqual(
+    Object.keys(VB.ANCHORS).filter(k => !listed.has(k)),
+    [],
+    'a new anchor must be appended to the list in setup.js'
+  );
+  assert.deepEqual(
+    VB.SETUP_ANCHORS.filter(k => !(k in VB.ANCHORS)),
+    [],
+    'a listed anchor was renamed or removed: old codes would lose that spot'
+  );
+  assert.equal(new Set(VB.SETUP_ANCHORS).size, VB.SETUP_ANCHORS.length, 'no anchor listed twice');
+});
+test('the tables the setup code depends on cannot be changed at run time', () => {
+  for (const t of [VB.IDS, VB.STARTERS, VB.FRONT_LANES, VB.BACK_LANES, VB.SETUP_ANCHORS, VB.ANCHORS, VB.ANCHORS.target]) assert.ok(Object.isFrozen(t));
 });
 
 test('damaged, truncated or foreign codes are refused and say why', () => {

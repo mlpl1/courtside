@@ -179,14 +179,14 @@ export interface QuizResult {
 }
 
 export interface Core {
-  IDS: Id[];
-  STARTERS: Starter[];
+  IDS: readonly Id[];
+  STARTERS: readonly Starter[];
   ROT_ZONES: Zone[];
   BENCH: Pt;
   NAME_MAX: number;
   VIEW: { x0: number; y0: number; x1: number; y1: number };
-  FRONT_LANES: LaneCode[];
-  BACK_LANES: LaneCode[];
+  FRONT_LANES: readonly LaneCode[];
+  BACK_LANES: readonly LaneCode[];
   PARTS: string[];
   normStep(step: number): number;
   roleOfId(id: Id): string;
@@ -229,7 +229,7 @@ export interface CoreInternal extends Core {
   COL_PAIRS: [Zone, Zone][];
   ROW_PAIRS: [Zone, Zone][];
   overlapMode(weServe: boolean, serveMode: ServeMode): OverlapMode;
-  ANCHORS: Record<string, Pt>;
+  ANCHORS: Readonly<Record<string, Readonly<Pt>>>;
   anchor(store: Pick<Store, 'pat'> | null | undefined, key: string): Pt;
   slots(L: Lineup, set?: Settings): Record<string, Id>;
   whistleKey(step: number, weServe: boolean, serveMode: ServeMode): string;
@@ -239,6 +239,7 @@ export interface CoreInternal extends Core {
   defaultLanes(store: Store, L: Lineup, ctx: Ctx): Record<Role, LaneCode>;
   lanes(store: Store, L: Lineup, ctx: Ctx): Record<Role, LaneCode>;
   QUIZ_RADIUS: number;
+  SETUP_ANCHORS: readonly string[]; // anchor order of the version 1 setup code
   round2(v: number): number;
 }
 declare const VB: Core;

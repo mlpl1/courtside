@@ -9,8 +9,9 @@
 export default function (VB) {
   /* ---------- rotation ---------- */
   // Zones: front row 4-3-2 (left to right, facing the net), back row 5-6-1. Zone 1 serves.
-  VB.STARTERS = ['S', 'OH1', 'MB1', 'OPP', 'OH2', 'MB2'];
-  VB.IDS = [...VB.STARTERS, 'L'];
+  // Frozen: the setup code stores names and formations by position in these lists.
+  VB.STARTERS = Object.freeze(/** @type {Starter[]} */ (['S', 'OH1', 'MB1', 'OPP', 'OH2', 'MB2']));
+  VB.IDS = Object.freeze([...VB.STARTERS, 'L']);
   VB.START = { S: 1, OH1: 2, MB1: 3, OPP: 4, OH2: 5, MB2: 6 };
   VB.FRONT = [2, 3, 4];
   VB.ROT_ZONES = [1, 6, 5, 4, 3, 2]; // setter's zone at step 0..5

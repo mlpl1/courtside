@@ -104,9 +104,11 @@ export default function (VB) {
     'free.BM': [4.6, 7.3],
     'free.BR': [6.9, 6.3]
   };
+  for (const p of Object.values(VB.ANCHORS)) Object.freeze(p);
+  Object.freeze(VB.ANCHORS); // spots are changed in store.pat, never here
   const SLOT_KEYS = ['FL', 'FM', 'FR', 'BL', 'BM', 'BR'];
-  const FRONT_LANES = /** @type {LaneCode[]} */ (['L', 'C', 'R']),
-    BACK_LANES = /** @type {LaneCode[]} */ (['BC', 'BR', '-']);
+  const FRONT_LANES = Object.freeze(/** @type {LaneCode[]} */ (['L', 'C', 'R'])),
+    BACK_LANES = Object.freeze(/** @type {LaneCode[]} */ (['BC', 'BR', '-']));
   VB.FRONT_LANES = FRONT_LANES;
   VB.BACK_LANES = BACK_LANES;
   // Ball: where the opponent plays from (seen from our side) and where our attacks land.

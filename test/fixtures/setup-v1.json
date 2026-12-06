@@ -1,0 +1,54 @@
+{
+  "about": "A version 1 setup code made by the board on 2026-12-06 (commit 14effac), and what it must decode to. Never regenerate: codes already shared must keep decoding.",
+  "code": "vrb152ZjAxBjVgyMlcxrbwG8PG77dNZgpfl7wcfAHlLtyQFLoa31yefFLKlHVuoA3NA49OSRAVWNdt0PO8kDRSL2vxUfTD2V1frxzshMvfp68qIc5aI97brHrpdR9ePEY4M2m1VgF1izdz8o4lD8VQ6K14R6MpDNGG0O8J5Hj9rVx5QR2BnpGAMTYSISl8mapzFFlR2eZbfOuQVa9nKgQaWLhx89c",
+  "setup": {
+    "names": {
+      "S": "Giulia",
+      "OH1": "Marta",
+      "MB1": "Élodie",
+      "OPP": "Sara",
+      "OH2": "Anna",
+      "MB2": "Bea",
+      "L": "Chiara"
+    },
+    "set": {
+      "serveMode": "old",
+      "liberoZone": 6,
+      "libero": false
+    },
+    "wf": {
+      "2r": {
+        "MB1": [
+          2,
+          6.5
+        ],
+        "MB2": [
+          7.1,
+          4.25
+        ]
+      }
+    },
+    "pat": {
+      "target": [
+        6,
+        1.1
+      ],
+      "cov.BC.1": [
+        2.5,
+        2.5
+      ],
+      "free.BR": [
+        4,
+        6
+      ]
+    },
+    "lanes": {
+      "4t": {
+        "OH": "C",
+        "MB": "L",
+        "OPP": "R",
+        "OHb": "BC"
+      }
+    }
+  }
+}
