@@ -253,20 +253,6 @@
     cursor: default;
     opacity: 0.45;
   }
-  /* every button gives way a little under a press (scale, not transform, so it adds to any transform it has) */
-  button:active:not(:disabled) {
-    scale: 0.97;
-  }
-  #verdict:active:not(:disabled) {
-    scale: 0.985; /* as wide as the screen: 0.97 would pull its ends in by 5px */
-  }
-  /* with a mouse, a light tint of grey over any button's own colour, in both themes; touch screens would keep it after a tap */
-  @media (hover: hover) and (pointer: fine) {
-    button:not(.tog, :disabled):hover,
-    .tog:hover .sw {
-      background-image: linear-gradient(rgb(128 128 128 / 0.12), rgb(128 128 128 / 0.12));
-    }
-  }
   :focus-visible {
     outline: 2.5px solid var(--focus);
     outline-offset: 2px;
@@ -987,6 +973,48 @@
     .keys {
       display: block;
     }
+  }
+  /* ---------- pressed and hovered buttons: after the rules above, as some set the background shorthand ---------- */
+  /* a press on any button shows at once. Under a finger it gives way a little (scale, not transform, so it adds to any
+     transform it has); with a mouse it darkens instead, as a shrinking button can pull its edge out from under the
+     pointer and lose the click. The verdict strip is as wide as the screen: 0.97 would pull its ends in by 5px. */
+  @media (hover: none), (pointer: coarse) {
+    button:active:not(:disabled) {
+      scale: 0.97;
+    }
+    #verdict:active:not(:disabled) {
+      scale: 0.985;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    button:not(.tog, :disabled):hover,
+    .tog:hover .sw {
+      background-image: linear-gradient(rgb(128 128 128 / 0.12), rgb(128 128 128 / 0.12));
+    }
+    button:not(.tog, :disabled):active,
+    .tog:active .sw {
+      background-image: linear-gradient(rgb(128 128 128 / 0.24), rgb(128 128 128 / 0.24));
+    }
+  }
+  /* in two columns and during the quiz the verdict strip opens nothing (Verdict.tsx): no press, no tint */
+  @media (min-width: 900px), (min-width: 700px) and (max-height: 600px) {
+    #verdict {
+      cursor: default;
+    }
+    #verdict:hover {
+      background-image: none;
+    }
+  }
+  .is-quiz #verdict:hover {
+    background-image: none;
+  }
+  @media (min-width: 900px), (min-width: 700px) and (max-height: 600px) {
+    #verdict:active:not(:disabled) {
+      scale: none;
+    }
+  }
+  .is-quiz #verdict:active:not(:disabled) {
+    scale: none;
   }
   /* reduced motion: nothing slides or slips, but sheets and the toast still fade in and out, and colours still change */
   @media (prefers-reduced-motion: reduce) {

@@ -17,6 +17,7 @@ const seg = () => (reduceMotion ? 1 : 1000),
 motionQuery?.addEventListener('change', e => {
   const wasPlaying = !!tl.play;
   reduceMotion = e.matches;
+  if (tl.tween) tl.t = tl.tween.to; // a step under way lands, rather than stopping between two stages
   tl.tween = null;
   tl.morph = null;
   tl.settle = null;

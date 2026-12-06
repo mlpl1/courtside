@@ -2054,5 +2054,21 @@
   "detail": {
    "tint": "linear-gradient(rgba(128, 128, 128, 0.12), rgba(128, 128, 128, 0.12))"
   }
+ },
+ {
+  "name": "press and glide: with a mouse, a pressed button darkens and keeps its size, so a click at its edge counts",
+  "ok": true,
+  "detail": {
+   "scale": "none",
+   "tint": "linear-gradient(rgba(128, 128, 128, 0.24), rgba(128, 128, 128, 0.24))",
+   "us": "1"
+  }
+ },
+ {
+  "name": "press and glide: in two columns the verdict strip, which opens nothing, shows no tint",
+  "ok": true,
+  "detail": {
+   "vt": "none"
+  }
  }
 ]

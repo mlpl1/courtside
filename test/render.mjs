@@ -1953,7 +1953,9 @@ if (want('press and glide'))
     const arrows = await page.evaluate(() => [...document.querySelectorAll('#court .route')].map(r => getComputedStyle(r).animationName));
     check('press and glide: the arrows to the next moment fade in', arrows.length > 0 && arrows.every(a => a === 'fade-in'), arrows);
 
-    // every button gives way under a press (forced :active, so nothing is clicked)
+    // every button gives way under a press (forced :active, so nothing is clicked), the Team sheet's included
+    await page.tap('#tab-team');
+    await sleep(400);
     const press = await ctx.newCDPSession(page);
     await press.send('DOM.enable');
     await press.send('CSS.enable');
@@ -1970,7 +1972,9 @@ if (want('press and glide'))
     for (const nodeId of nodeIds) await press.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] });
     await press.detach();
     const flat = scales.filter(b => !(+b.s > 0.95 && +b.s < 1));
-    check('press and glide: every button gives way a little under a press', scales.length > 20 && flat.length === 0, { buttons: scales.length, flat });
+    check('press and glide: every button gives way a little under a press', scales.length > 30 && flat.length === 0, { buttons: scales.length, flat });
+    await page.tap('#tab-team');
+    await sleep(400);
 
     // from one sheet straight to another: the new one is there at once, the old one gone
     await page.tap('#tab-team');
@@ -2005,6 +2009,31 @@ if (want('press and glide'))
     await sleep(150);
     const tint = await lap.page.evaluate(() => getComputedStyle(document.getElementById('btnNext')).backgroundImage);
     check('press and glide: with a mouse, the button under the pointer is tinted', /gradient/.test(tint), { tint });
+    // with a mouse a press darkens instead of shrinking, so a click just inside a button's edge still counts
+    const r = await lap.page.evaluate(() => {
+      const b = document.getElementById('btnUs').getBoundingClientRect();
+      return { x: b.left + 1, y: b.top + b.height / 2 };
+    });
+    await lap.page.mouse.move(r.x, r.y);
+    await lap.page.mouse.down();
+    await sleep(200);
+    const pressed = await lap.page.evaluate(() => {
+      const c = getComputedStyle(document.getElementById('btnUs'));
+      return { scale: c.scale, tint: c.backgroundImage };
+    });
+    await lap.page.mouse.up();
+    await sleep(400);
+    const us = (await state(lap.page)).us;
+    check(
+      'press and glide: with a mouse, a pressed button darkens and keeps its size, so a click at its edge counts',
+      pressed.scale === 'none' && /0\.24/.test(pressed.tint) && us === '1',
+      { ...pressed, us }
+    );
+    // in two columns the verdict strip opens nothing, so it shows no tint under the mouse
+    await lap.page.hover('#verdict');
+    await sleep(150);
+    const vt = await lap.page.evaluate(() => getComputedStyle(document.getElementById('verdict')).backgroundImage);
+    check('press and glide: in two columns the verdict strip, which opens nothing, shows no tint', vt === 'none', { vt });
     await lap.ctx.close();
   });
 
