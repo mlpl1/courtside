@@ -103,8 +103,11 @@ export function onWide(wide: boolean): void {
   else if (!wide && ui.sheet && !ui.quiz.on) showSheet(null);
 }
 
-// A destructive button asks to be tapped again within 4 s.
+// A destructive button asks to be tapped again within 4 s. One timer for all of them: each tap cancels the last one's,
+// so an earlier arm cannot disarm a later one early.
+let armTimer: ReturnType<typeof setTimeout> | undefined;
 export function armed(name: string): boolean {
+  clearTimeout(armTimer);
   if (ui.armed === name) {
     setUi(u => {
       u.armed = null;
@@ -114,11 +117,10 @@ export function armed(name: string): boolean {
   setUi(u => {
     u.armed = name;
   });
-  setTimeout(() => {
-    if (ui.armed === name)
-      setUi(u => {
-        u.armed = null;
-      });
+  armTimer = setTimeout(() => {
+    setUi(u => {
+      u.armed = null;
+    });
   }, 4000);
   return false;
 }

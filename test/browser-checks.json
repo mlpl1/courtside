@@ -97,7 +97,8 @@
     "new set after a finished set: one tap starts it",
     "share: \"Put it in the link\" writes the code to the page address without re-importing it",
     "reset: needs a second tap, then clears names, formations, spots and lanes",
-    "laptop flow: no script errors"
+    "laptop flow: no script errors",
+    "reset: armed again right after a confirm, it stays armed for its own 4 s"
   ],
   "sheet taps": [
     "phone: tapping the text under the court opens the full explanation",

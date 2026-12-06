@@ -71,6 +71,7 @@ async function open(opts, hash) {
   });
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
   const page = await ctx.newPage();
+  if (opts.clock) await page.clock.install(); // runs in real time until the check pauses it (page.clock.pauseAt)
   const errors = [];
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => {
@@ -919,6 +920,28 @@ if (want('laptop'))
     );
     check('laptop flow: no script errors', errors.length === 0, errors);
     await ctx.close();
+
+    // A second arm soon after a confirm gets its own 4 s: the first arm's timer must not cut it short.
+    {
+      const { page, errors } = await open({ w: 1280, h: 800, clock: true });
+      await page.click('#tab-team');
+      await page.clock.pauseAt(Date.now() + 60_000);
+      const label = () => page.evaluate(() => document.querySelector('[data-act="resetAll"]').textContent);
+      await page.click('[data-act="resetAll"]'); // arm
+      await page.clock.runFor(500);
+      await page.click('[data-act="resetAll"]'); // confirm
+      await page.clock.runFor(500);
+      await page.click('[data-act="resetAll"]'); // arm again
+      await page.clock.runFor(3200); // 4.2 s after the first arm, 3.2 s after this one
+      const stillArmed = await label();
+      await page.clock.runFor(1000); // 4.2 s after this one
+      const disarmed = await label();
+      check(
+        'reset: armed again right after a confirm, it stays armed for its own 4 s',
+        /again/.test(stillArmed) && !/again/.test(disarmed) && errors.length === 0,
+        { stillArmed, disarmed, errors }
+      );
+    }
   });
 
 /* ================= phone: sheets open from the text under the court and close from outside ================= */
