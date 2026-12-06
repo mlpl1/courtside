@@ -8,8 +8,8 @@ Closes #
 
 - [ ] `npm test` (unit tests, type check, type tests)
 - [ ] `npm run build`
-- [ ] Browser suite: `npm run render`, then `node test/diff-results.mjs test/browser-baseline.json shots/board/results.json` shows no new failures
-- [ ] New or renamed browser checks are in `test/browser-baseline.json`
+- [ ] Browser suite: `npm run render`, then `node test/check-results.mjs` passes
+- [ ] New, renamed or removed browser checks are in `test/browser-checks.json` (`node test/check-results.mjs --write`)
 - [ ] New checks were seen to fail without the change
 
 ## Notes

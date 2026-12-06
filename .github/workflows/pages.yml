@@ -34,8 +34,8 @@ jobs:
         with:
           path: dist
 
-  # The browser suite (test/render.mjs) in Playwright's Chromium. Its results are compared with the
-  # baseline recorded on CI (test/browser-baseline.json); a check that passed there and fails here fails the job.
+  # The browser suite (test/render.mjs) in Playwright's Chromium, judged by test/check-results.mjs: every check
+  # passes, and the run has exactly the checks listed in test/browser-checks.json (a crashed section fails both ways).
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -58,8 +58,8 @@ jobs:
       - if: steps.browsers.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
       - run: npm run build
-      - run: npm run render || true # failures are judged against the baseline in the next step
-      - run: node test/diff-results.mjs test/browser-baseline.json shots/board/results.json
+      - run: npm run render || true # the next step judges the run and prints every problem
+      - run: node test/check-results.mjs
       - if: always()
         uses: actions/upload-artifact@v7
         with:

@@ -146,7 +146,7 @@ Instructions for coding agents (Claude Code and others) live in `.claude/skills/
 | Skill                   | For                                                                                                 | Source                     |
 | ----------------------- | --------------------------------------------------------------------------------------------------- | -------------------------- |
 | `add-text`              | adding or changing a text in both languages; `update-golden.mjs` updates `test/fixtures/texts.json` | ours                       |
-| `add-browser-check`     | adding a check to `test/render.mjs` and to the baseline                                             | ours                       |
+| `add-browser-check`     | adding a check to `test/render.mjs` and its name to `test/browser-checks.json`                      | ours                       |
 | `fixing-accessibility`  | keyboard, focus, names and announcements                                                            | `ibelick/skills`           |
 | `web-design-guidelines` | reviewing UI code against a list of interface rules                                                 | `vercel-labs/agent-skills` |
 | `emil-design-eng`       | animation, easing, drag and press feedback                                                          | `emilkowalski/skills`      |
@@ -163,7 +163,7 @@ Instructions for coding agents (Claude Code and others) live in `.claude/skills/
 - **Commits:** follow [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`, with an optional scope such as `fix(team):`.
 - **Pull request:** open it early as a draft. The template starts it with `Closes #N`, so merging closes the issue.
 - **Before merging:** `test` and `browser` must pass. `main` only takes changes through pull requests; the owner can push small fixes directly.
-- **Browser checks:** a new or renamed browser check goes into `test/browser-baseline.json`. CI compares every run with that baseline, so a check that is not in it is not watched.
+- **Browser checks:** CI fails when a check fails, when a listed check did not run, and when a check is not in `test/browser-checks.json`. After adding, renaming or removing a check, run `node test/check-results.mjs --write` and commit the list with the change.
 
 ## Dependency updates
 
@@ -177,5 +177,4 @@ Every update pull request runs `test` and `browser` like any other. Merge it whe
 
 When a Playwright update changes browser-suite results:
 
-- **A check fails:** it shows as a new failure. Find out whether the page or the check is wrong before merging.
-- **Results change but nothing fails:** refresh `test/browser-baseline.json` from that pull request's `browser-suite` artifact, and commit it to the same branch.
+- **A check fails:** find out whether the page or the check is wrong before merging; the `browser-suite` artifact has the screenshots and each failing check's details.

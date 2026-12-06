@@ -64,8 +64,7 @@ npm run preview      # serves dist/ at http://localhost:4173/, with the service 
 
 `npm run render` uses Playwright's Chromium; run `npx playwright install chromium` once, or set `CHROME_PATH` to
 another Chrome. `PAGE` picks the HTML file to check (its folder is served for the offline checks) and `LABEL` the
-output folder. To compare a run with the CI baseline:
-`node test/diff-results.mjs test/browser-baseline.json shots/board/results.json`.
+output folder. `node test/check-results.mjs` judges the last run the way CI does (see below).
 `node test/screens.mjs shoot <dir>` and `compare <dirA> <dirB>` check that a styling change leaves every view
 looking the same (see [Styles](CONTRIBUTING.md#styles)).
 
@@ -88,16 +87,17 @@ The built site is not committed: GitHub builds it.
 `.github/workflows/pages.yml` runs two jobs on every pull request and every push to `main`:
 
 - `test`: Biome, `npm test` and `npm run build`.
-- `browser`: the browser suite (`npm run render`) in Playwright's Chromium, compared with
-  `test/browser-baseline.json`. A check that passes in the baseline and fails now fails the job. Screenshots and
-  `results.json` are attached to the run as the `browser-suite` artifact.
+- `browser`: the browser suite (`npm run render`) in Playwright's Chromium, judged by `test/check-results.mjs`:
+  every check must pass, and the run must have exactly the checks listed in `test/browser-checks.json`. A failing
+  check, a crashed section, a listed check that did not run and a check missing from the list all fail the job.
+  Screenshots and `results.json` are attached to the run as the `browser-suite` artifact.
 
 On `main`, once both pass, it publishes `dist/` to GitHub Pages. Pages source: Settings → Pages → Source →
 **GitHub Actions**.
 
-The baseline is recorded on CI, not locally, because text layout depends on the machine's fonts. To refresh it
-after a change that adds, renames or fixes checks: open the latest green run on `main`, download its
-`browser-suite` artifact, copy its `results.json` over `test/browser-baseline.json`, and commit it.
+After adding, renaming or removing a check on purpose, run the suite and `node test/check-results.mjs --write`, which
+puts the run's check names into `test/browser-checks.json`; commit it with the change. It refuses while any check
+fails. After a run of one section (`node test/render.mjs contrast`) both commands look only at the sections that ran.
 
 ## Credits
 

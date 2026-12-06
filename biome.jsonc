@@ -10,7 +10,7 @@
       "!dist",
       "!shots",
       "!test/fixtures",
-      "!test/browser-baseline.json",
+      "!test/browser-checks.json",
       "!docs/superpowers/baseline-results.json",
       "!package-lock.json",
       "!.claude/skills/**/*.md"

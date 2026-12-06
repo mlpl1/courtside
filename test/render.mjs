@@ -1,5 +1,6 @@
 // Render and behaviour checks in a real browser (Chromium through Playwright).
 // Run: node test/render.mjs [section]   -> prints one line per check, writes screenshots and results.json to shots/<LABEL>/, exits 1 on any failure.
+// The CI gate is test/check-results.mjs: every check passes, and the run has exactly the checks in test/browser-checks.json.
 // Env: PAGE (HTML file to test, default dist/index.html), LABEL (output folder name, default board), CHROME_PATH (browser to use instead of Playwright's Chromium).
 import path from 'node:path';
 import fs from 'node:fs';
@@ -21,10 +22,11 @@ fs.mkdirSync(shots, { recursive: true });
 const only = process.argv[2] || '';
 const want = name => !only || name.includes(only);
 const results = [];
+let current = ''; // the section running now; every check is recorded under it
 const check = (name, ok, detail) => {
   const n = results.filter(r => r.base === name).length; // a name seen before gets " #2", " #3", ... so every result is unique
   const full = n ? `${name} #${n + 1}` : name;
-  results.push({ name: full, base: name, ok: !!ok, detail });
+  results.push({ name: full, base: name, section: current, ok: !!ok, detail });
   console.log((ok ? 'PASS  ' : 'FAIL  ') + full + (ok || detail === undefined ? '' : '   -> ' + JSON.stringify(detail)));
 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -40,6 +42,7 @@ browser.newContext = async opts => {
   return c;
 };
 async function section(name, fn) {
+  current = name;
   try {
     await fn();
   } catch (e) {
@@ -2242,7 +2245,7 @@ await browser.close();
 fs.writeFileSync(
   path.join(shots, 'results.json'),
   JSON.stringify(
-    results.map(({ name, ok, detail }) => ({ name, ok, detail })),
+    { only, results: results.map(({ name, section, ok, detail }) => ({ name, section, ok, detail })) }, // only: the section filter, '' for a full run
     null,
     1
   )
