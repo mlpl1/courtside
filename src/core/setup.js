@@ -105,7 +105,8 @@ export default function (VB) {
     };
   }
   const okSets = s => isObj(s) && isInt(s.us, 0, 9) && isInt(s.them, 0, 9);
-  function cleanSnap(raw) {
+  // m: the match after its own fields and log were cleaned; a snapshot from past its end would undo into nothing
+  function cleanSnap(raw, m) {
     if (typeof raw !== 'string') return null;
     let s;
     try {
@@ -119,8 +120,8 @@ export default function (VB) {
       isInt(s.us, 0, 99) &&
       isInt(s.them, 0, 99) &&
       okSets(s.sets) &&
-      isInt(s.n, 0, 999) &&
-      isInt(s.logLen, 0, 999)
+      isInt(s.n, 0, m.n) &&
+      isInt(s.logLen, 0, m.log.length)
       ? raw
       : null;
   }
@@ -141,7 +142,7 @@ export default function (VB) {
         .slice(-300);
     if (Array.isArray(raw.hist))
       m.hist = raw.hist
-        .map(cleanSnap)
+        .map(h => cleanSnap(h, m))
         .filter(s => s !== null)
         .slice(-400);
     return m;

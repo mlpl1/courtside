@@ -677,6 +677,22 @@ test('sanitising keeps valid saved data and repairs the rest', () => {
   assert.deepEqual(s.view, { scenario: 'attack', side: 'L', setTo: 'MB', passer: 'OH1' });
 });
 
+test('an undo step that points past the saved log is dropped, so undo cannot leave holes in it', () => {
+  const m = VB.newMatch({});
+  VB.rally(m, true, SET);
+  const raw = JSON.parse(JSON.stringify({ match: m }));
+  raw.match.log.push({ bogus: true }); // damaged: dropped by sanitising, so the log keeps 1 entry
+  const snap = (logLen, n) => JSON.stringify({ step: 0, weServe: true, us: 1, them: 0, sets: { us: 0, them: 0 }, n, logLen });
+  raw.match.hist.push(snap(5, 1), snap(1, 9), snap(1, 1));
+  const s = VB.sanitizeStore(raw);
+  assert.deepEqual(
+    s.match.hist.map(h => JSON.parse(h).logLen),
+    [0, 1],
+    'logLen 5 and n 9 point past the match'
+  );
+  while (VB.undo(s.match)) for (let i = 0; i < s.match.log.length; i++) assert.ok(i in s.match.log, 'no hole at ' + i);
+});
+
 function randomSetup(rnd) {
   const store = VB.defaultStore();
   const pool = ['Marta', 'Gió', 'Łukasz', "O'Neil", '<b>x</b>', '🏐Ale', 'Anna-Maria', 'Zoë', '李', ''];
