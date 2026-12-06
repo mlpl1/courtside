@@ -29,6 +29,13 @@
       }
     }
   },
+  "overrides": [
+    {
+      // each browser section is its own file and imports what it uses from lib.mjs: a forgotten import fails here, not minutes into a run
+      "includes": ["test/browser/**"],
+      "linter": { "rules": { "correctness": { "noUndeclaredVariables": "error" } } }
+    }
+  ],
   // import sorting and other assists: not turned on, to keep this change to linting and formatting
   "assist": { "enabled": false }
 }

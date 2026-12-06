@@ -1,15 +1,15 @@
 ---
 name: add-browser-check
-description: Use when adding, renaming or removing a check in test/render.mjs (the Playwright browser suite), when test/browser-checks.json needs updating, or when the browser CI job reports FAIL, MISSING or NOT LISTED.
+description: Use when adding, renaming or removing a check in the Playwright browser suite (test/render.mjs and the sections in test/browser/), when test/browser-checks.json needs updating, or when the browser CI job reports FAIL, MISSING or NOT LISTED.
 ---
 
 # Adding a browser check
 
-`test/render.mjs` is a plain `playwright` script, not `@playwright/test`: sections (`if (want('x')) await section('x', async () => …)`) call `check(name, ok, detail)`. CI runs it on the built page and `test/check-results.mjs` judges the run against `test/browser-checks.json` (check names grouped by section): the job fails when a check fails (`FAIL`, a crashed section included), when a listed check did not run (`MISSING`) and when a passing check is not listed (`NOT LISTED`).
+The browser suite is a plain `playwright` script, not `@playwright/test`. `test/render.mjs` runs the sections listed in its `SECTIONS`, in that order. Each section is a file in `test/browser/` named after it with dashes (`press and glide` → `press-and-glide.mjs`), whose default export calls `check(name, ok, detail)`. The helpers they share (`open`, `state`, `puck`, `touchDrag`, `check`, …) are in `test/browser/lib.mjs`. CI runs it on the built page and `test/check-results.mjs` judges the run against `test/browser-checks.json` (check names grouped by section): the job fails when a check fails (`FAIL`, a crashed section included), when a listed check did not run (`MISSING`) and when a passing check is not listed (`NOT LISTED`).
 
 ## Steps
 
-1. **Write the check** in the section it belongs to, or in a new section whose name no other section contains (`node test/render.mjs <word>` runs every section whose name includes `<word>`). Open a fresh page with `open(...)` when the check needs a known starting state. Take expected texts from the catalogs with `format(lang, key)`, never typed in by hand.
+1. **Write the check** in the section file it belongs to. For a new section, add a file and its name to `SECTIONS`, choosing a name no other section contains (`node test/render.mjs <word>` runs every section whose name includes `<word>`). Import what the file uses from `./lib.mjs`; Biome fails on a name that is not imported. Open a fresh page with `open(...)` when the check needs a known starting state. Take expected texts from the catalogs with `format(lang, key)`, never typed in by hand.
 2. **The name is the check's identity.** Make it a sentence that says what must be true, unique in the suite. Renaming a check later shows the old name as MISSING and the new one as NOT LISTED until the list is written again (step 5).
 3. **Guard loops over patterns.** A check that loops over keys, selectors or elements found by a pattern passes when the pattern finds nothing. Check the count too, e.g. `check('…', keys.length > 0 && keys.every(ok), …)`.
 4. **See it fail on a broken page, without touching the repo's build.** Break the feature with one small edit in `src/`, build, copy the page out, undo the edit, rebuild:

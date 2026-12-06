@@ -70,15 +70,15 @@ looking the same (see [Styles](CONTRIBUTING.md#styles)).
 
 **Where things are:**
 
-| Path                | What                                                                                                |
-| ------------------- | --------------------------------------------------------------------------------------------------- |
-| `src/core/`         | the rules, rally scripts, match logic and setup codes (plain JavaScript, typed by `src/core.d.ts`)  |
-| `src/app/`          | the board, in SolidJS and TypeScript                                                                |
-| `src/app/i18n/`     | the texts, one folder per language (see [Texts and languages](CONTRIBUTING.md#texts-and-languages)) |
-| `src/app/public/`   | copied as they are next to the page: the service worker, the manifest and the icons                 |
-| `src/styles.css`    | the look: colour tokens, reset, court, sheet text; Tailwind utilities style the components          |
-| `scripts/icons.mjs` | draws the app icon and the header above                                                             |
-| `test/`             | unit tests (`*.test.js`), the browser suite (`render.mjs`) and the screenshot tool (`screens.mjs`)  |
+| Path                | What                                                                                                                               |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `src/core/`         | the rules, rally scripts, match logic and setup codes (plain JavaScript, typed by `src/core.d.ts`)                                 |
+| `src/app/`          | the board, in SolidJS and TypeScript                                                                                               |
+| `src/app/i18n/`     | the texts, one folder per language (see [Texts and languages](CONTRIBUTING.md#texts-and-languages))                                |
+| `src/app/public/`   | copied as they are next to the page: the service worker, the manifest and the icons                                                |
+| `src/styles.css`    | the look: colour tokens, reset, court, sheet text; Tailwind utilities style the components                                         |
+| `scripts/icons.mjs` | draws the app icon and the header above                                                                                            |
+| `test/`             | unit tests (`*.test.js`), the browser suite (`render.mjs` runs the sections in `browser/`) and the screenshot tool (`screens.mjs`) |
 
 The built site is not committed: GitHub builds it.
 

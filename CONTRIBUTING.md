@@ -146,7 +146,7 @@ Instructions for coding agents (Claude Code and others) live in `.claude/skills/
 | Skill                   | For                                                                                                 | Source                     |
 | ----------------------- | --------------------------------------------------------------------------------------------------- | -------------------------- |
 | `add-text`              | adding or changing a text in both languages; `update-golden.mjs` updates `test/fixtures/texts.json` | ours                       |
-| `add-browser-check`     | adding a check to `test/render.mjs` and its name to `test/browser-checks.json`                      | ours                       |
+| `add-browser-check`     | adding a check to a section in `test/browser/` and its name to `test/browser-checks.json`           | ours                       |
 | `fixing-accessibility`  | keyboard, focus, names and announcements                                                            | `ibelick/skills`           |
 | `web-design-guidelines` | reviewing UI code against a list of interface rules                                                 | `vercel-labs/agent-skills` |
 | `emil-design-eng`       | animation, easing, drag and press feedback                                                          | `emilkowalski/skills`      |
