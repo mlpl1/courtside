@@ -32,8 +32,12 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  const nav = req.mode === 'navigate';
-  event.respondWith(answer(event, req.url, nav ? PAGE : req.url));
+  // the board itself (./ or ./index.html, with any query) is kept under one entry; any other file opened in a tab
+  // (the manifest, an icon) under its own URL, so it can never take the board's place
+  const path = new URL(req.url).pathname,
+    root = new URL(PAGE).pathname;
+  const board = req.mode === 'navigate' && (path === root || path === root + 'index.html');
+  event.respondWith(answer(event, req.url, board ? PAGE : req.url));
 });
 
 async function answer(event, url, key) {

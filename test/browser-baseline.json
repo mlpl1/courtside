@@ -1923,10 +1923,17 @@
   }
  },
  {
-  "name": "offline: when the server does not answer, the cached page shows within 5 s",
+  "name": "offline: when the server does not answer, the cached page shows within a few seconds",
   "ok": true,
   "detail": {
-   "waited": 3335,
+   "waited": 3334,
+   "errors": []
+  }
+ },
+ {
+  "name": "offline: opening the icon in a tab does not replace the board kept for offline use",
+  "ok": true,
+  "detail": {
    "errors": []
   }
  }

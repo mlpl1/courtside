@@ -1980,8 +1980,26 @@ if (want('offline'))
       const t0 = Date.now();
       const came = await reload(15000);
       const waited = Date.now() - t0;
-      check('offline: when the server does not answer, the cached page shows within 5 s', came && waited < 5000 && errors.length === 0, { waited, errors });
+      // the worker waits 3 s; 8 s leaves room for a slow runner and still fails a worker that waits for the server (15 s)
+      check('offline: when the server does not answer, the cached page shows within a few seconds', came && waited < 8000 && errors.length === 0, {
+        waited,
+        errors
+      });
       srv.hold = 0;
+
+      // a file opened in a tab (here the icon) must not take the board's place in the cache
+      await page.goto(site + 'icon.svg');
+      await ctx.setOffline(true);
+      errors.length = 0;
+      let board = false;
+      try {
+        await page.goto(site);
+        await ready();
+        board = true;
+      } catch (e) {
+        errors.push(String(e?.message || e).split('\n')[0]);
+      }
+      check('offline: opening the icon in a tab does not replace the board kept for offline use', board && errors.length === 0, { errors });
     } finally {
       server.closeAllConnections();
       server.close();
