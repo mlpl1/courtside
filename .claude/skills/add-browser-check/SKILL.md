@@ -20,6 +20,7 @@ description: Use when adding, renaming or removing a check in test/render.mjs (t
    PAGE="$SCRATCH/broken.html" LABEL=broken node test/render.mjs <word>   # the new check must FAIL
    node test/render.mjs <word>                                   # and PASS on the real build
    ```
+   The `offline` section serves the folder that holds `PAGE` over http (service workers need it), so for its checks copy the whole build instead: `cp -r dist "$SCRATCH/broken"` and `PAGE="$SCRATCH/broken/index.html"`. A break in a file Vite copies as it is (`src/app/public/sw.js`, the manifest) can be made in the copy directly.
    `$SCRATCH` is any folder outside the repo (the session scratchpad). `LABEL` keeps the run's output out of `shots/board/`. Undo the break by hand. Use `git restore <file>` only if that file had no other uncommitted changes, never on all of `src/`: it would also drop the feature you are testing. Then `git diff` must show no trace of the break.
 5. **Run the whole suite and add the new results to the baseline:**
    ```
