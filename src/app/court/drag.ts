@@ -3,7 +3,7 @@ import VB from '../../core.js';
 import type { Id, Pt } from '../../core.js';
 import { mutate, save } from '../state.ts';
 import { ui, setUi } from '../uiState.ts';
-import { tl, court, cur, drawn, rebuild, kick, setPlaying, showHint, stageNow } from '../engine.ts';
+import { tl, court, cur, drawn, rebuild, kick, setPlaying, showHint, stageNow, liftNow } from '../engine.ts';
 import { t, nameOf, rotName, phaseName } from '../text.ts';
 import { U, dist } from './geometry.ts';
 
@@ -34,6 +34,7 @@ export function wireDrag(svg: SVGSVGElement): () => void {
 
   function dragStart(e: PointerEvent): void {
     if (tl.drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    tl.settle = null;
     const p = courtPoint(e);
     if (!p) return;
     const q = ui.quiz;
@@ -50,7 +51,7 @@ export function wireDrag(svg: SVGSVGElement): () => void {
         moved: false,
         sx: e.clientX,
         sy: e.clientY,
-        t0: 0,
+        t0: performance.now(), // the lift is timed from the touch
         tap: !hit
       };
     } else {
@@ -77,7 +78,7 @@ export function wireDrag(svg: SVGSVGElement): () => void {
         moved: false,
         sx: e.clientX,
         sy: e.clientY,
-        t0: 0,
+        t0: performance.now(), // the lift is timed from the touch
         tap: false
       };
     }
@@ -92,9 +93,9 @@ export function wireDrag(svg: SVGSVGElement): () => void {
 
   function dragTo(p: Pt, now: number): void {
     const d = tl.drag!;
-    // Under a finger the puck would be hidden, so it rides a little above the touch point.
-    const lift = d.touch && !d.tap ? Math.min(1, (now - d.t0) / 140) * (46 / tl.scale / U) : 0;
-    const at: Pt = [p[0] + d.off[0], p[1] + d.off[1] - lift];
+    // Under a finger the puck would be hidden, so it rides a little above the touch point. Until the first move the
+    // lift is only drawn (draw.ts); from then on it is part of where the puck is put.
+    const at: Pt = [p[0] + d.off[0], p[1] + d.off[1] - liftNow(now)];
     if (d.key === 'quiz') {
       const L = cur.L;
       setUi(u => {
@@ -119,7 +120,6 @@ export function wireDrag(svg: SVGSVGElement): () => void {
     if (!d.moved) {
       if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 5) return;
       d.moved = true;
-      d.t0 = performance.now();
       court.refs!.layers.pucks.appendChild(court.refs!.nodes[d.id].g); // the dragged puck goes on top
     }
     const p = courtPoint(e);
@@ -130,7 +130,10 @@ export function wireDrag(svg: SVGSVGElement): () => void {
   function dragEnd(e: PointerEvent | null): void {
     const d = tl.drag;
     if (!d || (e && e.pointerId !== d.pid)) return;
+    const now = performance.now(),
+      lifted = d.moved ? 0 : liftNow(now); // touched and let go without moving: it drops back to where it was
     tl.drag = null;
+    if (lifted) tl.settle = { id: d.id, lift: lifted, start: now };
     try {
       svg.releasePointerCapture(d.pid);
     } catch {

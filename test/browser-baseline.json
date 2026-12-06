@@ -1951,5 +1951,139 @@
   "detail": {
    "errors": []
   }
+ },
+ {
+  "name": "reduced motion: sheets and the toast still fade in and out, without moving",
+  "ok": true,
+  "detail": {
+   "open": {
+    "prop": "opacity",
+    "dur": "0.15s",
+    "transform": "none"
+   },
+   "closed": {
+    "prop": "opacity, visibility",
+    "dur": "0.15s, 0s",
+    "transform": "none"
+   },
+   "toast": {
+    "prop": "opacity",
+    "dur": "0.18s",
+    "transform": "matrix(1, 0, 0, 1, -14, 0)"
+   }
+  }
+ },
+ {
+  "name": "reduced motion: turned on while the board is open, the next stage lands at once",
+  "ok": true,
+  "detail": {
+   "scrub": 1,
+   "errors": []
+  }
+ },
+ {
+  "name": "press and glide: two → presses during a glide land two stages on",
+  "ok": true,
+  "detail": {
+   "scrub": 2
+  }
+ },
+ {
+  "name": "press and glide: a puck held still under a finger rises above it",
+  "ok": true,
+  "detail": {
+   "liftPx": 46
+  }
+ },
+ {
+  "name": "press and glide: let go without moving, the puck drops back to its spot and nothing is saved",
+  "ok": true,
+  "detail": {
+   "rest": [
+    8.5,
+    5.9
+   ],
+   "back": [
+    8.5,
+    5.9
+   ]
+  }
+ },
+ {
+  "name": "press and glide: a rally change during a glide carries on from the pucks' speed",
+  "ok": true,
+  "detail": {
+   "frac": 0.4194958215092854,
+   "at": 75,
+   "travel": 674
+  }
+ },
+ {
+  "name": "press and glide: the ball fades in as the pucks arrive at a new rally",
+  "ok": true,
+  "detail": {
+   "between": 15,
+   "last": 1
+  }
+ },
+ {
+  "name": "press and glide: the arrows to the next moment fade in",
+  "ok": true,
+  "detail": [
+   "fade-in"
+  ]
+ },
+ {
+  "name": "press and glide: every button gives way a little under a press",
+  "ok": true,
+  "detail": {
+   "buttons": 24,
+   "flat": []
+  }
+ },
+ {
+  "name": "press and glide: from one sheet straight to another, neither slides",
+  "ok": true,
+  "detail": {
+   "top": 197.609375,
+   "old": "hidden",
+   "settled": 197.609375
+  }
+ },
+ {
+  "name": "press and glide: a sheet closes faster than it opens",
+  "ok": true,
+  "detail": {
+   "open": 0.25,
+   "close": 0.18
+  }
+ },
+ {
+  "name": "press and glide: no script errors",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "press and glide: with a mouse, the button under the pointer is tinted",
+  "ok": true,
+  "detail": {
+   "tint": "linear-gradient(rgba(128, 128, 128, 0.12), rgba(128, 128, 128, 0.12))"
+  }
+ },
+ {
+  "name": "press and glide: with a mouse, a pressed button darkens and keeps its size, so a click at its edge counts",
+  "ok": true,
+  "detail": {
+   "scale": "none",
+   "tint": "linear-gradient(rgba(128, 128, 128, 0.24), rgba(128, 128, 128, 0.24))",
+   "us": "1"
+  }
+ },
+ {
+  "name": "press and glide: in two columns the verdict strip, which opens nothing, shows no tint",
+  "ok": true,
+  "detail": {
+   "vt": "none"
+  }
  }
 ]

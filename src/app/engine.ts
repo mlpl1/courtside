@@ -7,11 +7,40 @@ import type { Timeline, CourtRefs, Info } from './types.ts';
 import { store, save } from './state.ts';
 import { ui } from './uiState.ts';
 import { draw, routes } from './court/draw.ts';
-import { applyScale } from './court/geometry.ts';
+import { applyScale, clamp01, easeOut, U } from './court/geometry.ts';
 
-export const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const SEG = reduceMotion ? 1 : 1000,
-  HOLD = reduceMotion ? 800 : 320;
+// Reduced motion: steps land at once and hold longer, rally changes jump. Followed live, as the setting can change.
+const motionQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+export let reduceMotion = !!motionQuery?.matches;
+const seg = () => (reduceMotion ? 1 : 1000),
+  hold = () => (reduceMotion ? 800 : 320);
+motionQuery?.addEventListener('change', e => {
+  const wasPlaying = !!tl.play;
+  reduceMotion = e.matches;
+  if (tl.tween) tl.t = tl.tween.to; // a step under way lands, rather than stopping between two stages
+  tl.tween = null;
+  tl.morph = null;
+  tl.settle = null;
+  if (wasPlaying) setPlaying(true); // carries on from the same moment with the new timing
+  kick();
+});
+
+// A touched puck rides above the finger (it would hide under it), rising over LIFT_MS from the touch, also while
+// the finger is still; let go without moving, it drops back over SETTLE_MS.
+export const LIFT_MS = 150,
+  SETTLE_MS = 150,
+  LIFT_PX = 46;
+export function liftNow(now: number): number {
+  const d = tl.drag;
+  if (!d?.touch || d.tap) return 0;
+  const k = reduceMotion ? 1 : easeOut(clamp01((now - d.t0) / LIFT_MS));
+  return (k * LIFT_PX) / tl.scale / U;
+}
+export function settleNow(now: number): number {
+  const s = tl.settle;
+  if (!s || reduceMotion) return 0;
+  return s.lift * (1 - easeOut(clamp01((now - s.start) / SETTLE_MS)));
+}
 
 export const tl: Timeline = {
   t: 0, // position on the timeline: stage index, fractional while moving
@@ -19,6 +48,7 @@ export const tl: Timeline = {
   tween: null,
   morph: null,
   drag: null,
+  settle: null,
   raf: 0,
   hint: null,
   hintUntil: 0, // a short note shown in place of the stage text
@@ -72,14 +102,19 @@ function tick(now: number): void {
     if (now - tl.morph.start >= tl.morph.dur) tl.morph = null;
     else active = true;
   }
+  if (tl.settle) {
+    if (now - tl.settle.start >= SETTLE_MS) tl.settle = null;
+    else active = true;
+  }
+  if (tl.drag && !tl.drag.moved && now - tl.drag.t0 < LIFT_MS + 40) active = true; // the lift goes on under a still finger
   if (tl.play) {
     const tau = now - tl.play.start,
-      idx = Math.floor(tau / (SEG + HOLD));
+      idx = Math.floor(tau / (seg() + hold()));
     if (idx >= lastStage()) {
       tl.t = lastStage();
       setPlaying(false);
     } else {
-      tl.t = idx + Math.min(1, (tau - idx * (SEG + HOLD)) / SEG);
+      tl.t = idx + Math.min(1, (tau - idx * (seg() + hold())) / seg());
       active = true;
     }
   } else if (tl.tween) {
@@ -107,7 +142,7 @@ export function setPlaying(on: boolean): void {
     tl.tween = null;
     if (tl.t >= lastStage() - 0.001) tl.t = 0;
     const i = Math.floor(tl.t);
-    tl.play = { start: performance.now() - i * (SEG + HOLD) - (tl.t - i) * SEG };
+    tl.play = { start: performance.now() - i * (seg() + hold()) - (tl.t - i) * seg() };
   } else tl.play = null;
   setPlayingSignal(on);
   kick();
@@ -123,8 +158,9 @@ export function goStage(i: number): void {
   tl.tween = { from: tl.t, to, start: performance.now(), dur: reduceMotion ? 1 : Math.max(380, Math.abs(to - tl.t) * 850) };
   kick();
 }
-export const stepNext = () => goStage(Math.floor(tl.t + 0.001) + 1);
-export const stepPrev = () => goStage(Math.ceil(tl.t - 0.001) - 1);
+// During a glide a step counts from where the glide is going, so two quick presses go two stages.
+export const stepNext = () => goStage((tl.tween ? tl.tween.to : Math.floor(tl.t + 0.001)) + 1);
+export const stepPrev = () => goStage((tl.tween ? tl.tween.to : Math.ceil(tl.t - 0.001)) - 1);
 export function scrubTo(v: number): void {
   if (ui.quiz.on) return;
   setPlaying(false);
@@ -146,8 +182,15 @@ const copyDrawn = (): Partial<Record<Id, Pt>> => {
   return from;
 };
 
+const moving = (): boolean => !!(tl.play || tl.tween || tl.morph);
+// A glide that starts while the pucks are moving carries on from their speed (ease-out, shorter) instead of
+// starting again from rest.
+const glideFrom = (from: Partial<Record<Id, Pt>>, dur: number, short: number, interrupted: boolean): Timeline['morph'] =>
+  reduceMotion ? null : { from, start: performance.now(), dur: interrupted ? short : dur, out: interrupted };
+
 // A different rally (rotation, serve, scenario): pucks glide from where they are to its first stage.
 export function changeScript(glide?: boolean): void {
+  const interrupted = moving();
   setPlaying(false);
   tl.tween = null;
   tl.drag = null;
@@ -155,18 +198,19 @@ export function changeScript(glide?: boolean): void {
   const from = copyDrawn();
   tl.t = 0;
   rebuild();
-  tl.morph = glide !== false && !reduceMotion ? { from, start: performance.now(), dur: 700 } : null;
+  tl.morph = glide !== false ? glideFrom(from, 700, 450, interrupted) : null;
   save();
   kick();
 }
 // Same rally, new details (a lane, who gets the set, a setting): keep the place on the timeline.
 export function refreshScript(): void {
-  const from = copyDrawn();
+  const from = copyDrawn(),
+    interrupted = moving();
   setPlaying(false);
   tl.tween = null;
   rebuild();
   tl.t = Math.min(Math.round(tl.t), lastStage());
-  tl.morph = reduceMotion ? null : { from, start: performance.now(), dur: 450 };
+  tl.morph = glideFrom(from, 450, 300, interrupted);
   save();
   kick();
 }
