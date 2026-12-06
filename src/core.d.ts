@@ -22,7 +22,6 @@ export interface Settings {
   liberoZone: 5 | 6;
   libero: boolean;
   lines: boolean;
-  target: number;
 }
 export interface LogEntry {
   n: number;
@@ -187,7 +186,6 @@ export interface Core {
   VIEW: { x0: number; y0: number; x1: number; y1: number };
   FRONT_LANES: readonly LaneCode[];
   BACK_LANES: readonly LaneCode[];
-  PARTS: string[];
   normStep(step: number): number;
   roleOfId(id: Id): string;
   lineup(step: number, weServe: boolean, set?: Pick<Settings, 'libero'>): Lineup;
@@ -241,6 +239,7 @@ export interface CoreInternal extends Core {
   QUIZ_RADIUS: number;
   SETUP_ANCHORS: readonly string[]; // anchor order of the version 1 setup code
   round2(v: number): number;
+  worstOf(pairs: Pair[]): PairState; // 'clear' for no pairs
 }
 declare const VB: Core;
 export default VB;

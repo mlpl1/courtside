@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import VB from '../src/core.js';
 
-const SET = { libero: true, liberoZone: 5, serveMode: 'free', lines: true, target: 25 };
+const SET = { libero: true, liberoZone: 5, serveMode: 'free', lines: true };
 const STEPS = [0, 1, 2, 3, 4, 5];
 const BOTH = [true, false];
 
@@ -666,7 +666,7 @@ test('sanitising keeps valid saved data and repairs the rest', () => {
   });
   assert.equal(s.lang, 'it');
   assert.deepEqual(s.names, { S: 'Marta', OH1: '<img src=x one', L: '🏐'.repeat(14) });
-  assert.deepEqual(s.set, { serveMode: 'order', liberoZone: 6, libero: false, lines: false, target: 15 });
+  assert.deepEqual(s.set, { serveMode: 'order', liberoZone: 6, libero: false, lines: false }); // an old saved target is dropped
   assert.deepEqual(s.wf, { '3r': { OH2: [4.2, 5.2], OPP: [8.77, 8.85] }, '0sO': { S: [4.0, 9.17] } });
   assert.deepEqual(s.pat, { 'base.BL': [2, 7.2], 'hit.BR': [7.5, 3.2] });
   assert.deepEqual(s.lanes, { '0r': { OH: 'L', MB: 'C', OPP: 'R', OHb: '-' } });

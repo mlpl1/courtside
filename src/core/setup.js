@@ -13,7 +13,7 @@ export default function (VB) {
       v: 1,
       lang: null, // 'en' | 'it'; null = follow the browser
       names: {}, // { S: 'Marta', ... }
-      set: { serveMode: 'free', liberoZone: 5, libero: true, lines: true, target: 25 },
+      set: { serveMode: 'free', liberoZone: 5, libero: true, lines: true },
       wf: {}, // whistle formations: { '3r': { OH2: [x, y] } }
       pat: {}, // spots after the whistle: { 'base.BL': [x, y] }
       lanes: {}, // attack lanes: { '0r': { OH, MB, OPP, OHb } }
@@ -155,10 +155,7 @@ export default function (VB) {
     if (raw.lang === 'en' || raw.lang === 'it') s.lang = raw.lang;
     s.names = cleanNames(raw.names);
     Object.assign(s.set, cleanSetup(raw.set));
-    if (isObj(raw.set)) {
-      if (typeof raw.set.lines === 'boolean') s.set.lines = raw.set.lines;
-      if (raw.set.target === 15) s.set.target = 15;
-    }
+    if (isObj(raw.set) && typeof raw.set.lines === 'boolean') s.set.lines = raw.set.lines;
     s.wf = cleanWf(raw.wf);
     s.pat = cleanPat(raw.pat);
     s.lanes = cleanLanes(raw.lanes);
@@ -392,10 +389,7 @@ export default function (VB) {
     const res = VB.checkOverlap(L, pos, VB.overlapMode(q.weServe, store.set.serveMode));
     const z = L.zoneOf(q.id),
       mine = res.pairs.filter(x => x.a === z || x.b === z);
-    const rank = { clear: 0, level: 1, fault: 2 };
-    const state = res.applies
-      ? mine.reduce((w, x) => (rank[x.state] > rank[w] ? x.state : w), /** @type {import('../core.d.ts').PairState} */ ('clear'))
-      : null;
+    const state = res.applies ? VB.worstOf(mine) : null;
     const legal = !res.applies || res.soft || state !== 'fault';
     const d = Math.hypot(pos[q.id][0] - target[0], pos[q.id][1] - target[1]);
     return {

@@ -107,6 +107,7 @@ export default function (VB) {
 
   const pairState = (d, lim) => (d < -lim - EPS ? 'fault' : d < lim - EPS ? 'level' : 'clear');
   const RANK = { clear: 0, level: 1, fault: 2 };
+  VB.worstOf = pairs => pairs.reduce((w, p) => (RANK[p.state] > RANK[w] ? p.state : w), /** @type {import('../core.d.ts').PairState} */ ('clear'));
 
   // pos: { courtId: [x, y] } in metres. Returns every checked pair with its state.
   VB.checkOverlap = function (L, pos, mode) {
@@ -123,8 +124,7 @@ export default function (VB) {
     };
     for (const [a, b] of VB.COL_PAIRS) add('col', a, b);
     for (const [a, b] of VB.ROW_PAIRS) add('row', a, b);
-    const worst = pairs.reduce((w, p) => (RANK[p.state] > RANK[w] ? p.state : w), /** @type {import('../core.d.ts').PairState} */ ('clear'));
-    return { applies: true, soft: mode === 'order', pairs, worst };
+    return { applies: true, soft: mode === 'order', pairs, worst: VB.worstOf(pairs) };
   };
 
   // Where the centre of one puck may be while everyone else stays put.

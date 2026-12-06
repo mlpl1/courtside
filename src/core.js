@@ -8,5 +8,4 @@ import setup from './core/setup.js';
 const VB = /** @type {any} */ ({}); // filled in by the parts below
 const PARTS = { rules, play, match, setup };
 for (const name in PARTS) PARTS[name](VB);
-VB.PARTS = Object.keys(PARTS);
 export default VB;
