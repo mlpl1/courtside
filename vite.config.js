@@ -1,5 +1,7 @@
 // Builds the board into one self-contained page: scripts, styles and fonts inlined, nothing fetched at run time.
-// The page goes to dist/index.html; GitHub Actions builds it and publishes dist/ to Pages (.github/workflows/pages.yml).
+// The page goes to dist/index.html, next to the files copied as they are from src/app/public/: the service worker
+// (sw.js, its own file, as browsers require), the web app manifest and the icons (made by scripts/icons.mjs).
+// GitHub Actions builds it and publishes dist/ to Pages (.github/workflows/pages.yml).
 import { defineConfig } from 'vite';
 import solid from '@solidjs/vite-plugin';
 import tailwindcss from '@tailwindcss/vite';

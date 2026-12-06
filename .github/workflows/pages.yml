@@ -1,5 +1,5 @@
 # Tests every pull request; on main, also publishes the built page to GitHub Pages.
-# The site is built here, so the built index.html is not committed.
+# The site is built here, so dist/ is not committed.
 name: Test and deploy
 
 on:
@@ -28,7 +28,7 @@ jobs:
       - run: npm ci
       - run: npx biome ci --reporter=github # lint and formatting; problems show as annotations on the diff
       - run: npm test # type check and unit tests, including a full build
-      - run: npm run build # dist/index.html, the whole site
+      - run: npm run build # dist/: index.html (the whole board), sw.js, the manifest and the icons
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:

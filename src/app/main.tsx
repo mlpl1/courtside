@@ -28,5 +28,13 @@ function start(): void {
   });
   addEventListener('pagehide', saveNow);
   if (!storageOk()) toast(t('team.storeOff'), 5000);
+  registerWorker();
+}
+
+// Offline use and installing: the service worker (public/sw.js) caches the page on the published site.
+// Not in the dev server (it would cache what Vite serves), and not from file://, where there are no service workers.
+function registerWorker(): void {
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return;
+  navigator.serviceWorker.register('./sw.js').catch(e => console.warn('Offline use is not available:', e));
 }
 start();
