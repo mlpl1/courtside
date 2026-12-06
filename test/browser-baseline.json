@@ -1829,5 +1829,112 @@
   "name": "placeholders, it: no visible text or label shows an unreplaced {placeholder}",
   "ok": true,
   "detail": {}
+ },
+ {
+  "name": "offline: after the first visit the service worker serves the page",
+  "ok": true,
+  "detail": {
+   "errors": []
+  }
+ },
+ {
+  "name": "offline: Chrome finds nothing that keeps the board from being installed",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "offline: the manifest names the app, opens standalone at ./ and has 192, 512 and maskable 512 px PNG icons",
+  "ok": true,
+  "detail": {
+   "href": "./manifest.webmanifest",
+   "name": "Courtside Rotation Board",
+   "short_name": "Courtside",
+   "description": "Volleyball rotation board for a 5-1 team: overlap check, rally animations, score and rotation tracking.",
+   "id": "./",
+   "start_url": "./",
+   "scope": "./",
+   "display": "standalone",
+   "orientation": "any",
+   "background_color": "#eef1f4",
+   "theme_color": "#eef1f4",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png",
+     "purpose": "any",
+     "w": 192,
+     "h": 192
+    },
+    {
+     "src": "icon-512.png",
+     "sizes": "512x512",
+     "type": "image/png",
+     "purpose": "any",
+     "w": 512,
+     "h": 512
+    },
+    {
+     "src": "icon-maskable-512.png",
+     "sizes": "512x512",
+     "type": "image/png",
+     "purpose": "maskable",
+     "w": 512,
+     "h": 512
+    },
+    {
+     "src": "icon.svg",
+     "sizes": "any",
+     "type": "image/svg+xml",
+     "purpose": "any",
+     "w": 512,
+     "h": 512
+    }
+   ]
+  }
+ },
+ {
+  "name": "offline: with the network off, a reload shows the working board without asking the server",
+  "ok": true,
+  "detail": {
+   "errors": [],
+   "hits": [
+    "/courtside/sw.js",
+    "/courtside/",
+    "/courtside/",
+    "/courtside/sw.js"
+   ]
+  }
+ },
+ {
+  "name": "offline: saved data is the same after the worker is installed and the board is reloaded offline",
+  "ok": true,
+  "detail": {
+   "us": "1",
+   "same": true
+  }
+ },
+ {
+  "name": "offline: a new deploy shows on the next load with the network on, and offline after that",
+  "ok": true,
+  "detail": {
+   "online": "Courtside next deploy",
+   "offline": "Courtside next deploy"
+  }
+ },
+ {
+  "name": "offline: when the server does not answer, the cached page shows within a few seconds",
+  "ok": true,
+  "detail": {
+   "waited": 3334,
+   "errors": []
+  }
+ },
+ {
+  "name": "offline: opening the icon in a tab does not replace the board kept for offline use",
+  "ok": true,
+  "detail": {
+   "errors": []
+  }
  }
 ]

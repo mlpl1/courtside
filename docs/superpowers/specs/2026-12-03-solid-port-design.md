@@ -18,6 +18,8 @@ This is an **exact port**: the app must look and behave as it does today. Improv
 - Same app for the user: same layout, texts (IT/EN), animations, drag behaviour, keyboard shortcuts, saved data,
   setup codes and `#hash` links, quiz, themes, phone and laptop layouts.
 - Same delivery: one self-contained offline `index.html`, served by GitHub Pages from the `main` branch root.
+  _Since #16 a service worker (`sw.js`), the web app manifest and the icons sit next to it, for offline loading and
+  installing; `index.html` itself stays self-contained and still works from `file://`._
 - The existing tests are the proof: 70 unit tests, `test/build.test.js` and every result `test/render.mjs`
   prints (178 on the last recorded run; several sections loop, so this is more than the 109 `check(` calls).
 
