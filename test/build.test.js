@@ -98,7 +98,6 @@ for (const b of BUILDS) {
     const html = fs.readFileSync(b.out, 'utf8');
     assert.match(html, /viewport-fit=cover/);
     assert.match(html, /env\(safe-area-inset-bottom/);
-    assert.match(html, /@media \(prefers-color-scheme: dark\)\s*\{\s*:root:not\(\[data-theme="light"\]\)/);
-    assert.match(html, /:root\[data-theme="dark"\]/);
+    assert.match(html, /@media \(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{/);
   });
 }

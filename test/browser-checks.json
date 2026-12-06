@@ -199,10 +199,9 @@
     "contrast, dark: no script errors"
   ],
   "theme": [
-    "theme: data-theme=\"dark\" on the root switches a light device to the dark palette",
+    "theme: the system setting picks the palette, also when it changes while the board is open",
     "theme: one theme-color, the page colour of the scheme, also after the scheme changes",
-    "saved data that is cut off or invalid is ignored and the board starts clean",
-    "theme: data-theme=\"light\" on the root keeps a dark device on the light palette"
+    "saved data that is cut off or invalid is ignored and the board starts clean"
   ],
   "storage": [
     "no storage: the board still loads and scores, and says that nothing is kept"

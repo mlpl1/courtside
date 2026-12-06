@@ -1353,7 +1353,7 @@ if (want('contrast'))
     }
   });
 
-/* ================= theme set by the viewer, broken saved data ================= */
+/* ================= theme from the system setting, broken saved data ================= */
 if (want('theme'))
   await section('theme', async () => {
     const { ctx, page, errors } = await open({ w: 390, h: 740, mobile: true });
@@ -1365,16 +1365,11 @@ if (want('theme'))
           .reduce((a, b) => a + b, 0)
       );
     const light = await bg();
-    await page.evaluate(() => {
-      document.documentElement.dataset.theme = 'dark';
-    });
-    const forcedDark = await bg();
-    await page.screenshot({ path: path.join(shots, 'phone-forced-dark.png') });
-    check('theme: data-theme="dark" on the root switches a light device to the dark palette', light > 600 && forcedDark < 120, { light, forcedDark });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    const dark = await bg();
+    await page.emulateMedia({ colorScheme: 'light' });
+    check('theme: the system setting picks the palette, also when it changes while the board is open', light > 600 && dark < 120, { light, dark });
     // the bars' colour: one theme-color tag, the page colour of the scheme, kept in step when the scheme changes (#33)
-    await page.evaluate(() => {
-      delete document.documentElement.dataset.theme;
-    });
     const bar = () => page.evaluate(() => [...document.querySelectorAll('meta[name="theme-color"]')].map(m => m.getAttribute('content')));
     const barLight = await bar();
     await page.emulateMedia({ colorScheme: 'dark' });
@@ -1401,20 +1396,6 @@ if (want('theme'))
       { errors, s }
     );
     await ctx.close();
-    const d = await open({ w: 390, h: 740, mobile: true, dark: true });
-    await d.page.evaluate(() => {
-      document.documentElement.dataset.theme = 'light';
-    });
-    check(
-      'theme: data-theme="light" on the root keeps a dark device on the light palette',
-      (await d.page.evaluate(() =>
-        getComputedStyle(document.body)
-          .backgroundColor.match(/\d+/g)
-          .map(Number)
-          .reduce((a, b) => a + b, 0)
-      )) > 600
-    );
-    await d.ctx.close();
   });
 
 /* ================= storage switched off ================= */
