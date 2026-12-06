@@ -1,8 +1,16 @@
+// Checked against src/core.d.ts by `npm test` (tsconfig.core.json): every VB member must match its declared type.
+/**
+ * @typedef {import('../core.d.ts').Id} Id
+ * @typedef {import('../core.d.ts').Starter} Starter
+ * @typedef {import('../core.d.ts').Zone} Zone
+ * @typedef {import('../core.d.ts').Pt} Pt
+ */
+/** @param {import('../core.d.ts').CoreInternal} VB */
 export default function (VB) {
   /* ---------- rotation ---------- */
   // Zones: front row 4-3-2 (left to right, facing the net), back row 5-6-1. Zone 1 serves.
   VB.STARTERS = ['S', 'OH1', 'MB1', 'OPP', 'OH2', 'MB2'];
-  VB.IDS = VB.STARTERS.concat('L');
+  VB.IDS = [...VB.STARTERS, 'L'];
   VB.START = { S: 1, OH1: 2, MB1: 3, OPP: 4, OH2: 5, MB2: 6 };
   VB.FRONT = [2, 3, 4];
   VB.ROT_ZONES = [1, 6, 5, 4, 3, 2]; // setter's zone at step 0..5
@@ -26,18 +34,19 @@ export default function (VB) {
     weServe = !!weServe;
     const zones = VB.zonesAt(step);
     const isFrontZone = z => VB.FRONT.includes(z);
-    const pick = (role, front) => VB.STARTERS.find(id => VB.roleOfId(id) === role && isFrontZone(zones[id]) === front);
-    const server = VB.STARTERS.find(id => zones[id] === 1);
+    // every role and zone is held by exactly one starter, so these finds always find
+    const pick = (role, front) => /** @type {Starter} */ (VB.STARTERS.find(id => VB.roleOfId(id) === role && isFrontZone(zones[id]) === front));
+    const server = /** @type {Starter} */ (VB.STARTERS.find(id => zones[id] === 1));
     const backMB = pick('MB', false),
       frontMB = pick('MB', true);
     const mbServing = weServe && server === backMB;
     const useLibero = set?.libero !== false;
     const liberoIn = useLibero && !mbServing;
     const liberoFor = liberoIn ? backMB : null;
-    const byZone = {};
+    const byZone = /** @type {Record<Zone, Id>} */ ({});
     for (const id of VB.STARTERS) byZone[zones[id]] = id === liberoFor ? 'L' : id;
-    const court = [1, 2, 3, 4, 5, 6].map(z => byZone[z]);
-    const bench = !useLibero ? [] : liberoIn ? [backMB] : ['L'];
+    const court = /** @type {Zone[]} */ ([1, 2, 3, 4, 5, 6]).map(z => byZone[z]);
+    const bench = /** @type {Id[]} */ (!useLibero ? [] : liberoIn ? [backMB] : ['L']);
     const starterOf = cid => (cid === 'L' ? liberoFor : cid);
     const zoneOf = cid => zones[starterOf(cid)];
     return {
@@ -102,6 +111,7 @@ export default function (VB) {
   VB.checkOverlap = function (L, pos, mode) {
     if (mode === 'free') return { applies: false, soft: false, pairs: [], worst: null };
     const serving = mode !== 'recv';
+    /** @type {import('../core.d.ts').Pair[]} */
     const pairs = [];
     const add = (kind, a, b) => {
       if (serving && (a === 1 || b === 1)) return; // the server is exempt
@@ -112,7 +122,7 @@ export default function (VB) {
     };
     for (const [a, b] of VB.COL_PAIRS) add('col', a, b);
     for (const [a, b] of VB.ROW_PAIRS) add('row', a, b);
-    const worst = pairs.reduce((w, p) => (RANK[p.state] > RANK[w] ? p.state : w), 'clear');
+    const worst = pairs.reduce((w, p) => (RANK[p.state] > RANK[w] ? p.state : w), /** @type {import('../core.d.ts').PairState} */ ('clear'));
     return { applies: true, soft: mode === 'order', pairs, worst };
   };
 
@@ -130,15 +140,16 @@ export default function (VB) {
     const legal = Object.assign({}, court),
       clear = Object.assign({}, court);
     const skip = (a, b) => serving && (a === 1 || b === 1);
+    const at = zone => /** @type {Pt} */ (pos[L.byZone[zone]]); // every player on court has a position
     VB.COL_PAIRS.forEach(([a, b]) => {
       if (skip(a, b)) return;
       if (a === z) {
-        const y = pos[L.byZone[b]][1];
+        const y = at(b)[1];
         legal.y1 = Math.min(legal.y1, y + VB.FOOT.len);
         clear.y1 = Math.min(clear.y1, y - VB.FOOT.len);
       }
       if (b === z) {
-        const y = pos[L.byZone[a]][1];
+        const y = at(a)[1];
         legal.y0 = Math.max(legal.y0, y - VB.FOOT.len);
         clear.y0 = Math.max(clear.y0, y + VB.FOOT.len);
       }
@@ -146,12 +157,12 @@ export default function (VB) {
     VB.ROW_PAIRS.forEach(([a, b]) => {
       if (skip(a, b)) return;
       if (a === z) {
-        const x = pos[L.byZone[b]][0];
+        const x = at(b)[0];
         legal.x1 = Math.min(legal.x1, x + VB.FOOT.stance);
         clear.x1 = Math.min(clear.x1, x - VB.FOOT.stance);
       }
       if (b === z) {
-        const x = pos[L.byZone[a]][0];
+        const x = at(a)[0];
         legal.x0 = Math.max(legal.x0, x - VB.FOOT.stance);
         clear.x0 = Math.max(clear.x0, x + VB.FOOT.stance);
       }

@@ -4,7 +4,8 @@ import play from './core/play.js';
 import match from './core/match.js';
 import setup from './core/setup.js';
 
-const VB = {};
+/** @type {import('./core.d.ts').CoreInternal} */
+const VB = /** @type {any} */ ({}); // filled in by the parts below
 const PARTS = { rules, play, match, setup };
 for (const name in PARTS) PARTS[name](VB);
 VB.PARTS = Object.keys(PARTS);

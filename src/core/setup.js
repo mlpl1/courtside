@@ -1,3 +1,11 @@
+// Checked against src/core.d.ts by `npm test` (tsconfig.core.json): every VB member must match its declared type.
+/**
+ * @typedef {import('../core.d.ts').Id} Id
+ * @typedef {import('../core.d.ts').Pt} Pt
+ * @typedef {import('../core.d.ts').Decoded} Decoded
+ * @typedef {import('../core.d.ts').Setup} Setup
+ */
+/** @param {import('../core.d.ts').CoreInternal} VB */
 export default function (VB) {
   /* ---------- the one object the page saves ---------- */
   VB.defaultStore = function () {
@@ -14,6 +22,7 @@ export default function (VB) {
     };
   };
 
+  /** @param {unknown} v @returns {v is Record<string, any>} */
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
   const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
   const isPos = p => Array.isArray(p) && p.length === 2 && Number.isFinite(p[0]) && Number.isFinite(p[1]);
@@ -32,6 +41,7 @@ export default function (VB) {
       }
     return out;
   }
+  /** @returns {Setup['set']} */
   function cleanSetup(raw) {
     // serve rule, libero zone, libero on/off
     const d = VB.defaultStore().set,
@@ -124,8 +134,16 @@ export default function (VB) {
     m.target = raw.target === 15 ? 15 : 25;
     if (okSets(raw.sets)) m.sets = { us: raw.sets.us, them: raw.sets.them };
     m.n = isInt(raw.n, 0, 999) ? raw.n : m.us + m.them;
-    if (Array.isArray(raw.log)) m.log = raw.log.map(cleanEntry).filter(Boolean).slice(-300);
-    if (Array.isArray(raw.hist)) m.hist = raw.hist.map(cleanSnap).filter(Boolean).slice(-400);
+    if (Array.isArray(raw.log))
+      m.log = raw.log
+        .map(cleanEntry)
+        .filter(e => e !== null)
+        .slice(-300);
+    if (Array.isArray(raw.hist))
+      m.hist = raw.hist
+        .map(cleanSnap)
+        .filter(s => s !== null)
+        .slice(-400);
     return m;
   }
 
@@ -209,12 +227,13 @@ export default function (VB) {
     const found = text.replace(/\s+/g, '').match(/vrb(\d)([0-9A-Za-z]*)$/);
     if (!found) return { ok: false, error: 'format' };
     if (found[1] !== '1') return { ok: false, error: 'version' };
+    /** @type {Decoded} */
     const bad = { ok: false, error: 'damaged' };
     let n = 0n;
     for (const ch of found[2]) n = n * 62n + BigInt(B62.indexOf(ch));
     let hex = n.toString(16);
     if (hex.length % 2) hex = '0' + hex;
-    const all = hex.match(/../g).map(h => parseInt(h, 16));
+    const all = /** @type {RegExpMatchArray} */ (hex.match(/../g)).map(h => parseInt(h, 16)); // hex has an even length of at least 2
     if (all.length < 4 || all[0] !== 1) return bad;
     const bytes = all.slice(1, -2),
       sum = fletcher(bytes);
@@ -286,7 +305,8 @@ export default function (VB) {
         weServe = rnd() < 0.5;
       const L = VB.lineup(step, weServe, store.set);
       if (!who || who === 'any') return { step, weServe, id: L.court[Math.floor(rnd() * 6)] };
-      if (L.court.includes(who)) return { step, weServe, id: who };
+      const id = /** @type {Id} */ (who);
+      if (L.court.includes(id)) return { step, weServe, id };
     }
     return { step: 0, weServe: false, id: 'S' };
   };
@@ -295,14 +315,16 @@ export default function (VB) {
     const L = VB.lineup(q.step, q.weServe, store.set);
     const wf = VB.whistle(store, q.step, q.weServe),
       pos = {};
-    for (const c of L.court) pos[c] = wf[L.starterOf(c)];
-    const target = pos[q.id].slice();
+    for (const c of L.court) pos[c] = wf[/** @type {import('../core.d.ts').Starter} */ (L.starterOf(c))];
+    const target = /** @type {Pt} */ (pos[q.id].slice());
     pos[q.id] = VB.clampWhistle(L, q.id, p);
     const res = VB.checkOverlap(L, pos, VB.overlapMode(q.weServe, store.set.serveMode));
     const z = L.zoneOf(q.id),
       mine = res.pairs.filter(x => x.a === z || x.b === z);
     const rank = { clear: 0, level: 1, fault: 2 };
-    const state = res.applies ? mine.reduce((w, x) => (rank[x.state] > rank[w] ? x.state : w), 'clear') : null;
+    const state = res.applies
+      ? mine.reduce((w, x) => (rank[x.state] > rank[w] ? x.state : w), /** @type {import('../core.d.ts').PairState} */ ('clear'))
+      : null;
     const legal = !res.applies || res.soft || state !== 'fault';
     const d = Math.hypot(pos[q.id][0] - target[0], pos[q.id][1] - target[1]);
     return {
@@ -311,7 +333,7 @@ export default function (VB) {
       state,
       dist: VB.round2(d),
       target,
-      placed: pos[q.id],
+      placed: /** @type {Pt} */ (pos[q.id]),
       faults: mine.filter(x => x.state === 'fault')
     };
   };

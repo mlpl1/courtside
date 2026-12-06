@@ -1,3 +1,8 @@
+// Checked against src/core.d.ts by `npm test` (tsconfig.core.json): every VB member must match its declared type.
+/**
+ * @typedef {import('../core.d.ts').LogEntry} LogEntry
+ */
+/** @param {import('../core.d.ts').CoreInternal} VB */
 export default function (VB) {
   /* ---------- score, serve and rotation (rule 7.6) ---------- */
   VB.newMatch = function (o) {
@@ -42,6 +47,7 @@ export default function (VB) {
     m.n++;
     const after = VB.lineup(m.step, m.weServe, set);
     const came = after.court.filter(c => !before.court.includes(c));
+    /** @type {LogEntry} */
     const entry = {
       n: m.n,
       us: m.us,

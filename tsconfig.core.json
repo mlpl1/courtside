@@ -1,0 +1,20 @@
+// Type-checks the core's JavaScript (src/core/*.js) against the hand-written src/core.d.ts. Each part declares its
+// VB parameter as CoreInternal, so every `VB.x = …` must match the declared type. noImplicitAny stays off: the
+// small inner helpers are not annotated, the API they implement is.
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM"],
+    "strict": true,
+    "noImplicitAny": false,
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "types": []
+  },
+  "include": ["src/core.js", "src/core", "src/core.d.ts"]
+}

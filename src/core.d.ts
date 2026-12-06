@@ -1,7 +1,9 @@
-// Types for the DOM-free core (src/core/*.js), covering what the UI uses. The core itself stays JavaScript.
+// Types for the DOM-free core (src/core/*.js), which stays JavaScript. `Core` is what the app uses; `CoreInternal` adds
+// what only the core and its tests use. `npm test` checks the JavaScript against both (tsconfig.core.json).
 
 export type Pt = [number, number];
 export type Id = 'S' | 'OH1' | 'MB1' | 'OPP' | 'OH2' | 'MB2' | 'L';
+export type Starter = Exclude<Id, 'L'>;
 export type Zone = 1 | 2 | 3 | 4 | 5 | 6;
 export type Lang = 'en' | 'it';
 export type ServeMode = 'free' | 'order' | 'old';
@@ -42,7 +44,7 @@ export interface Match {
   sets: { us: number; them: number };
   n: number;
   log: LogEntry[];
-  hist: unknown[];
+  hist: string[]; // undo snapshots, as JSON
 }
 export interface View {
   scenario: Scenario;
@@ -65,7 +67,7 @@ export interface Store {
 export interface Lineup {
   step: number;
   weServe: boolean;
-  zones: Record<Id, Zone>;
+  zones: Record<Starter, Zone>;
   byZone: Record<Zone, Id>;
   court: Id[];
   bench: Id[];
@@ -124,14 +126,16 @@ export interface Pair {
   B: Id;
   a: Zone;
   b: Zone;
-  state: 'clear' | 'level' | 'fault';
+  state: PairState;
   kind: PairKind;
+  d: number; // how far B is from A along the pair's axis, in metres (negative: out of order)
 }
+export type PairState = 'clear' | 'level' | 'fault';
 export interface Overlap {
   applies: boolean;
   soft: boolean;
   pairs: Pair[];
-  worst: Pair | null;
+  worst: PairState | null; // the worst state among the pairs; null when no check applies
 }
 export interface Box {
   x0: number;
@@ -153,7 +157,7 @@ export interface Attacker {
 
 export interface Setup {
   names: Store['names'];
-  set: Settings;
+  set: Pick<Settings, 'serveMode' | 'liberoZone' | 'libero'>; // what a setup code carries
   wf: Store['wf'];
   pat: Store['pat'];
   lanes: Store['lanes'];
@@ -167,7 +171,7 @@ export interface QuizQuestion {
 export interface QuizResult {
   ok: boolean;
   legal: boolean;
-  state: string;
+  state: PairState | null;
   dist: number;
   target: Pt;
   placed: Pt;
@@ -176,7 +180,7 @@ export interface QuizResult {
 
 export interface Core {
   IDS: Id[];
-  STARTERS: Id[];
+  STARTERS: Starter[];
   ROT_ZONES: Zone[];
   BENCH: Pt;
   NAME_MAX: number;
@@ -186,7 +190,7 @@ export interface Core {
   PARTS: string[];
   normStep(step: number): number;
   roleOfId(id: Id): string;
-  lineup(step: number, weServe: boolean, set?: Settings): Lineup;
+  lineup(step: number, weServe: boolean, set?: Pick<Settings, 'libero'>): Lineup;
   checkOverlap(L: Lineup, pos: Partial<Record<Id, Pt>>, mode: OverlapMode): Overlap;
   legalRegion(L: Lineup, pos: Partial<Record<Id, Pt>>, cid: Id, mode: OverlapMode): Region;
   clampWhistle(L: Lineup, cid: Id, p: Pt): Pt;
@@ -195,9 +199,9 @@ export interface Core {
   setWhistle(store: Store, L: Lineup, cid: Id, p: Pt): void;
   resetWhistle(store: Store, step: number, weServe: boolean): void;
   hasWhistle(store: Store, step: number, weServe: boolean): boolean;
-  setAnchor(store: Store, key: string, p: Pt): void;
+  setAnchor(store: Pick<Store, 'pat'>, key: string, p: Pt): boolean; // false for an unknown key
   resetAnchors(store: Store, prefix?: string): void;
-  setLane(store: Store, L: Lineup, ctx: Ctx, role: Role, lane: LaneCode): void;
+  setLane(store: Store, L: Lineup, ctx: Ctx, role: Role, lane: LaneCode): boolean;
   resetLanes(store: Store, L: Lineup, ctx: Ctx): void;
   newMatch(o: { step?: number; weServe?: boolean; target?: number }): Match;
   setOver(m: Match): boolean;
@@ -211,8 +215,31 @@ export interface Core {
   decodeSetup(text: string): Decoded;
   applySetup(store: Store, setup: Setup): void;
   setupSummary(setup: Setup): Record<string, string | number>;
-  quizQuestion(store: Store, rnd: () => number, who: string): QuizQuestion;
+  quizQuestion(store: Store, rnd: () => number, who: string): QuizQuestion; // who: a court id, or 'any'
   quizCheck(store: Store, q: QuizQuestion, p: Pt): QuizResult;
+}
+// What only the core uses (and the unit tests reach): its own tables and helpers. The core parts are typed with this.
+export interface CoreInternal extends Core {
+  START: Record<Starter, Zone>;
+  FRONT: Zone[];
+  zonesAt(step: number): Record<Starter, Zone>;
+  FOOT: { len: number; stance: number };
+  COURT: { w: number; d: number };
+  SERVICE: { y0: number; y1: number };
+  COL_PAIRS: [Zone, Zone][];
+  ROW_PAIRS: [Zone, Zone][];
+  overlapMode(weServe: boolean, serveMode: ServeMode): OverlapMode;
+  ANCHORS: Record<string, Pt>;
+  anchor(store: Pick<Store, 'pat'> | null | undefined, key: string): Pt;
+  slots(L: Lineup, set?: Settings): Record<string, Id>;
+  whistleKey(step: number, weServe: boolean, serveMode: ServeMode): string;
+  defaultWhistle(step: number, weServe: boolean, serveMode: ServeMode, set: Settings, pat?: Store['pat']): Partial<Record<Starter, Pt>>;
+  whistle(store: Store, step: number, weServe: boolean): Partial<Record<Starter, Pt>>;
+  passers(store: Store, L: Lineup): Id[];
+  defaultLanes(store: Store, L: Lineup, ctx: Ctx): Record<Role, LaneCode>;
+  lanes(store: Store, L: Lineup, ctx: Ctx): Record<Role, LaneCode>;
+  QUIZ_RADIUS: number;
+  round2(v: number): number;
 }
 declare const VB: Core;
 export default VB;
