@@ -2058,7 +2058,51 @@ if (want('press and glide'))
     await sleep(150);
     const vt = await lap.page.evaluate(() => getComputedStyle(document.getElementById('verdict')).backgroundImage);
     check('press and glide: in two columns the verdict strip, which opens nothing, shows no tint', vt === 'none', { vt });
+    // a switch that is on keeps its colour under the mouse and still gets the tint (the two set different properties)
+    await lap.page.hover('[data-act="lines"]');
+    await sleep(150);
+    const sw = await lap.page.evaluate(() => {
+      const t = document.querySelector('[data-act="lines"]'),
+        c = getComputedStyle(t.querySelector('.sw')),
+        probe = document.body.appendChild(document.createElement('i'));
+      probe.style.backgroundColor = 'var(--ok)';
+      const ok = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return { on: t.getAttribute('aria-pressed'), tint: c.backgroundImage, color: c.backgroundColor, ok };
+    });
+    check(
+      'press and glide: with a mouse, a switch that is on keeps its colour and shows the tint',
+      sw.on === 'true' && /gradient/.test(sw.tint) && sw.color === sw.ok,
+      sw
+    );
     await lap.ctx.close();
+
+    // a phone held sideways has two columns and a touch screen: buttons give way, the verdict strip (opens nothing) does not
+    const side = await open({ w: 740, h: 390, mobile: true });
+    const sideCdp = await side.ctx.newCDPSession(side.page);
+    await sideCdp.send('DOM.enable');
+    await sideCdp.send('CSS.enable');
+    const doc = await sideCdp.send('DOM.getDocument', { depth: -1 });
+    const scaleOf = async sel => {
+      const { nodeId } = await sideCdp.send('DOM.querySelector', { nodeId: doc.root.nodeId, selector: sel });
+      await sideCdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['active'] });
+      await sleep(250); // the scale eases in over 0.12 s
+      const v = await side.page.evaluate(q => getComputedStyle(document.querySelector(q)).scale, sel);
+      await sideCdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] });
+      return v;
+    };
+    const sideways = {
+      wide: await side.page.evaluate(() => getComputedStyle(document.getElementById('app')).display),
+      next: await scaleOf('#btnNext'),
+      verdict: await scaleOf('#verdict')
+    };
+    await sideCdp.detach();
+    check(
+      'press and glide: on a phone held sideways a pressed button gives way, the verdict strip does not',
+      sideways.wide === 'grid' && +sideways.next < 1 && sideways.verdict === 'none',
+      sideways
+    );
+    await side.ctx.close();
   });
 
 /* ================= offline and installable: the service worker, the manifest and the icons ================= */

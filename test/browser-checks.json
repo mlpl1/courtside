@@ -278,7 +278,9 @@
     "press and glide: no script errors",
     "press and glide: with a mouse, the button under the pointer is tinted",
     "press and glide: with a mouse, a pressed button darkens and keeps its size, so a click at its edge counts",
-    "press and glide: in two columns the verdict strip, which opens nothing, shows no tint"
+    "press and glide: in two columns the verdict strip, which opens nothing, shows no tint",
+    "press and glide: with a mouse, a switch that is on keeps its colour and shows the tint",
+    "press and glide: on a phone held sideways a pressed button gives way, the verdict strip does not"
   ],
   "offline": [
     "offline: after the first visit the service worker serves the page",
