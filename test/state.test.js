@@ -108,3 +108,18 @@ test('an import copies the setup: the saved board and the UI state share no obje
     assert.equal(JSON.stringify(snapshot()), saved, path + ': the saved board is untouched by changes to the UI copy');
   }
 });
+
+test('editSetup stamps the open plan only for plan edits and saves', async () => {
+  globalThis.requestAnimationFrame ??= () => 0;
+  const { editSetup, today } = await import('../src/app/edit.ts');
+  globalThis.localStorage = memory();
+  loadStore();
+  editSetup(d => {
+    d.names.S = 'Marta';
+  }, 'quiet');
+  assert.equal(VB.openPlan(snapshot()).at, 0, 'a team edit leaves the plan date alone');
+  editSetup(d => VB.setLane(d, VB.lineup(0, false, d.set), 'r', 'OHb', 'BC'), 'details', true);
+  assert.equal(VB.openPlan(snapshot()).at, today());
+  saveNow();
+  assert.equal(JSON.parse(localStorage.getItem('vrb3')).names.S, 'Marta');
+});

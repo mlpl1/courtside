@@ -5,6 +5,7 @@ import VB from '../core.js';
 import type { Id, Lang, LogEntry, Scenario } from '../core.js';
 import type { SheetName } from './types.ts';
 import { store, mutate, save } from './state.ts';
+import { editSetup } from './edit.ts';
 import { ui, setUi, isWide } from './uiState.ts';
 import { changeScript, resetTimeline, showHint, kick } from './engine.ts';
 import { t, nameOf, lang } from './text.ts';
@@ -168,23 +169,24 @@ export function quizStop(): void {
 /* ---------- team ---------- */
 export function setName(id: Id, raw: string): void {
   const v = VB.cleanName(raw);
-  mutate(s => {
+  editSetup(s => {
     if (v) s.names[id] = v;
     else delete s.names[id];
-  });
-  save();
-  kick();
+  }, 'quiet');
 }
 export function resetAll(): void {
   const d = VB.defaultStore();
-  mutate(s => {
-    s.names = {};
-    s.set = d.set;
-    s.wf = {};
-    s.pat = {};
-    const plan = VB.openPlan(s);
-    plan.def = {};
-    plan.lanes = {};
-  });
-  changeScript();
+  editSetup(
+    s => {
+      s.names = {};
+      s.set = d.set;
+      s.wf = {};
+      s.pat = {};
+      const plan = VB.openPlan(s);
+      plan.def = {};
+      plan.lanes = {};
+    },
+    'rally',
+    true
+  );
 }

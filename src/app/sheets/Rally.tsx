@@ -2,8 +2,9 @@
 import { Show, For } from 'solid-js';
 import VB from '../../core.js';
 import type { Id, Role, LaneCode, Side } from '../../core.js';
-import { store, mutate, save } from '../state.ts';
-import { script, stage, refreshScript, kick } from '../engine.ts';
+import { store, mutate } from '../state.ts';
+import { script, stage, refreshScript } from '../engine.ts';
+import { editSetup } from '../edit.ts';
 import { t, code, nameOf, rotName, stageTitle, stageText } from '../text.ts';
 import { SheetHead, Field, Seg, Chips, Btn, Toggle } from './bits.tsx';
 
@@ -93,9 +94,7 @@ export default function Rally() {
                   pick={(l: LaneCode) => {
                     const L = cur().L,
                       ctx = cur().ctx;
-                    edit(d => {
-                      VB.setLane(d, L, ctx, role, l);
-                    });
+                    editSetup(d => VB.setLane(d, L, ctx, role, l), 'details', true);
                   }}
                 />
               </Field>
@@ -109,11 +108,9 @@ export default function Rally() {
           label={t('rally.lines')}
           on={store.set.lines}
           onClick={() => {
-            mutate(d => {
+            editSetup(d => {
               d.set.lines = !d.set.lines;
-            });
-            save();
-            kick();
+            }, 'quiet');
           }}
         />
       </div>
@@ -124,20 +121,14 @@ export default function Rally() {
           disabled={!(cur().scenario === 'start' && VB.hasWhistle(store, cur().L.step, cur().L.weServe))}
           onClick={() => {
             const L = cur().L;
-            edit(d => {
-              VB.resetWhistle(d, L.step, L.weServe);
-            });
+            editSetup(d => VB.resetWhistle(d, L.step, L.weServe), 'details');
           }}
         />
         <Btn
           act="resetP"
           label={t('rally.resetP')}
           disabled={!Object.keys(store.pat).length && !Object.keys(VB.openPlan(store).def).length}
-          onClick={() =>
-            edit(d => {
-              VB.resetAnchors(d);
-            })
-          }
+          onClick={() => editSetup(d => VB.resetAnchors(d), 'details', true)}
         />
         <Show when={hasAttack()}>
           <Btn
@@ -147,9 +138,7 @@ export default function Rally() {
             onClick={() => {
               const L = cur().L,
                 ctx = cur().ctx;
-              edit(d => {
-                VB.resetLanes(d, L, ctx);
-              });
+              editSetup(d => VB.resetLanes(d, L, ctx), 'details', true);
             }}
           />
         </Show>

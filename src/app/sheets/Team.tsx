@@ -2,9 +2,9 @@
 import { Show, createMemo, createSignal } from 'solid-js';
 import VB from '../../core.js';
 import type { ServeMode } from '../../core.js';
-import { store, storageOk, mutate } from '../state.ts';
+import { store, storageOk } from '../state.ts';
+import { editSetup } from '../edit.ts';
 import { ui, setUi } from '../uiState.ts';
-import { changeScript, refreshScript } from '../engine.ts';
 import { t, code } from '../text.ts';
 import { setName, resetAll, armed } from '../actions.ts';
 import { doImport } from '../hash.ts';
@@ -98,10 +98,9 @@ export default function Team() {
           label={t('team.libero')}
           on={store.set.libero}
           onClick={() => {
-            mutate(d => {
+            editSetup(d => {
               d.set.libero = !d.set.libero;
-            });
-            changeScript();
+            }, 'rally');
           }}
         />
       </div>
@@ -112,10 +111,9 @@ export default function Team() {
           label={z => t(`team.z${z}`)}
           on={z => store.set.liberoZone === z}
           pick={z => {
-            mutate(d => {
+            editSetup(d => {
               d.set.liberoZone = z;
-            });
-            refreshScript();
+            }, 'details');
           }}
         />
       </Field>
@@ -131,10 +129,9 @@ export default function Team() {
               value={mo}
               checked={store.set.serveMode === mo}
               onChange={() => {
-                mutate(d => {
+                editSetup(d => {
                   d.set.serveMode = mo;
-                });
-                changeScript();
+                }, 'rally');
               }}
             />
             <span>{t(`team.serve.${mo}`)}</span>
