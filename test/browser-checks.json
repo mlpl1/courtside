@@ -300,6 +300,7 @@
     "plans: a board saved before plans opens as one plan, \"My plan\", with its moved defence spot",
     "plans: a new plan starts as a copy; a defender moved in it stays put in the first plan",
     "plans: the share link carries every plan into a fresh browser",
-    "plans: renaming shows on the board; delete needs a second tap and is off for the last plan"
+    "plans: renaming shows on the board; delete needs a second tap and is off for the last plan",
+    "plans: a delete armed on one plan does not delete another plan picked before the second tap"
   ]
 }

@@ -105,7 +105,8 @@ export function onWide(wide: boolean): void {
 }
 
 // A destructive button asks to be tapped again within 4 s. One timer for all of them: each tap cancels the last one's,
-// so an earlier arm cannot disarm a later one early.
+// so an earlier arm cannot disarm a later one early. Buttons that act on the open plan arm with its id in the name,
+// so picking another plan in between leaves the second tap as a first one.
 let armTimer: ReturnType<typeof setTimeout> | undefined;
 export function armed(name: string): boolean {
   clearTimeout(armTimer);

@@ -191,11 +191,11 @@ export default function Team() {
         />
         <Btn
           act="removePlan"
-          label={ui.armed === 'removePlan' ? t('app.confirm') : t('team.plans.remove')}
+          label={ui.armed === 'removePlan:' + open().id ? t('app.confirm') : t('team.plans.remove')}
           look="danger"
           disabled={store.plans.length < 2}
           onClick={() => {
-            if (!armed('removePlan')) return;
+            if (!armed('removePlan:' + open().id)) return;
             const id = open().id;
             editSetup(d => VB.removePlan(d, id), 'details');
           }}
@@ -285,10 +285,10 @@ export default function Team() {
       <div class="row">
         <Btn
           act="resetAll"
-          label={ui.armed === 'resetAll' ? t('app.confirm') : t('team.resetAll')}
+          label={ui.armed === 'resetAll:' + open().id ? t('app.confirm') : t('team.resetAll')}
           look="danger"
           onClick={() => {
-            if (armed('resetAll')) resetAll();
+            if (armed('resetAll:' + open().id)) resetAll();
           }}
         />
       </div>

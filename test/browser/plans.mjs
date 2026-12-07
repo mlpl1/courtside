@@ -168,4 +168,25 @@ export default async function () {
       errors.length === 0,
     { renamed, onBoard: { label: onBoard.label, box: onBoard.labelBox, them: onBoard.themBox }, armed: armed.remove, gone, errors }
   );
+
+  /* ----- an armed delete belongs to the plan it was armed on ----- */
+  const fresh = await open({ w: 360, h: 640, dpr: 3, mobile: true, store: legacy });
+  const tapIn = async name => {
+    await fresh.page.tap(`[data-act="${name}"]`, { timeout: 1000 }).catch(() => {});
+    await sleep(500);
+  };
+  await fresh.page.tap('#tab-team');
+  await sleep(350);
+  await tapIn('addPlan');
+  await tapIn('removePlan'); // armed on the second plan
+  const armedOn = await plansOn(fresh.page);
+  await fresh.page.selectOption('#planPick', { index: 0 }, { timeout: 1000 }).catch(() => {});
+  await sleep(500);
+  await tapIn('removePlan'); // a first tap on the other plan
+  const other = await plansOn(fresh.page);
+  check(
+    'plans: a delete armed on one plan does not delete another plan picked before the second tap',
+    armedOn.remove?.text === T('app.confirm') && other.options?.length === 2 && other.remove?.text === T('app.confirm') && fresh.errors.length === 0,
+    { armedOn: armedOn.remove, other, errors: fresh.errors }
+  );
 }
