@@ -67,6 +67,9 @@ export interface Store {
   pat: Record<string, Pt>; // team spots; never defence spots
   plans: Plan[]; // at least one
   plan: string; // id of the open plan
+  player: boolean; // view-only
+  me: Id | null; // the player the view highlights; device only
+  from: number; // the share day of the plans last loaded; device only
   match: Match;
   view: View;
 }
@@ -170,6 +173,7 @@ export interface Setup {
   plans: Plan[];
   plan: string; // the open plan's id
   day: number; // the day the code was shared, 0 = none
+  player: boolean; // a view-only code
 }
 export type Decoded = { ok: true; setup: Setup } | { ok: false; error: ImportError };
 export interface QuizQuestion {
@@ -231,7 +235,7 @@ export interface Core {
   defaultStore(): Store;
   sanitizeStore(raw: unknown): Store;
   cleanName(v: unknown): string;
-  encodeSetup(store: Store, day?: number): string;
+  encodeSetup(store: Store, day?: number, player?: boolean): string;
   decodeSetup(text: string): Decoded;
   applySetup(store: Store, setup: Setup): void;
   setupSummary(setup: Setup): Record<string, string | number>;
