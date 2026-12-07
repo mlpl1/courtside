@@ -107,7 +107,7 @@ export default function Team() {
       setNote(t('team.player.copyFail'));
     };
     try {
-      navigator.clipboard.writeText(location.origin + location.pathname + '#' + code).then(() => setNote(t('team.player.copied')), fail);
+      navigator.clipboard.writeText(location.href.split('#')[0] + '#' + code).then(() => setNote(t('team.player.copied')), fail);
     } catch {
       fail();
     }

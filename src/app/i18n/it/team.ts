@@ -22,7 +22,7 @@ export const team: Catalog['team'] = {
     unnamed: 'Il mio piano',
     add: 'Nuovo piano (una copia)',
     remove: 'Elimina questo piano',
-    changed: 'Modificato il {date}'
+    changed: 'Modificato: {date}'
   },
   share: "Condividi l'impostazione",
   shareText: 'Questo codice contiene nomi, impostazioni, formazioni, posti e tutti i piani di gioco. Incollalo nella chat di squadra.',
@@ -37,7 +37,7 @@ export const team: Catalog['team'] = {
     copied: 'Link copiato. Incollalo nella chat di squadra.',
     copyFail: "L'indirizzo della pagina ora contiene il link per la squadra. Copialo dal browser.",
     mode: 'Vista giocatore: i piani sono in sola lettura.',
-    from: 'Piani del {date}',
+    from: 'Piani condivisi: {date}',
     leave: 'Esci dalla vista giocatore',
     leaveNote: 'Poi potrai modificare la tua copia. Nulla torna alla squadra.'
   },
@@ -55,8 +55,8 @@ export const team: Catalog['team'] = {
   },
   fromLink: {
     found: "Questo link contiene un'impostazione di squadra.",
-    plans: 'Questo link contiene i piani della squadra: {plans}, condivisi il {date}.',
-    older: 'È più vecchio dei piani che hai (del {date}).',
+    plans: 'Questo link contiene i piani della squadra: {plans}. Condivisi: {date}.',
+    older: 'È più vecchio dei piani che hai (condivisi: {date}).',
     load: 'Caricala',
     ignore: 'Ignora'
   },

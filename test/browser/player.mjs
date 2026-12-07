@@ -226,6 +226,8 @@ async function teamLink() {
   // the clipboard holds the whole link; on the fallback path the page address does
   const link = clip.includes('#') ? clip : await owner.page.evaluate(() => location.href);
   const code = link.includes('#vrb') ? link.slice(link.indexOf('#') + 1) : '';
+  // the link starts with the board's own address (on this file:// page too)
+  const base = await owner.page.evaluate(() => location.href.split('#')[0]);
   const day = await owner.page.evaluate(() => Math.floor(Date.now() / 86400000));
   // loaded on a phone: at laptop width the court covers the banner's "Load it" (issue #50)
   const mate = await open({ w: 360, h: 640, dpr: 3, mobile: true }, code);
@@ -237,13 +239,14 @@ async function teamLink() {
   check(
     'team link: opened in a fresh browser, the banner names the plans and the day, and loading it turns on player view',
     !!code &&
+      link.startsWith(base + '#vrb') &&
       (copied === T('team.player.copied') || copied === T('team.player.copyFail')) &&
       said === want &&
       st?.player === true &&
       st.from === day &&
       st.plans.find(p => p.id === st.plan)?.name === 'vs Team A' &&
       (await bannerOf(mate.page)) === null,
-    { code: code.slice(0, 12), copied, said, want, player: st?.player, from: st?.from, day }
+    { code: code.slice(0, 12), link: link.slice(0, 60), base, copied, said, want, player: st?.player, from: st?.from, day }
   );
 
   /* ----- the Team sheet in player view ----- */

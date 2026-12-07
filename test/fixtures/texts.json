@@ -473,7 +473,7 @@
   "team.plans.unnamed": "Il mio piano",
   "team.plans.add": "Nuovo piano (una copia)",
   "team.plans.remove": "Elimina questo piano",
-  "team.plans.changed": "Modificato il <date>",
+  "team.plans.changed": "Modificato: <date>",
   "verdict.hint.player": "Vista giocatore: i posti non si possono spostare.",
   "team.me.title": "Chi sei?",
   "team.me.none": "Nessuno in particolare",
@@ -483,10 +483,10 @@
   "team.player.copied": "Link copiato. Incollalo nella chat di squadra.",
   "team.player.copyFail": "L'indirizzo della pagina ora contiene il link per la squadra. Copialo dal browser.",
   "team.player.mode": "Vista giocatore: i piani sono in sola lettura.",
-  "team.player.from": "Piani del <date>",
+  "team.player.from": "Piani condivisi: <date>",
   "team.player.leave": "Esci dalla vista giocatore",
   "team.player.leaveNote": "Poi potrai modificare la tua copia. Nulla torna alla squadra.",
-  "team.fromLink.plans": "Questo link contiene i piani della squadra: <plans>, condivisi il <date>.",
-  "team.fromLink.older": "È più vecchio dei piani che hai (del <date>)."
+  "team.fromLink.plans": "Questo link contiene i piani della squadra: <plans>. Condivisi: <date>.",
+  "team.fromLink.older": "È più vecchio dei piani che hai (condivisi: <date>)."
  }
 }
