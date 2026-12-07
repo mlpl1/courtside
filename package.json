@@ -12,7 +12,7 @@
     "render": "node test/render.mjs"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.4",
+    "@babel/core": "^8.1.5",
     "@biomejs/biome": "^2.6.10",
     "@fontsource/titillium-web": "^5.3.0",
     "@iconify-json/lucide": "^1.2.164",
