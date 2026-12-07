@@ -1,4 +1,4 @@
-// A setup code in the page address (#vrb1…): offered in a banner, loaded only when the user agrees.
+// A setup code in the page address (#vrb2…, and still #vrb1… from older links): offered in a banner, loaded only when the user agrees.
 import VB from '../core.js';
 import type { Setup } from '../core.js';
 import { store } from './state.ts';
