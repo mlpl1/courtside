@@ -132,7 +132,7 @@ export default function Rally() {
         <Btn
           act="resetP"
           label={t('rally.resetP')}
-          disabled={!Object.keys(store.pat).length}
+          disabled={!Object.keys(store.pat).length && !Object.keys(VB.openPlan(store).def).length}
           onClick={() =>
             edit(d => {
               VB.resetAnchors(d);
@@ -143,7 +143,7 @@ export default function Rally() {
           <Btn
             act="resetL"
             label={t('rally.resetL')}
-            disabled={!store.lanes[cur().L.step + cur().ctx]}
+            disabled={!VB.openPlan(store).lanes[cur().L.step + cur().ctx]}
             onClick={() => {
               const L = cur().L,
                 ctx = cur().ctx;

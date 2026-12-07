@@ -18,7 +18,10 @@ test('loads a store saved by the legacy app', () => {
   loadStore();
   assert.deepEqual(snapshot(), VB.sanitizeStore(fixture));
   assert.ok(Object.keys(fixture.pat).length, 'the fixture has a spot moved after the whistle');
-  assert.deepEqual(snapshot().pat, fixture.pat, 'moved spots load unchanged');
+  const isDef = k => /^def[RCL]\./.test(k),
+    pick = (o, want) => Object.fromEntries(Object.entries(o).filter(([k]) => isDef(k) === want));
+  assert.deepEqual(snapshot().pat, pick(fixture.pat, false), 'moved team spots load unchanged');
+  assert.deepEqual(VB.openPlan(snapshot()).def, pick(fixture.pat, true), 'moved defence spots load into the open plan');
   assert.equal(store.names.S, 'Marta');
 });
 
@@ -29,7 +32,7 @@ test('mutate runs core functions unchanged and can be read at once', () => {
   const e = mutate(d => VB.rally(d.match, true, d.set));
   assert.equal(store.match.us, fixture.match.us + 1);
   assert.equal(e.us, store.match.us);
-  assert.equal(store.v, 1, 'the returned log entry did not replace the store');
+  assert.equal(store.v, 2, 'the returned log entry did not replace the store');
 });
 
 test('saveNow writes vrb3', () => {
@@ -83,12 +86,12 @@ test('an import copies the setup: the saved board and the UI state share no obje
       kept = JSON.stringify(shown);
     doImport(shown);
     assert.equal(VB.encodeSetup(store), code, path + ': the import loads the setup');
-    const counts = VB.setupSummary(store);
+    const counts = VB.setupSummary(VB.decodeSetup(VB.encodeSetup(store)).setup);
     assert.ok(counts.names && counts.formations && counts.spots && counts.lanes, path + ': names, formations, spots and lanes all loaded');
     // a change to the saved board does not reach the UI's copy...
     mutate(s => {
       s.names.S = 'Changed';
-      for (const k of ['wf', 'pat', 'lanes']) for (const key of Object.keys(s[k])) delete s[k][key];
+      for (const o of [s.wf, s.pat, VB.openPlan(s).def, VB.openPlan(s).lanes]) for (const key of Object.keys(o)) delete o[key];
     });
     assert.equal(JSON.stringify(shown), kept, path + ': the UI copy is untouched by changes to the saved board');
     // ...and, if the UI kept its copy after the import, a change to it would not reach the saved board

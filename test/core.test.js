@@ -669,7 +669,7 @@ test('sanitising keeps valid saved data and repairs the rest', () => {
   assert.deepEqual(s.set, { serveMode: 'order', liberoZone: 6, libero: false, lines: false }); // an old saved target is dropped
   assert.deepEqual(s.wf, { '3r': { OH2: [4.2, 5.2], OPP: [8.77, 8.85] }, '0sO': { S: [4.0, 9.17] } });
   assert.deepEqual(s.pat, { 'base.BL': [2, 7.2], 'hit.BR': [7.5, 3.2] });
-  assert.deepEqual(s.lanes, { '0r': { OH: 'L', MB: 'C', OPP: 'R', OHb: '-' } });
+  assert.deepEqual(VB.openPlan(s).lanes, { '0r': { OH: 'L', MB: 'C', OPP: 'R', OHb: '-' } });
   assert.equal(s.match.step, 4);
   assert.equal(s.match.us, 7);
   assert.equal(s.match.log.length, 1);
@@ -719,8 +719,8 @@ const setupOf = s => ({
   names: s.names,
   set: { serveMode: s.set.serveMode, liberoZone: s.set.liberoZone, libero: s.set.libero },
   wf: s.wf,
-  pat: s.pat,
-  lanes: s.lanes
+  pat: { ...s.pat, ...VB.openPlan(s).def },
+  lanes: VB.openPlan(s).lanes
 });
 
 test('a setup code is letters and digits only and round-trips names, settings, formations, spots and lanes', () => {
@@ -845,4 +845,79 @@ test('quiz on our serve under the 2025-28 rule: only the distance counts', () =>
   assert.deepEqual([r.ok, r.legal, r.state, r.dist], [true, true, null, 0]);
   r = VB.quizCheck(store, q, [7.8, 0.9]);
   assert.deepEqual([r.ok, r.legal, r.state], [false, true, null]);
+});
+
+/* ---------- game plans ---------- */
+test('a board saved before plans upgrades to one plan and every spot and lane reads the same', () => {
+  const raw = {
+    v: 1,
+    names: { S: 'Marta' },
+    pat: { 'base.BL': [2, 7.2], 'defR.BL': [2.6, 7.0], 'defC.FM': [4.1, 0.5] },
+    lanes: { '0t': { OH: 'C', MB: 'L', OPP: 'R', OHb: '-' }, '3r': { OH: 'R', MB: 'C', OPP: '-', OHb: 'BR' } }
+  };
+  const s = VB.sanitizeStore(raw);
+  assert.equal(s.v, 2);
+  assert.equal(s.plans.length, 1);
+  assert.deepEqual(s.plans[0], { id: 'p1', name: '', at: 0, def: { 'defR.BL': [2.6, 7.0], 'defC.FM': [4.1, 0.5] }, lanes: raw.lanes });
+  assert.equal(s.plan, 'p1');
+  assert.deepEqual(s.pat, { 'base.BL': [2, 7.2] });
+  for (const key of Object.keys(VB.ANCHORS)) assert.deepEqual(VB.anchor(s, key), raw.pat[key] ?? VB.ANCHORS[key], key);
+  assert.deepEqual(VB.lanes(s, VB.lineup(3, false, s.set), 'r'), { OH: 'R', MB: 'C', OPP: '-', OHb: 'BR' });
+});
+test('sanitising repairs damaged plans', () => {
+  const s = VB.sanitizeStore({
+    v: 2,
+    pat: { 'defR.BL': [1, 1], 'base.BL': [2, 7.2] },
+    plan: 'p9',
+    plans: [
+      { id: 'p2', name: '  vs Team A  ', at: 20500, def: { 'defL.FM': [1.7, 0.5], 'base.FL': [1, 1] }, lanes: { zz: 1 } },
+      { id: 'p2', name: 'dup' },
+      { id: 'x', name: 'bad id' },
+      7,
+      { id: 'p3', name: '🏐'.repeat(40), at: -1 }
+    ]
+  });
+  assert.deepEqual(s.pat, { 'base.BL': [2, 7.2] }, 'defence keys never stay in the team spots of a v2 store');
+  assert.deepEqual(
+    s.plans.map(p => p.id),
+    ['p2', 'p3']
+  );
+  assert.deepEqual(s.plans[0], { id: 'p2', name: 'vs Team A', at: 20500, def: { 'defL.FM': [1.7, 0.5] }, lanes: {} });
+  assert.equal(s.plans[1].name, '🏐'.repeat(24));
+  assert.equal(s.plans[1].at, 0);
+  assert.equal(s.plan, 'p2', 'a plan pointing nowhere opens the first one');
+  assert.deepEqual(VB.sanitizeStore({ v: 2, plans: [] }).plans, VB.defaultStore().plans);
+});
+test('defence spots and lanes belong to the open plan; the other spots to the team', () => {
+  const s = VB.defaultStore();
+  VB.setAnchor(s, 'defR.BL', [2.6, 7.0]);
+  VB.setAnchor(s, 'base.BL', [2, 7.2]);
+  const L = VB.lineup(0, false, s.set);
+  VB.setLane(s, L, 'r', 'OHb', 'BC');
+  const b = VB.addPlan(s, 'vs Team A', 20500);
+  assert.equal(s.plan, b.id);
+  assert.deepEqual(VB.anchor(s, 'defR.BL'), [2.6, 7.0], 'a new plan starts as a copy');
+  VB.setAnchor(s, 'defR.BL', [5, 5]);
+  VB.setLane(s, L, 'r', 'OHb', '-');
+  VB.choosePlan(s, 'p1');
+  assert.deepEqual(VB.anchor(s, 'defR.BL'), [2.6, 7.0], 'the first plan keeps its own spot');
+  assert.equal(VB.lanes(s, L, 'r').OHb, 'BC');
+  assert.deepEqual(s.pat, { 'base.BL': [2, 7.2] });
+  VB.resetAnchors(s);
+  assert.deepEqual(s.pat, {});
+  assert.deepEqual(VB.openPlan(s).def, {});
+  assert.deepEqual(s.plans[1].def, { 'defR.BL': [5, 5] }, 'a reset touches the open plan only');
+});
+test('removePlan opens a neighbour and refuses the last plan', () => {
+  const s = VB.defaultStore();
+  VB.addPlan(s, 'B', 1);
+  VB.addPlan(s, 'C', 1);
+  VB.choosePlan(s, 'p2');
+  assert.equal(VB.removePlan(s, 'p2'), true);
+  assert.equal(s.plan, 'p3');
+  assert.equal(VB.removePlan(s, 'nope'), false);
+  VB.removePlan(s, 'p3');
+  assert.equal(VB.removePlan(s, 'p1'), false);
+  assert.equal(s.plans.length, 1);
+  assert.equal(VB.addPlan(s, 'D', 1).id, 'p2', 'ids reuse the smallest free number');
 });

@@ -182,7 +182,9 @@ export function resetAll(): void {
     s.set = d.set;
     s.wf = {};
     s.pat = {};
-    s.lanes = {};
+    const plan = VB.openPlan(s);
+    plan.def = {};
+    plan.lanes = {};
   });
   changeScript();
 }
