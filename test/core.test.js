@@ -1063,3 +1063,9 @@ test('a new plan is named with the next free number, the base cut to fit and nev
   assert.equal(VB.nextPlanName(t, name), 'x'.repeat(22) + ' 3');
   assert.equal(VB.nextPlanName(VB.defaultStore(), '🏐'.repeat(24)), '🏐'.repeat(22) + ' 2');
 });
+test('a version 1 board with a stray plans array upgrades from the version 1 shape', () => {
+  const s = VB.sanitizeStore({ v: 1, plans: [{ id: 'p5', name: 'stray', def: {}, lanes: {} }], pat: { 'defR.BL': [2.6, 7], 'base.BL': [2, 7.2] } });
+  assert.deepEqual(s.plans, [{ id: 'p1', name: '', at: 0, def: { 'defR.BL': [2.6, 7] }, lanes: {} }]);
+  assert.deepEqual(s.pat, { 'base.BL': [2, 7.2] });
+  assert.equal(s.plan, 'p1');
+});

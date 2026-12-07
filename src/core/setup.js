@@ -180,8 +180,8 @@ export default function (VB) {
     s.wf = cleanWf(raw.wf);
     const pat = cleanPat(raw.pat);
     s.pat = planKeys(pat, false);
-    const plans = cleanPlans(raw.plans);
-    if (Array.isArray(raw.plans)) {
+    if (typeof raw.v === 'number' && raw.v >= 2 && Array.isArray(raw.plans)) {
+      const plans = cleanPlans(raw.plans);
       if (plans.length) {
         s.plans = plans;
         s.plan = plans.some(p => p.id === raw.plan) ? raw.plan : plans[0].id;
