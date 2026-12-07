@@ -4,6 +4,7 @@ import type { Catalog } from '../types.ts';
 export const team: Catalog['team'] = {
   players: 'Giocatori',
   nameFor: 'Nome per {role}',
+  me: { title: 'Chi sei?', none: 'Nessuno in particolare', note: 'La tua pedina ha un anello e il quiz chiede prima di te.' },
   libero: 'Si gioca con il libero',
   liberoZone: 'Il libero difende in',
   z5: 'Posto 5',

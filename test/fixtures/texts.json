@@ -229,7 +229,10 @@
   "team.plans.add": "New plan (a copy)",
   "team.plans.remove": "Delete this plan",
   "team.plans.changed": "Changed <date>",
-  "verdict.hint.player": "Player view: spots can’t be moved."
+  "verdict.hint.player": "Player view: spots can’t be moved.",
+  "team.me.title": "Who are you?",
+  "team.me.none": "Nobody in particular",
+  "team.me.note": "Your puck gets a ring, and the quiz asks about you first."
  },
  "it": {
   "app.title": "Lavagna rotazioni",
@@ -461,6 +464,9 @@
   "team.plans.add": "Nuovo piano (una copia)",
   "team.plans.remove": "Elimina questo piano",
   "team.plans.changed": "Modificato il <date>",
-  "verdict.hint.player": "Vista giocatore: i posti non si possono spostare."
+  "verdict.hint.player": "Vista giocatore: i posti non si possono spostare.",
+  "team.me.title": "Chi sei?",
+  "team.me.none": "Nessuno in particolare",
+  "team.me.note": "La tua pedina ha un anello e il quiz chiede prima di te."
  }
 }

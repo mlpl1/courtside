@@ -3,6 +3,7 @@
 export const team = {
   players: 'Players',
   nameFor: 'Name for {role}',
+  me: { title: 'Who are you?', none: 'Nobody in particular', note: 'Your puck gets a ring, and the quiz asks about you first.' },
   libero: 'Play with a libero',
   liberoZone: 'The libero defends in',
   z5: 'Zone 5',

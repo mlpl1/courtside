@@ -42,6 +42,7 @@ export interface Timeline {
 
 export interface PuckNodes {
   g: SVGGElement;
+  me: SVGCircleElement;
   ring: SVGCircleElement;
   shadow: SVGCircleElement;
   disc: SVGCircleElement;

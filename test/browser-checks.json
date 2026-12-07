@@ -306,6 +306,9 @@
   "player": [
     "player view: a puck can’t be dragged to a new spot, and the board says why",
     "player view: rotations, scenarios and playing the rally still work",
-    "player view: the Rally sheet shows who gets the set but no lane editor or resets"
+    "player view: the Rally sheet shows who gets the set but no lane editor or resets",
+    "who are you: the chosen player’s puck has a ring in every rotation, in light and dark",
+    "who are you: the quiz asks about you first",
+    "who are you: a reload keeps it"
   ]
 }

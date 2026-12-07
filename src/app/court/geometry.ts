@@ -56,6 +56,13 @@ export function applyScale(refs: CourtRefs, wrap: HTMLElement): { scale: number;
     n.disc.setAttribute('r', String(R));
     n.shadow.setAttribute('r', String(R));
     n.ring.setAttribute('r', String(R + 12));
+    // the "me" ring: clear of the passer/hitter ring at its thickest (R+16.5), drawn as four arcs centred on the diagonals
+    const mr = R + 25,
+      quarter = (Math.PI * mr) / 2,
+      gap = quarter * 0.3;
+    n.me.setAttribute('r', String(mr));
+    n.me.setAttribute('stroke-dasharray', `${(quarter - gap).toFixed(1)} ${gap.toFixed(1)}`);
+    n.me.setAttribute('stroke-dashoffset', (-gap / 2).toFixed(1));
     n.label.setAttribute('font-size', fs.toFixed(1));
     n.label.setAttribute('dy', (fs * 0.35).toFixed(1));
     n.name.setAttribute('font-size', nfs.toFixed(1));

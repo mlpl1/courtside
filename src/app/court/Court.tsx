@@ -28,6 +28,15 @@ function Puck(props: { id: Id; node: PuckNodes }) {
       data-id={id}
       aria-label={t(`player.role.${id}`)}
     >
+      {/* "who are you": four heavy arcs outside the passer/hitter ring, open at the sides, top and bottom (the name sits there) */}
+      <circle
+        ref={e => {
+          n.me = e;
+        }}
+        class="me-ring"
+        stroke-width="10"
+        opacity="0"
+      />
       <circle
         ref={e => {
           n.ring = e;

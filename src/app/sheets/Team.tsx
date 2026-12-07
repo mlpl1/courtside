@@ -1,11 +1,11 @@
 // Team sheet: names, libero, serve rule, game plans, sharing and loading a setup code, reset.
 import { For, Show, createMemo, createSignal } from 'solid-js';
 import VB from '../../core.js';
-import type { ServeMode } from '../../core.js';
+import type { Id, ServeMode } from '../../core.js';
 import { store, storageOk } from '../state.ts';
 import { editSetup, viewChange, today } from '../edit.ts';
 import { ui, setUi } from '../uiState.ts';
-import { t, code, planName, dayText } from '../text.ts';
+import { t, code, pickName, planName, dayText } from '../text.ts';
 import { setName, resetAll, armed } from '../actions.ts';
 import { doImport } from '../hash.ts';
 import { SheetHead, Field, FIELD, FIELD_LABEL, Seg, Btn, Toggle, syncValue } from './bits.tsx';
@@ -93,6 +93,35 @@ export default function Team() {
           </label>
         ))}
       </div>
+      {/* who uses this device: a view choice, so it stays open in player view */}
+      <Field label={t('team.me.title')}>
+        <select
+          id="meWho"
+          aria-label={t('team.me.title')}
+          aria-describedby="meNote"
+          onChange={e => {
+            const v = e.currentTarget.value as Id | '';
+            viewChange(d => {
+              d.me = v || null;
+            }, 'quiet');
+            setUi(u => {
+              u.quiz.who = v || 'any';
+            });
+          }}
+        >
+          <option value="" selected={!store.me}>
+            {t('team.me.none')}
+          </option>
+          {VB.IDS.map(id => (
+            <option value={id} selected={store.me === id}>
+              {pickName(id)}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <p class="muted" id="meNote">
+        {t('team.me.note')}
+      </p>
       <div class="row">
         <Toggle
           act="libero"

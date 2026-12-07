@@ -3,7 +3,8 @@ import { createEffect } from 'solid-js';
 import { render } from '@solidjs/web';
 import './fonts.css';
 import '../styles.css';
-import { loadStore, saveNow, storageOk } from './state.ts';
+import { store, loadStore, saveNow, storageOk } from './state.ts';
+import { setUi } from './uiState.ts';
 import { rebuild } from './engine.ts';
 import { lang, t } from './text.ts';
 import { checkHash } from './hash.ts';
@@ -15,6 +16,9 @@ import App from './App.tsx';
 function start(): void {
   syncThemeColor();
   loadStore();
+  setUi(u => {
+    u.quiz.who = store.me ?? 'any'; // the quiz starts with the player who uses this device
+  });
   rebuild();
   render(() => {
     createEffect(lang, l => {
