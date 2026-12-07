@@ -309,6 +309,11 @@
     "player view: the Rally sheet shows who gets the set but no lane editor or resets",
     "who are you: the chosen player’s puck has a ring in every rotation, in light and dark",
     "who are you: the quiz asks about you first",
-    "who are you: a reload keeps it"
+    "who are you: a reload keeps it",
+    "team link: opened in a fresh browser, the banner names the plans and the day, and loading it turns on player view",
+    "player view: the Team sheet offers plans, who you are and leaving, and no editing",
+    "player view: a newer link keeps who you are and the open plan",
+    "player view: leaving it, after a second tap, lets spots be moved again",
+    "team link: an older link says so in the banner, and still loads"
   ]
 }

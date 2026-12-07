@@ -2,7 +2,7 @@
 import { ui, frozen, setUi, isWide } from './uiState.ts';
 import { closeSheet } from './actions.ts';
 import { store } from './state.ts';
-import { t, rotName, phaseName } from './text.ts';
+import { t, rotName, phaseName, listOf, planName, dayText } from './text.ts';
 import { toastText, toastOn } from './toast.ts';
 import { doImport } from './hash.ts';
 import Court from './court/Court.tsx';
@@ -13,6 +13,14 @@ import Nav from './Nav.tsx';
 import Sheets from './sheets/Sheets.tsx';
 import { btnClass } from './sheets/bits.tsx';
 
+// what the banner says about the link: whose plans and from when, and whether they are older than the ones on this board
+function bannerText(): string {
+  const p = ui.pending;
+  if (!p) return '';
+  const text = p.day > 0 ? t('team.fromLink.plans', { plans: listOf(p.plans.map(planName)), date: dayText(p.day) }) : t('team.fromLink.found');
+  return store.from > 0 && p.day > 0 && p.day < store.from ? text + ' ' + t('team.fromLink.older', { date: dayText(store.from) }) : text;
+}
+
 function Banner() {
   return (
     <div
@@ -20,7 +28,7 @@ function Banner() {
       id="banner"
       hidden={!ui.pending}
     >
-      <span id="bannerText">{t('team.fromLink.found')}</span>
+      <span id="bannerText">{bannerText()}</span>
       <span class="flex gap-1.5">
         <button
           type="button"

@@ -232,7 +232,17 @@
   "verdict.hint.player": "Player view: spots can’t be moved.",
   "team.me.title": "Who are you?",
   "team.me.none": "Nobody in particular",
-  "team.me.note": "Your puck gets a ring, and the quiz asks about you first."
+  "team.me.note": "Your puck gets a ring, and the quiz asks about you first.",
+  "team.player.teamLink": "Link for the team",
+  "team.player.teamLinkText": "A view-only link: teammates see the plans and their spots but can’t change them.",
+  "team.player.copied": "Link copied. Paste it in the team chat.",
+  "team.player.copyFail": "The page address now carries the link for the team. Copy it from the browser.",
+  "team.player.mode": "Player view: the plans are read-only.",
+  "team.player.from": "Plans from <date>",
+  "team.player.leave": "Leave player view",
+  "team.player.leaveNote": "You can then change your own copy. Nothing goes back to the team.",
+  "team.fromLink.plans": "This link carries the team's plans: <plans>, shared <date>.",
+  "team.fromLink.older": "It is older than the plans you have (from <date>)."
  },
  "it": {
   "app.title": "Lavagna rotazioni",
@@ -467,6 +477,16 @@
   "verdict.hint.player": "Vista giocatore: i posti non si possono spostare.",
   "team.me.title": "Chi sei?",
   "team.me.none": "Nessuno in particolare",
-  "team.me.note": "La tua pedina ha un anello e il quiz chiede prima di te."
+  "team.me.note": "La tua pedina ha un anello e il quiz chiede prima di te.",
+  "team.player.teamLink": "Link per la squadra",
+  "team.player.teamLinkText": "Un link di sola lettura: la squadra vede i piani e i propri posti ma non può modificarli.",
+  "team.player.copied": "Link copiato. Incollalo nella chat di squadra.",
+  "team.player.copyFail": "L'indirizzo della pagina ora contiene il link per la squadra. Copialo dal browser.",
+  "team.player.mode": "Vista giocatore: i piani sono in sola lettura.",
+  "team.player.from": "Piani del <date>",
+  "team.player.leave": "Esci dalla vista giocatore",
+  "team.player.leaveNote": "Poi potrai modificare la tua copia. Nulla torna alla squadra.",
+  "team.fromLink.plans": "Questo link contiene i piani della squadra: <plans>, condivisi il <date>.",
+  "team.fromLink.older": "È più vecchio dei piani che hai (del <date>)."
  }
 }

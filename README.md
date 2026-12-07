@@ -22,6 +22,8 @@
 - **Game plans**: keep several plans, one per opponent or training focus, each with its own defence and attack
   lanes; switch between them in a tap.
 - **Setup codes**: send your names, formations and every game plan to another phone as a short code.
+- **A link for the team**: a view-only link to the game plans; each teammate picks who they are and sees their own
+  spot ringed, but can't change the plans.
 
 ## Install it
 

@@ -1,5 +1,6 @@
 // Browser checks: player view, where the setup can be watched but not changed.
 import path from 'node:path';
+import VB from '../../src/core.js';
 import { format } from '../../src/app/i18n/catalogs.ts';
 import { shots, check, sleep, open, puck, state, saved, dragPuckTo } from './lib.mjs';
 
@@ -85,6 +86,7 @@ export default async function () {
   );
 
   await whoAreYou();
+  await teamLink();
 }
 
 // "Who are you?": a device choice, allowed in player view. The chosen spot's puck gets a ring and the quiz starts with it.
@@ -172,5 +174,180 @@ async function whoAreYou() {
     'who are you: a reload keeps it',
     st.me === 'OH2' && st.player === true && pick === 'OH2' && aboutAfter === 'OH2' && after.marked.join() === 'OH2' && after.ring > 0 && errors.length === 0,
     { me: st.me, pick, aboutAfter, after, errors }
+  );
+}
+
+// The link for the team: the owner's view-only link, the banner that offers it, player view in the Team sheet, and leaving it.
+const D = 20420; // a share day, as a UTC day number
+const plan = (id, name) => ({ id, name, at: 0, def: {}, lanes: {} });
+// a link built as the owner's board would build it, on a given day
+const linkFor = (plans, open, day, names = {}) => VB.encodeSetup({ ...VB.defaultStore(), names, plans, plan: open }, day, true);
+// a day as the board writes it in English ("7 Dec"), formatted in the page
+const dayIn = (page, d) => page.evaluate(d => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d * 86400000), d);
+const listIn = (page, items) => page.evaluate(i => new Intl.ListFormat('en-GB', { style: 'long', type: 'conjunction' }).format(i), items);
+const bannerOf = page =>
+  page.evaluate(() => {
+    const b = document.getElementById('banner');
+    return b && !b.hidden ? document.getElementById('bannerText').textContent : null;
+  });
+// the Team sheet's controls; every read is safe when they are missing
+const teamSheet = page =>
+  page.evaluate(() => ({
+    planPick: !!document.getElementById('planPick'),
+    plan: (s => s?.selectedOptions[0]?.textContent ?? null)(document.getElementById('planPick')),
+    me: document.getElementById('meWho')?.value ?? null,
+    leave: document.querySelector('[data-act="leavePlayer"]')?.textContent ?? null,
+    note: document.getElementById('playerNote')?.textContent ?? null,
+    names: document.querySelectorAll('input[data-name]').length,
+    planName: !!document.getElementById('planNameInput'),
+    addPlan: !!document.querySelector('[data-act="addPlan"]'),
+    removePlan: !!document.querySelector('[data-act="removePlan"]'),
+    libero: !!document.querySelector('[data-act="libero"]'),
+    serve: !!document.querySelector('input[name="serveMode"]'),
+    share: !!document.getElementById('shareCode'),
+    teamLink: !!document.querySelector('[data-act="teamLink"]'),
+    reset: !!document.querySelector('[data-act="resetAll"]'),
+    load: !!document.getElementById('importText')
+  }));
+const tapIf = async (page, sel, wait = 900) => {
+  await page.tap(sel, { timeout: 1000 }).catch(() => {});
+  await sleep(wait);
+};
+
+async function teamLink() {
+  /* ----- the owner copies the link for the team; a fresh browser opens it ----- */
+  const owner = await open({ w: 360, h: 640, dpr: 3, mobile: true });
+  await tapIf(owner.page, '#tab-team', 450);
+  await owner.page.fill('#planNameInput', 'vs Team A', { timeout: 1000 }).catch(() => {});
+  await sleep(300);
+  await tapIf(owner.page, '[data-act="teamLink"]', 600);
+  const clip = await owner.page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
+  const copied = await owner.page.evaluate(() => document.getElementById('shareNote')?.textContent ?? null);
+  // the clipboard holds the whole link; on the fallback path the page address does
+  const link = clip.includes('#') ? clip : await owner.page.evaluate(() => location.href);
+  const code = link.includes('#vrb') ? link.slice(link.indexOf('#') + 1) : '';
+  const day = await owner.page.evaluate(() => Math.floor(Date.now() / 86400000));
+  // loaded on a phone: at laptop width the court covers the banner's "Load it" (issue #50)
+  const mate = await open({ w: 360, h: 640, dpr: 3, mobile: true }, code);
+  const said = await bannerOf(mate.page);
+  const want = T('team.fromLink.plans', { plans: 'vs Team A', date: await dayIn(mate.page, day) });
+  await mate.page.screenshot({ path: path.join(shots, 'phone-banner-team.png') });
+  await tapIf(mate.page, '#bannerLoad');
+  let st = await saved(mate.page);
+  check(
+    'team link: opened in a fresh browser, the banner names the plans and the day, and loading it turns on player view',
+    !!code &&
+      (copied === T('team.player.copied') || copied === T('team.player.copyFail')) &&
+      said === want &&
+      st?.player === true &&
+      st.from === day &&
+      st.plans.find(p => p.id === st.plan)?.name === 'vs Team A' &&
+      (await bannerOf(mate.page)) === null,
+    { code: code.slice(0, 12), copied, said, want, player: st?.player, from: st?.from, day }
+  );
+
+  /* ----- the Team sheet in player view ----- */
+  await tapIf(mate.page, '#tab-team', 450);
+  const sheet = await teamSheet(mate.page);
+  const from = T('team.player.from', { date: await dayIn(mate.page, day) });
+  await mate.page.screenshot({ path: path.join(shots, 'phone-sheet-team-player.png') });
+  await mate.page.screenshot({ path: path.join(shots, 'phone-sheet-team-player-full.png'), fullPage: true });
+  check(
+    'player view: the Team sheet offers plans, who you are and leaving, and no editing',
+    sheet.planPick &&
+      sheet.me !== null &&
+      sheet.leave === T('team.player.leave') &&
+      !!sheet.note?.includes(T('team.player.mode')) &&
+      sheet.note.includes(from) &&
+      sheet.load &&
+      sheet.names === 0 &&
+      !sheet.planName &&
+      !sheet.addPlan &&
+      !sheet.removePlan &&
+      !sheet.libero &&
+      !sheet.serve &&
+      !sheet.share &&
+      !sheet.teamLink &&
+      !sheet.reset &&
+      mate.errors.length === 0 &&
+      owner.errors.length === 0,
+    { sheet, from, errors: [...owner.errors, ...mate.errors] }
+  );
+
+  /* ----- a newer link keeps who you are and the open plan ----- */
+  const mine = { ...player, plans: [plan('p1', 'vs Team A'), plan('p2', 'Final')], plan: 'p2', me: 'OH2', from: D };
+  // the owner's newer link: a name added, "vs Team A" open
+  const newer = linkFor([plan('a', 'vs Team A'), plan('b', 'Final')], 'a', D + 3, { OH2: 'Marta' });
+  const b = await open({ w: 360, h: 640, dpr: 3, mobile: true, store: mine }, newer);
+  const offered = await bannerOf(b.page);
+  await tapIf(b.page, '#bannerLoad');
+  st = await saved(b.page);
+  await tapIf(b.page, '#tab-team', 450);
+  const kept = await teamSheet(b.page);
+  const newFrom = T('team.player.from', { date: await dayIn(b.page, D + 3) });
+  check(
+    'player view: a newer link keeps who you are and the open plan',
+    !!offered &&
+      !offered.includes(T('team.fromLink.older', { date: '' }).split('(')[0].trim()) &&
+      st.me === 'OH2' &&
+      st.player === true &&
+      st.from === D + 3 &&
+      st.names.OH2 === 'Marta' &&
+      st.plans.find(p => p.id === st.plan)?.name === 'Final' &&
+      kept.me === 'OH2' &&
+      kept.plan === 'Final' &&
+      !!kept.note?.includes(newFrom),
+    { offered, me: st.me, player: st.player, from: st.from, open: st.plans.find(p => p.id === st.plan)?.name, kept, newFrom }
+  );
+
+  /* ----- leaving player view: two taps, then spots can be moved ----- */
+  await tapIf(b.page, '[data-act="leavePlayer"]', 300);
+  const armedText = await b.page.evaluate(() => document.querySelector('[data-act="leavePlayer"]')?.textContent ?? null);
+  const stillPlayer = (await saved(b.page)).player;
+  await tapIf(b.page, '[data-act="leavePlayer"]', 450);
+  const left = await teamSheet(b.page);
+  await tapIf(b.page, '.sheet.open [data-act="close"]', 450);
+  await tapIf(b.page, '#scen button[data-scen="attack"]');
+  await tapIf(b.page, '#btnNext', 1200);
+  const atBlock = (await state(b.page)).title === T('rally.stage.block');
+  const before = (await puck(b.page, 'L')).p;
+  const target = [before[0] - 1.4, before[1] + 1.2];
+  await dragPuckTo(b.page, 'L', target);
+  await sleep(400); // the board saves 200 ms after a change
+  const after = (await puck(b.page, 'L')).p;
+  st = await saved(b.page);
+  check(
+    'player view: leaving it, after a second tap, lets spots be moved again',
+    armedText === T('app.confirm') &&
+      stillPlayer === true &&
+      st.player === false &&
+      st.me === 'OH2' &&
+      left.leave === null &&
+      left.planName &&
+      left.names === 7 &&
+      atBlock &&
+      Math.abs(after[0] - target[0]) < 0.3 &&
+      Math.abs(after[1] - target[1]) < 0.3 &&
+      Object.keys(st.plans.find(p => p.id === st.plan).def).length + Object.keys(st.pat).length > 0 &&
+      b.errors.length === 0,
+    { armedText, stillPlayer, player: st.player, left, atBlock, before, after, target, errors: b.errors }
+  );
+
+  /* ----- an older link says so, and still loads ----- */
+  const later = { ...player, plans: [plan('p1', 'vs Team A')], from: D + 10 };
+  const older = linkFor([plan('a', 'vs Team A'), plan('b', 'Final')], 'a', D);
+  const c = await open({ w: 360, h: 640, dpr: 3, mobile: true, store: later }, older);
+  const told = await bannerOf(c.page);
+  const wantOld =
+    T('team.fromLink.plans', { plans: await listIn(c.page, ['vs Team A', 'Final']), date: await dayIn(c.page, D) }) +
+    ' ' +
+    T('team.fromLink.older', { date: await dayIn(c.page, D + 10) });
+  await c.page.screenshot({ path: path.join(shots, 'phone-banner-older.png') });
+  await tapIf(c.page, '#bannerLoad');
+  st = await saved(c.page);
+  check(
+    'team link: an older link says so in the banner, and still loads',
+    told === wantOld && st.from === D && st.plans.length === 2 && st.player === true && c.errors.length === 0,
+    { told, wantOld, from: st.from, plans: st.plans.length, errors: c.errors }
   );
 }
