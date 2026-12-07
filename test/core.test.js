@@ -1069,3 +1069,31 @@ test('a version 1 board with a stray plans array upgrades from the version 1 sha
   assert.deepEqual(s.pat, { 'base.BL': [2, 7.2] });
   assert.equal(s.plan, 'p1');
 });
+test('a code made while the second plan is open carries it as the open plan', () => {
+  const store = VB.defaultStore();
+  VB.addPlan(store, 'B', 1);
+  VB.choosePlan(store, 'p1');
+  VB.choosePlan(store, 'p2');
+  assert.equal(VB.decodeSetup(VB.encodeSetup(store)).setup.plan, 'p2');
+});
+test('a damaged version 2 payload with a valid checksum still decodes to a setup the store keeps as it is', () => {
+  const at = k => VB.SETUP_ANCHORS.indexOf(k);
+  const plan = ['A', 5, {}, {}];
+  const payloads = {
+    'plans not an array': [0, 1, 0, {}, 'x', 0, 0],
+    'a junk plan entry': [0, 1, 0, {}, [7, plan], 1, 0],
+    'empty plans': [0, 1, 0, {}, [], 0, 0],
+    'open index out of range': [0, 1, 0, {}, [plan], 9, 0],
+    'a short lane string': [0, 1, 0, {}, [['A', 5, {}, { '0r': 'LC' }]], 0, 0],
+    'a defence key in the team spots': [0, 1, 0, { [at('defR.BL')]: [300, 400], [at('base.BL')]: [100, 200] }, [plan], 0, 0]
+  };
+  for (const [what, payload] of Object.entries(payloads)) {
+    const res = VB.decodeSetup(frame(payload));
+    assert.equal(res.ok, true, what);
+    const store = VB.defaultStore();
+    VB.applySetup(store, res.setup);
+    assert.ok(store.plans.length > 0 && store.plans.some(p => p.id === store.plan), what);
+    assert.deepEqual(VB.sanitizeStore(JSON.parse(JSON.stringify(store))), store, what);
+    assert.ok(!Object.keys(store.pat).some(VB.isPlanKey), what);
+  }
+});
