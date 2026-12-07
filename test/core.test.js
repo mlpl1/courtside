@@ -762,7 +762,7 @@ function fletcher(bytes) {
   }
   return [b, a];
 }
-function frame(payload) {
+function frame(payload, prefix = 'vrb2') {
   const bytes = Array.from(new TextEncoder().encode(JSON.stringify(payload)));
   let n = BigInt(
       '0x01' +
@@ -776,7 +776,7 @@ function frame(payload) {
     out = B62[Number(n % 62n)] + out;
     n /= 62n;
   }
-  return 'vrb2' + out;
+  return prefix + out;
 }
 function unframe(code) {
   let n = 0n;
@@ -839,6 +839,15 @@ test('a version 1 code made by an earlier build still decodes, as one plan', () 
     ok: true,
     setup: { names: s.names, set: s.set, wf: s.wf, pat, plans: [{ id: 'p1', name: '', at: 0, def, lanes: s.lanes }], plan: 'p1', day: 0 }
   });
+});
+test('a version 1 code with a defence spot loads it into the plan, not the team spots', () => {
+  const at = k => VB.SETUP_ANCHORS.indexOf(k);
+  const code = frame([0, 1, 0, { [at('base.BL')]: [100, 200], [at('defR.BL')]: [300, 400] }, { '0r': 'LCRB' }], 'vrb1');
+  const res = VB.decodeSetup(code);
+  assert.equal(res.ok, true, res.error);
+  assert.deepEqual(res.setup.pat, { 'base.BL': [1, 2] });
+  assert.deepEqual(res.setup.plans, [{ id: 'p1', name: '', at: 0, def: { 'defR.BL': [3, 4] }, lanes: { '0r': { OH: 'L', MB: 'C', OPP: 'R', OHb: 'BR' } } }]);
+  assert.equal(res.setup.plan, 'p1');
 });
 test('neither the share day nor the open plan makes the same setup look different', () => {
   const store = randomSetup(rng(5));
