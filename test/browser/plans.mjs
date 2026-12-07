@@ -1,0 +1,192 @@
+// Browser checks: game plans in the Team sheet, and the open plan's name on the board.
+import path from 'node:path';
+import fs from 'node:fs';
+import { format } from '../../src/app/i18n/catalogs.ts';
+import { root, shots, check, sleep, open, puck, state, saved, dragPuckTo, near } from './lib.mjs';
+
+const T = (k, p) => format('en', k, p);
+const SPOT = [2.6, 7.0]; // where the saved board has its zone-5 defender against their zone 4
+const MOVED = [1.2, 8.3]; // where the new plan puts him, well away from SPOT
+
+// a board saved before game plans: the defence spot sits with the team spots, the lanes at the top level
+const legacy = JSON.parse(fs.readFileSync(path.join(root, 'test/fixtures/legacy-store.json'), 'utf8'));
+legacy.pat['defR.BL'] = SPOT;
+legacy.view = { scenario: 'start', side: 'R', setTo: 'OH', passer: null };
+
+// what the board says about plans; every read is safe when the controls are missing
+const plansOn = page =>
+  page.evaluate(() => {
+    const pick = document.getElementById('planPick'),
+      label = document.getElementById('planName'),
+      them = [...document.querySelectorAll('#court text.c-label')].find(e => e.id !== 'planName'),
+      box = e => {
+        const r = e?.getBoundingClientRect();
+        return r ? { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height } : null;
+      };
+    const remove = document.querySelector('[data-act="removePlan"]');
+    return {
+      label: label?.textContent ?? null,
+      full: label?.dataset.name ?? null,
+      labelBox: box(label),
+      themBox: box(them),
+      court: box(document.getElementById('court')),
+      options: pick ? [...pick.options].map(o => o.textContent) : null,
+      value: pick?.value ?? null,
+      remove: remove ? { text: remove.textContent, disabled: remove.disabled } : null,
+      changed: document.getElementById('planChanged')?.textContent ?? null
+    };
+  });
+const shownIn = (b, court) => !!b && !!court && b.w > 0 && b.h > 0 && b.l >= court.l && b.r <= court.r && b.t >= court.t && b.b <= court.b;
+const apart = (a, b) => !!a && !!b && (a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t);
+
+export default async function () {
+  const { page, errors } = await open({ w: 360, h: 640, dpr: 3, mobile: true, store: legacy });
+  const team = async () => {
+    await page.tap('#tab-team');
+    await sleep(350);
+  };
+  const close = async () => {
+    await page.tap('.sheet.open [data-act="close"]');
+    await sleep(350);
+  };
+  const act = async name => {
+    await page.tap(`[data-act="${name}"]`, { timeout: 1000 }).catch(() => {});
+    await sleep(900);
+  };
+  const openPlan = st => st.plans.find(p => p.id === st.plan);
+
+  /* ----- a board saved before plans ----- */
+  await page.tap('#scen button[data-scen="attack"]');
+  await sleep(900);
+  await page.tap('#btnNext');
+  await sleep(1200);
+  const s = await state(page);
+  const atBlock = s.title === T('rally.stage.block') && /zone 4/.test(s.text);
+  let L = (await puck(page, 'L')).p;
+  let board = await plansOn(page);
+  await team();
+  let sheet = await plansOn(page);
+  check(
+    'plans: a board saved before plans opens as one plan, "My plan", with its moved defence spot',
+    atBlock &&
+      board.label === T('team.plans.unnamed') &&
+      shownIn(board.labelBox, board.court) &&
+      sheet.options?.length === 1 &&
+      sheet.options[0] === T('team.plans.unnamed') &&
+      near(L, SPOT, 0.25),
+    { title: s.title, L, board, options: sheet.options }
+  );
+
+  /* ----- a new plan is a copy; moving a defender in it leaves the first plan alone ----- */
+  await act('addPlan');
+  const copyName = T('team.plans.unnamed') + ' 2';
+  sheet = await plansOn(page);
+  let st = await saved(page);
+  const added = sheet.options?.length === 2 && sheet.options[1] === copyName && sheet.value === st.plan && sheet.label === copyName;
+  await close();
+  const copied = near((await puck(page, 'L')).p, SPOT, 0.25);
+  await dragPuckTo(page, 'L', MOVED);
+  await sleep(600);
+  st = await saved(page);
+  const moved = near((await puck(page, 'L')).p, MOVED, 0.3) && near(openPlan(st).def['defR.BL'], MOVED, 0.3);
+  await page.screenshot({ path: path.join(shots, 'plans-phone.png') });
+  await team();
+  await page.selectOption('#planPick', { index: 0 }, { timeout: 1000 }).catch(() => {});
+  await sleep(1200);
+  L = (await puck(page, 'L')).p;
+  board = await plansOn(page);
+  st = await saved(page);
+  check(
+    'plans: a new plan starts as a copy; a defender moved in it stays put in the first plan',
+    added &&
+      copied &&
+      moved &&
+      near(L, SPOT, 0.25) &&
+      board.label === T('team.plans.unnamed') &&
+      board.value === st.plan &&
+      (await state(page)).title === T('rally.stage.block'),
+    { added, copied, moved, L, board }
+  );
+
+  /* ----- rename, on the board; the share link ----- */
+  const WIDE = 'W'.repeat(24); // the longest, widest name a plan can have
+  await page.fill('#planNameInput', WIDE, { timeout: 1000 }).catch(() => {});
+  await sleep(400);
+  const renamed = await plansOn(page);
+  await close();
+  const onBoard = await plansOn(page);
+  const shortened = onBoard.label?.endsWith('…') && WIDE.startsWith(onBoard.label.slice(0, -1)); // too wide for a phone: cut short
+  const renameOk =
+    renamed.full === WIDE &&
+    renamed.options?.[0] === WIDE &&
+    !!renamed.changed?.startsWith(T('team.plans.changed', { date: '' }).trim()) &&
+    (onBoard.label === WIDE || shortened) &&
+    shownIn(onBoard.labelBox, onBoard.court) &&
+    apart(onBoard.labelBox, onBoard.themBox);
+  await team();
+
+  const code = await page.evaluate(() => document.getElementById('shareCode')?.value ?? '');
+  // loaded on a phone (at laptop width the banner sits under the score bar), then looked at on a laptop
+  const lap = await open({ w: 390, h: 740, mobile: true }, code);
+  await lap.page.tap('#bannerLoad', { timeout: 1000 }).catch(() => {});
+  await sleep(900);
+  await lap.page.setViewportSize({ width: 1280, height: 800 });
+  await sleep(600);
+  const lapBoard = await plansOn(lap.page);
+  await lap.page.click('#tab-team', { timeout: 1000 }).catch(() => {});
+  await sleep(350);
+  const lapSheet = await plansOn(lap.page);
+  await lap.page.screenshot({ path: path.join(shots, 'plans-laptop.png') });
+  check(
+    'plans: the share link carries every plan into a fresh browser',
+    !!code &&
+      lapSheet.options?.length === 2 &&
+      lapSheet.options[0] === WIDE &&
+      lapSheet.options[1] === copyName &&
+      lapBoard.label === WIDE &&
+      shownIn(lapBoard.labelBox, lapBoard.court) &&
+      lap.errors.length === 0,
+    { code: code.slice(0, 12), board: lapBoard, options: lapSheet.options, errors: lap.errors }
+  );
+
+  /* ----- delete: two taps, never the last plan ----- */
+  await act('removePlan');
+  const armed = await plansOn(page);
+  await act('removePlan');
+  const gone = await plansOn(page);
+  st = await saved(page);
+  check(
+    'plans: renaming shows on the board; delete needs a second tap and is off for the last plan',
+    renameOk &&
+      armed.options?.length === 2 &&
+      armed.remove?.text === T('app.confirm') &&
+      gone.options?.length === 1 &&
+      gone.options[0] === copyName &&
+      gone.label === copyName &&
+      gone.value === st.plan &&
+      gone.remove?.disabled === true &&
+      errors.length === 0,
+    { renamed, onBoard: { label: onBoard.label, box: onBoard.labelBox, them: onBoard.themBox }, armed: armed.remove, gone, errors }
+  );
+
+  /* ----- an armed delete belongs to the plan it was armed on ----- */
+  const fresh = await open({ w: 360, h: 640, dpr: 3, mobile: true, store: legacy });
+  const tapIn = async name => {
+    await fresh.page.tap(`[data-act="${name}"]`, { timeout: 1000 }).catch(() => {});
+    await sleep(500);
+  };
+  await fresh.page.tap('#tab-team');
+  await sleep(350);
+  await tapIn('addPlan');
+  await tapIn('removePlan'); // armed on the second plan
+  const armedOn = await plansOn(fresh.page);
+  await fresh.page.selectOption('#planPick', { index: 0 }, { timeout: 1000 }).catch(() => {});
+  await sleep(500);
+  await tapIn('removePlan'); // a first tap on the other plan
+  const other = await plansOn(fresh.page);
+  check(
+    'plans: a delete armed on one plan does not delete another plan picked before the second tap',
+    armedOn.remove?.text === T('app.confirm') && other.options?.length === 2 && other.remove?.text === T('app.confirm') && fresh.errors.length === 0,
+    { armedOn: armedOn.remove, other, errors: fresh.errors }
+  );
+}

@@ -38,6 +38,11 @@ export const rally = {
       L: 'They attack from their zone 2, on your left. {FL} and {FM} block, {FR} drops inside the 3 m line for the tip. {BL} takes the line, {BR} the cross-court ball, {BM} stays deep.',
       C: 'Their middle hits a quick. {FM} and {FL} block, {FR} comes off the net. {BL} and {BR} defend the sides, {BM} stays deep.'
     },
+    blockOwn: {
+      R: 'They attack from their zone 4, on your right. This plan has its own defence: watch where everyone goes.',
+      L: 'They attack from their zone 2, on your left. This plan has its own defence: watch where everyone goes.',
+      C: 'Their middle hits a quick. This plan has its own defence: watch where everyone goes.'
+    },
     dig: '{digger} digs the ball high towards the middle of the court. {S} is already on the way to the target.',
     free: {
       ball: 'Free ball: they cannot attack. The front row comes off the net to the 3 m line and {S} goes to the target.',

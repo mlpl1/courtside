@@ -14,8 +14,17 @@ export const team: Catalog['team'] = {
     order: 'Liberi: si parte in ordine di rotazione, poi si cambia',
     old: "Regola pre-2025: l'ordine di rotazione è controllato"
   },
+  plans: {
+    title: 'Piani di gioco',
+    pick: 'Piano aperto',
+    name: 'Nome del piano',
+    unnamed: 'Il mio piano',
+    add: 'Nuovo piano (una copia)',
+    remove: 'Elimina questo piano',
+    changed: 'Modificato il {date}'
+  },
   share: "Condividi l'impostazione",
-  shareText: 'Questo codice contiene nomi, impostazioni, formazioni, posti e corsie. Incollalo nella chat di squadra.',
+  shareText: 'Questo codice contiene nomi, impostazioni, formazioni, posti e tutti i piani di gioco. Incollalo nella chat di squadra.',
   copy: 'Copia il codice',
   copied: 'Copiato',
   copyFail: 'Seleziona il codice e copialo a mano.',
@@ -24,10 +33,10 @@ export const team: Catalog['team'] = {
   load: "Carica un'impostazione",
   paste: 'Incolla un codice o un link',
   loadBtn: 'Leggi il codice',
-  preview: '{names} nomi, {formations} formazioni, {spots} posti, {lanes} gruppi di corsie. Caricandolo sostituisci la tua impostazione.',
+  preview: '{names} nomi, {formations} formazioni, {spots} posti, {plans} piani di gioco. Caricandolo sostituisci la tua impostazione.',
   replace: 'Sostituisci la mia impostazione',
   loaded: 'Impostazione caricata.',
-  resetAll: 'Ripristina nomi, formazioni e impostazioni',
+  resetAll: 'Ripristina nomi, formazioni, impostazioni e questo piano',
   error: {
     format: 'Questo non è un codice di impostazione.',
     version: 'Questo codice viene da una lavagna più recente. Apri quella lavagna per usarlo.',

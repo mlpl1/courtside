@@ -19,7 +19,9 @@
   free ball, in every rotation, each moment explained in a sentence.
 - **Score and rotation tracking** through a set, with the libero and the serve following the score.
 - **A quiz** that asks where a player stands, to learn the rotations by heart.
-- **Setup codes**: send your names and formations to another phone as a short code.
+- **Game plans**: keep several plans, one per opponent or training focus, each with its own defence and attack
+  lanes; switch between them in a tap.
+- **Setup codes**: send your names, formations and every game plan to another phone as a short code.
 
 ## Install it
 

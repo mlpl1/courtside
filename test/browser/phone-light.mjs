@@ -211,11 +211,18 @@ export default async function () {
   await dragPuckTo(page, 'L', [2.6, 7.0]);
   await sleep(400);
   st = await saved(page);
+  const spot = st.plans.find(p => p.id === st.plan).def['defR.BL'];
   pk = await onCourt();
   check(
     'edit after the whistle: a dragged defender is saved by role for every rotation',
-    st.pat['defR.BL'] && near(st.pat['defR.BL'], [2.6, 7.0], 0.25) && !near(before, [2.6, 7.0], 0.25),
-    st.pat
+    spot && near(spot, [2.6, 7.0], 0.25) && !near(before, [2.6, 7.0], 0.25),
+    st.plans
+  );
+  const full = await page.evaluate(() => document.getElementById('rallyText').textContent);
+  check(
+    'edit after the whistle: once the plan has its own defence, the text stops saying who does what',
+    /its own defence/.test(full) && !/drops inside the 3 m line/.test(full),
+    full
   );
   await page.tap('#rots button[data-step="3"]');
   await sleep(900);
@@ -340,7 +347,7 @@ export default async function () {
   );
   check(
     'share: the setup code is letters and digits and decodes to this setup',
-    /^vrb1[0-9A-Za-z]+$/.test(code) && VB.decodeSetup(code).ok && VB.decodeSetup(code).setup.names.S === 'Marta',
+    /^vrb2[0-9A-Za-z]+$/.test(code) && VB.decodeSetup(code).ok && VB.decodeSetup(code).setup.names.S === 'Marta',
     code.length
   );
   await page.screenshot({ path: path.join(shots, 'phone-sheet-team.png') });
@@ -378,9 +385,10 @@ export default async function () {
   );
   await b.page.tap('[data-act="replace"]');
   await sleep(900);
+  const imported = await saved(b.page);
   check(
     'import: "Replace my setup" loads names and formations',
-    (await puck(b.page, 'S')).name === 'Marta' && (await saved(b.page)).pat['defR.BL'] !== undefined
+    (await puck(b.page, 'S')).name === 'Marta' && imported.plans.find(p => p.id === imported.plan).def['defR.BL'] !== undefined
   );
   check('teammate phone: no script errors', b.errors.length === 0, b.errors);
   await b.ctx.close();

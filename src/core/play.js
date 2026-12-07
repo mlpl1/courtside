@@ -105,7 +105,7 @@ export default function (VB) {
     'free.BR': [6.9, 6.3]
   };
   for (const p of Object.values(VB.ANCHORS)) Object.freeze(p);
-  Object.freeze(VB.ANCHORS); // spots are changed in store.pat, never here
+  Object.freeze(VB.ANCHORS); // spots are changed in store.pat and the open plan, never here
   const SLOT_KEYS = ['FL', 'FM', 'FR', 'BL', 'BM', 'BR'];
   const FRONT_LANES = Object.freeze(/** @type {LaneCode[]} */ (['L', 'C', 'R'])),
     BACK_LANES = Object.freeze(/** @type {LaneCode[]} */ (['BC', 'BR', '-']));
@@ -116,15 +116,25 @@ export default function (VB) {
   const THEIR_HIT = { R: [8.0, -0.5], C: [3.8, -0.5], L: [1.0, -0.5] };
   const OVER = { L: [6.6, -1.3], C: [3.6, -1.2], R: [2.4, -1.3], BR: [3.0, -1.4], BC: [6.0, -1.4] };
 
-  VB.anchor = (store, key) => /** @type {Pt} */ ((store?.pat?.[key] ? store.pat[key] : VB.ANCHORS[key]).slice());
-  VB.setAnchor = function (store, key, p) {
-    if (!(key in VB.ANCHORS)) return false;
+  // Defence spots live in the open plan, every other spot in the team's store.pat.
+  const spots = (store, key) => (VB.isPlanKey(key) ? VB.openPlan(store).def : store.pat);
+  VB.anchor = function (store, key) {
+    const saved = VB.isPlanKey(key) ? (store?.plans ? VB.openPlan(/** @type {any} */ (store)).def : undefined) : store?.pat;
+    return /** @type {Pt} */ ((saved?.[key] ? saved[key] : VB.ANCHORS[key]).slice());
+  };
+  VB.clampAnchor = function (key, p) {
+    if (!(key in VB.ANCHORS)) return null;
     const minY = key.indexOf('hit.B') === 0 ? 3.2 : 0.3; // back-row attacks take off behind the 3 m line
-    store.pat[key] = r2([clamp(p[0], VB.VIEW.x0 + 0.3, VB.VIEW.x1 - 0.3), clamp(p[1], minY, 10.2)]);
+    return r2([clamp(p[0], VB.VIEW.x0 + 0.3, VB.VIEW.x1 - 0.3), clamp(p[1], minY, 10.2)]);
+  };
+  VB.setAnchor = function (store, key, p) {
+    const q = VB.clampAnchor(key, p);
+    if (!q) return false;
+    spots(store, key)[key] = q;
     return true;
   };
   VB.resetAnchors = function (store, prefix) {
-    for (const k of Object.keys(store.pat)) if (!prefix || k.indexOf(prefix) === 0) delete store.pat[k];
+    for (const bag of [store.pat, VB.openPlan(store).def]) for (const k of Object.keys(bag)) if (!prefix || k.indexOf(prefix) === 0) delete bag[k];
   };
 
   // Who takes which slot once the ball is in play.
@@ -206,7 +216,7 @@ export default function (VB) {
   };
   VB.lanes = function (store, L, ctx) {
     const def = VB.defaultLanes(store, L, ctx),
-      saved = store.lanes[L.step + ctx];
+      saved = VB.openPlan(store).lanes[L.step + ctx];
     if (!saved) return def;
     const atk = VB.attackers(L),
       out = /** @type {Record<Role, LaneCode>} */ ({});
@@ -226,11 +236,11 @@ export default function (VB) {
       prev = cur[role];
     if (lane !== '-') for (const a of atk) if (a.role !== role && cur[a.role] === lane) cur[a.role] = prev;
     cur[role] = lane;
-    store.lanes[L.step + ctx] = cur;
+    VB.openPlan(store).lanes[L.step + ctx] = cur;
     return true;
   };
   VB.resetLanes = function (store, L, ctx) {
-    delete store.lanes[L.step + ctx];
+    delete VB.openPlan(store).lanes[L.step + ctx];
   };
 
   /* ---------- rally scripts ---------- */

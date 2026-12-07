@@ -51,14 +51,22 @@ export interface View {
   setTo: Role;
   passer: Id | null;
 }
+export interface Plan {
+  id: string; // 'p1', 'p2', ...
+  name: string; // '' = show the default name
+  at: number; // day number (ms / 86400000, floored); 0 = unknown
+  def: Record<string, Pt>; // defR.*, defC.*, defL.* spots only
+  lanes: Record<string, Partial<Record<Role, LaneCode>>>;
+}
 export interface Store {
-  v: 1;
+  v: 2;
   lang: Lang | null;
   names: Partial<Record<Id, string>>;
   set: Settings;
   wf: Record<string, Partial<Record<Id, Pt>>>;
-  pat: Record<string, Pt>;
-  lanes: Record<string, Partial<Record<Role, LaneCode>>>;
+  pat: Record<string, Pt>; // team spots; never defence spots
+  plans: Plan[]; // at least one
+  plan: string; // id of the open plan
   match: Match;
   view: View;
 }
@@ -158,8 +166,10 @@ export interface Setup {
   names: Store['names'];
   set: Pick<Settings, 'serveMode' | 'liberoZone' | 'libero'>; // what a setup code carries
   wf: Store['wf'];
-  pat: Store['pat'];
-  lanes: Store['lanes'];
+  pat: Store['pat']; // team spots only
+  plans: Plan[];
+  plan: string; // the open plan's id
+  day: number; // the day the code was shared, 0 = none
 }
 export type Decoded = { ok: true; setup: Setup } | { ok: false; error: ImportError };
 export interface QuizQuestion {
@@ -197,7 +207,7 @@ export interface Core {
   setWhistle(store: Store, L: Lineup, cid: Id, p: Pt): void;
   resetWhistle(store: Store, step: number, weServe: boolean): void;
   hasWhistle(store: Store, step: number, weServe: boolean): boolean;
-  setAnchor(store: Pick<Store, 'pat'>, key: string, p: Pt): boolean; // false for an unknown key
+  setAnchor(store: Pick<Store, 'pat' | 'plans' | 'plan'>, key: string, p: Pt): boolean; // false for an unknown key
   resetAnchors(store: Store, prefix?: string): void;
   setLane(store: Store, L: Lineup, ctx: Ctx, role: Role, lane: LaneCode): boolean;
   resetLanes(store: Store, L: Lineup, ctx: Ctx): void;
@@ -206,13 +216,26 @@ export interface Core {
   rally(m: Match, weWin: boolean, set: Settings): LogEntry | null;
   undo(m: Match): boolean;
   newSet(m: Match, o: { step: number; weServe: boolean; target: number }): void;
+  PLAN_NAME_MAX: number;
+  cleanPlanName(v: unknown): string;
+  isPlanKey(key: string): boolean;
+  openPlan(store: Pick<Store, 'plans' | 'plan'>): Plan;
+  hasOwnSpots(store: Store): boolean;
+  hasOwnLanes(store: Store, L: Lineup, ctx: Ctx): boolean;
+  hasOwnDefence(store: Store, side: Side): boolean;
+  nextPlanName(store: Store, shown: string): string;
+  addPlan(store: Store, name: string, day: number): Plan;
+  removePlan(store: Store, id: string): boolean;
+  choosePlan(store: Store, id: string): boolean;
+  renamePlan(store: Store, id: string, raw: string): boolean;
   defaultStore(): Store;
   sanitizeStore(raw: unknown): Store;
   cleanName(v: unknown): string;
-  encodeSetup(store: Store): string;
+  encodeSetup(store: Store, day?: number): string;
   decodeSetup(text: string): Decoded;
   applySetup(store: Store, setup: Setup): void;
   setupSummary(setup: Setup): Record<string, string | number>;
+  sameSetup(store: Store, setup: Setup): boolean;
   quizQuestion(store: Store, rnd: () => number, who: string): QuizQuestion; // who: a court id, or 'any'
   quizCheck(store: Store, q: QuizQuestion, p: Pt): QuizResult;
 }
@@ -228,7 +251,8 @@ export interface CoreInternal extends Core {
   ROW_PAIRS: [Zone, Zone][];
   overlapMode(weServe: boolean, serveMode: ServeMode): OverlapMode;
   ANCHORS: Readonly<Record<string, Readonly<Pt>>>;
-  anchor(store: Pick<Store, 'pat'> | null | undefined, key: string): Pt;
+  anchor(store: Partial<Pick<Store, 'pat' | 'plans' | 'plan'>> | null | undefined, key: string): Pt;
+  clampAnchor(key: string, p: Pt): Pt | null;
   slots(L: Lineup, set?: Settings): Record<string, Id>;
   whistleKey(step: number, weServe: boolean, serveMode: ServeMode): string;
   defaultWhistle(step: number, weServe: boolean, serveMode: ServeMode, set: Settings, pat?: Store['pat']): Partial<Record<Starter, Pt>>;

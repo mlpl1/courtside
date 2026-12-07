@@ -1,11 +1,11 @@
-// Team sheet: names, libero, serve rule, sharing and loading a setup code, reset.
-import { Show, createMemo, createSignal } from 'solid-js';
+// Team sheet: names, libero, serve rule, game plans, sharing and loading a setup code, reset.
+import { For, Show, createMemo, createSignal } from 'solid-js';
 import VB from '../../core.js';
 import type { ServeMode } from '../../core.js';
-import { store, storageOk, mutate } from '../state.ts';
+import { store, storageOk } from '../state.ts';
+import { editSetup, today } from '../edit.ts';
 import { ui, setUi } from '../uiState.ts';
-import { changeScript, refreshScript } from '../engine.ts';
-import { t, code } from '../text.ts';
+import { t, code, planName, dayText } from '../text.ts';
 import { setName, resetAll, armed } from '../actions.ts';
 import { doImport } from '../hash.ts';
 import { SheetHead, Field, FIELD, FIELD_LABEL, Seg, Btn, Toggle, syncValue } from './bits.tsx';
@@ -22,7 +22,8 @@ const TAG: Record<string, string> = {
 };
 
 export default function Team() {
-  const shareCode = createMemo(() => VB.encodeSetup(store));
+  const open = () => VB.openPlan(store);
+  const shareCode = createMemo(() => VB.encodeSetup(store, today()));
   const [note, setNote] = createSignal<string | null>(null);
   let shareBox!: HTMLTextAreaElement;
   const copy = () => {
@@ -98,10 +99,9 @@ export default function Team() {
           label={t('team.libero')}
           on={store.set.libero}
           onClick={() => {
-            mutate(d => {
+            editSetup(d => {
               d.set.libero = !d.set.libero;
-            });
-            changeScript();
+            }, 'rally');
           }}
         />
       </div>
@@ -112,10 +112,9 @@ export default function Team() {
           label={z => t(`team.z${z}`)}
           on={z => store.set.liberoZone === z}
           pick={z => {
-            mutate(d => {
+            editSetup(d => {
               d.set.liberoZone = z;
-            });
-            refreshScript();
+            }, 'details');
           }}
         />
       </Field>
@@ -131,15 +130,76 @@ export default function Team() {
               value={mo}
               checked={store.set.serveMode === mo}
               onChange={() => {
-                mutate(d => {
+                editSetup(d => {
                   d.set.serveMode = mo;
-                });
-                changeScript();
+                }, 'rally');
               }}
             />
             <span>{t(`team.serve.${mo}`)}</span>
           </label>
         ))}
+      </div>
+      <h3>{t('team.plans.title')}</h3>
+      <Field label={t('team.plans.pick')}>
+        <select
+          id="planPick"
+          aria-label={t('team.plans.pick')}
+          onChange={e => {
+            const id = e.currentTarget.value;
+            editSetup(d => VB.choosePlan(d, id), 'details');
+          }}
+        >
+          <For each={store.plans}>
+            {p => (
+              <option value={p.id} selected={p.id === open().id}>
+                {planName(p)}
+              </option>
+            )}
+          </For>
+        </select>
+      </Field>
+      <Field label={t('team.plans.name')}>
+        <input
+          ref={e => syncValue(e, () => open().name)}
+          type="text"
+          id="planNameInput"
+          maxlength={VB.PLAN_NAME_MAX}
+          autocomplete="off"
+          spellcheck={false}
+          placeholder={t('team.plans.unnamed')}
+          aria-label={t('team.plans.name')}
+          onInput={e => {
+            const v = e.currentTarget.value,
+              id = open().id;
+            editSetup(d => VB.renamePlan(d, id, v), 'quiet', true);
+          }}
+        />
+      </Field>
+      <Show when={open().at > 0}>
+        <p class="muted" id="planChanged">
+          {t('team.plans.changed', { date: dayText(open().at) })}
+        </p>
+      </Show>
+      <div class="row">
+        <Btn
+          act="addPlan"
+          label={t('team.plans.add')}
+          onClick={() => {
+            const name = VB.nextPlanName(store, planName(open()));
+            editSetup(d => VB.addPlan(d, name, today()), 'details');
+          }}
+        />
+        <Btn
+          act="removePlan"
+          label={ui.armed === 'removePlan:' + open().id ? t('app.confirm') : t('team.plans.remove')}
+          look="danger"
+          disabled={store.plans.length < 2}
+          onClick={() => {
+            if (!armed('removePlan:' + open().id)) return;
+            const id = open().id;
+            editSetup(d => VB.removePlan(d, id), 'details');
+          }}
+        />
       </div>
       <h3>{t('team.share')}</h3>
       <p class="muted">{t('team.shareText')}</p>
@@ -225,10 +285,10 @@ export default function Team() {
       <div class="row">
         <Btn
           act="resetAll"
-          label={ui.armed === 'resetAll' ? t('app.confirm') : t('team.resetAll')}
+          label={ui.armed === 'resetAll:' + open().id ? t('app.confirm') : t('team.resetAll')}
           look="danger"
           onClick={() => {
-            if (armed('resetAll')) resetAll();
+            if (armed('resetAll:' + open().id)) resetAll();
           }}
         />
       </div>

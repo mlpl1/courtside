@@ -39,6 +39,11 @@ export const rally: Catalog['rally'] = {
       L: 'Attaccano dal loro posto 2, alla vostra sinistra. {FL} e {FM} a muro, {FR} si stacca dentro i 3 metri per il pallonetto. {BL} sul lungolinea, {BR} sulla diagonale, {BM} resta profondo.',
       C: 'Il loro centrale attacca un primo tempo. {FM} e {FL} a muro, {FR} si stacca da rete. {BL} e {BR} difendono ai lati, {BM} resta profondo.'
     },
+    blockOwn: {
+      R: 'Attaccano dal loro posto 4, alla vostra destra. Questo piano ha una difesa propria: guardate dove va ognuno.',
+      L: 'Attaccano dal loro posto 2, alla vostra sinistra. Questo piano ha una difesa propria: guardate dove va ognuno.',
+      C: 'Il loro centrale attacca un primo tempo. Questo piano ha una difesa propria: guardate dove va ognuno.'
+    },
     dig: '{digger} difende alta verso il centro del campo. {S} sta già andando in zona di alzata.',
     free: {
       ball: 'Free ball: non possono attaccare. La prima linea si stacca da rete fino ai 3 metri e {S} va in zona di alzata.',

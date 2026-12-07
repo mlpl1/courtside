@@ -10,13 +10,14 @@ export default function (VB) {
   /* ---------- the one object the page saves ---------- */
   VB.defaultStore = function () {
     return {
-      v: 1,
+      v: 2,
       lang: null, // 'en' | 'it'; null = follow the browser
       names: {}, // { S: 'Marta', ... }
       set: { serveMode: 'free', liberoZone: 5, libero: true, lines: true },
       wf: {}, // whistle formations: { '3r': { OH2: [x, y] } }
-      pat: {}, // spots after the whistle: { 'base.BL': [x, y] }
-      lanes: {}, // attack lanes: { '0r': { OH, MB, OPP, OHb } }
+      pat: {}, // team spots after the whistle: { 'base.BL': [x, y] } (defence spots live in the plans)
+      plans: [{ id: 'p1', name: '', at: 0, def: {}, lanes: {} }], // game plans: defence spots { 'defR.BL': [x, y] } and attack lanes { '0r': { OH, MB, OPP, OHb } }
+      plan: 'p1', // the open plan
       match: VB.newMatch({}),
       view: { scenario: 'start', side: 'R', setTo: 'OH', passer: null }
     };
@@ -65,9 +66,29 @@ export default function (VB) {
     return out;
   }
   function cleanPat(raw) {
-    const tmp = { pat: {} };
-    if (isObj(raw)) for (const key of Object.keys(VB.ANCHORS)) if (isPos(raw[key])) VB.setAnchor(tmp, key, raw[key]);
-    return tmp.pat;
+    const out = {};
+    if (isObj(raw))
+      for (const key of Object.keys(VB.ANCHORS))
+        if (isPos(raw[key])) {
+          const q = VB.clampAnchor(key, raw[key]);
+          if (q) out[key] = q;
+        }
+    return out;
+  }
+  const planKeys = (o, want) => Object.fromEntries(Object.entries(o).filter(([k]) => VB.isPlanKey(k) === want));
+  function cleanPlans(raw) {
+    const out = [];
+    for (const p of Array.isArray(raw) ? raw : []) {
+      if (!isObj(p) || typeof p.id !== 'string' || !/^p\d{1,4}$/.test(p.id) || out.some(q => q.id === p.id)) continue;
+      out.push({
+        id: p.id,
+        name: VB.cleanPlanName(p.name),
+        at: isInt(p.at, 0, 1e6) ? p.at : 0,
+        def: planKeys(cleanPat(p.def), true),
+        lanes: cleanLanes(p.lanes)
+      });
+    }
+    return out;
   }
   function cleanLanes(raw) {
     const out = {};
@@ -157,8 +178,19 @@ export default function (VB) {
     Object.assign(s.set, cleanSetup(raw.set));
     if (isObj(raw.set) && typeof raw.set.lines === 'boolean') s.set.lines = raw.set.lines;
     s.wf = cleanWf(raw.wf);
-    s.pat = cleanPat(raw.pat);
-    s.lanes = cleanLanes(raw.lanes);
+    const pat = cleanPat(raw.pat);
+    s.pat = planKeys(pat, false);
+    if (typeof raw.v === 'number' && raw.v >= 2 && Array.isArray(raw.plans)) {
+      const plans = cleanPlans(raw.plans);
+      if (plans.length) {
+        s.plans = plans;
+        s.plan = plans.some(p => p.id === raw.plan) ? raw.plan : plans[0].id;
+      }
+    } else {
+      // a board saved before plans: its defence spots and lanes become the one plan
+      s.plans[0].def = planKeys(pat, true);
+      s.plans[0].lanes = cleanLanes(raw.lanes);
+    }
     s.match = cleanMatch(raw.match);
     if (isObj(raw.view)) {
       const v = raw.view;
@@ -170,9 +202,9 @@ export default function (VB) {
     return s;
   };
 
-  /* ---------- setup code: names, settings, formations, spots and lanes as letters and digits ---------- */
+  /* ---------- setup code: names, settings, formations, spots and every game plan as letters and digits ---------- */
   const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-  // Custom spots travel in a code as their index in this list, so its order is part of the version 1 format: append new
+  // Custom spots travel in a code as their index in this list, so its order is part of the code format: append new
   // anchors at the end, never reorder or rename (a test checks every anchor is listed). It does not follow VB.ANCHORS.
   const ANCHOR_KEYS = Object.freeze([
     'target',
@@ -259,21 +291,40 @@ export default function (VB) {
     return [b, a];
   }
 
-  VB.encodeSetup = function (store) {
+  const spotsOf = spots => {
+    const out = {};
+    for (const key of Object.keys(spots)) {
+      const i = ANCHOR_KEYS.indexOf(key);
+      if (i >= 0) out[i] = cm(spots[key]);
+    }
+    return out;
+  };
+  const spotsFrom = raw => {
+    const out = {};
+    if (isObj(raw)) for (const i of Object.keys(raw)) if (ANCHOR_KEYS[i] && isPos(raw[i])) out[ANCHOR_KEYS[i]] = m(raw[i]);
+    return out;
+  };
+  const lanesOf = lanes => Object.fromEntries(Object.entries(lanes).map(([key, v]) => [key, ROLES.map(r => LANE_CH[v[r]]).join('')]));
+  const lanesFrom = raw => {
+    const out = {};
+    if (isObj(raw))
+      for (const key of Object.keys(raw)) {
+        const v = String(raw[key]);
+        out[key] = Object.fromEntries(ROLES.map((r, i) => [r, CH_LANE[v[i]]]));
+      }
+    return out;
+  };
+  const part = o => (Object.keys(o).length ? o : 0);
+
+  // open: the index of the plan the code says is open; sameSetup passes 0 so that which plan is open does not count
+  function encode(store, day, open) {
     const names = VB.IDS.map(id => store.names[id] || '');
     while (names.length && !names[names.length - 1]) names.pop();
-    const wf = {},
-      pat = {},
-      lanes = {};
+    const wf = {};
     for (const key of Object.keys(store.wf)) wf[key] = VB.STARTERS.map(id => (store.wf[key][id] ? cm(store.wf[key][id]) : 0));
-    for (const key of Object.keys(store.pat)) {
-      const i = ANCHOR_KEYS.indexOf(key);
-      if (i >= 0) pat[i] = cm(store.pat[key]);
-    }
-    for (const key of Object.keys(store.lanes)) lanes[key] = ROLES.map(r => LANE_CH[store.lanes[key][r]]).join('');
     const flags = SERVE_MODES.indexOf(store.set.serveMode) * 4 + (store.set.liberoZone === 6 ? 2 : 0) + (store.set.libero ? 1 : 0);
-    const part = o => (Object.keys(o).length ? o : 0);
-    const bytes = utf8(JSON.stringify([names.length ? names : 0, flags, part(wf), part(pat), part(lanes)]));
+    const plans = store.plans.map(p => [p.name, p.at, part(spotsOf(p.def)), part(lanesOf(p.lanes))]);
+    const bytes = utf8(JSON.stringify([names.length ? names : 0, flags, part(wf), part(spotsOf(store.pat)), plans, open, day]));
     let n = BigInt(
       '0x01' +
         bytes
@@ -286,15 +337,17 @@ export default function (VB) {
       out = B62[Number(n % 62n)] + out;
       n /= 62n;
     }
-    return 'vrb1' + out;
-  };
+    return 'vrb2' + out;
+  }
+  VB.encodeSetup = (store, day = 0) => encode(store, day, Math.max(0, store.plans.indexOf(VB.openPlan(store))));
 
   // Returns { ok: true, setup } or { ok: false, error: 'format' | 'version' | 'damaged' }.
   VB.decodeSetup = function (text) {
     if (typeof text !== 'string') return { ok: false, error: 'format' };
     const found = text.replace(/\s+/g, '').match(/vrb(\d)([0-9A-Za-z]*)$/);
     if (!found) return { ok: false, error: 'format' };
-    if (found[1] !== '1') return { ok: false, error: 'version' };
+    if (found[1] !== '1' && found[1] !== '2') return { ok: false, error: 'version' };
+    const v2 = found[1] === '2';
     /** @type {Decoded} */
     const bad = { ok: false, error: 'damaged' };
     let n = 0n;
@@ -312,11 +365,10 @@ export default function (VB) {
     } catch {
       return bad;
     }
-    if (!Array.isArray(p) || p.length !== 5 || !isInt(p[1], 0, 11)) return bad;
+    // version 2 may grow at the end (step 2 appends a field): elements past the share day are ignored
+    if (!Array.isArray(p) || p.length < (v2 ? 7 : 5) || (!v2 && p.length !== 5) || !isInt(p[1], 0, 11)) return bad;
     const names = {},
-      wf = {},
-      pat = {},
-      lanes = {};
+      wf = {};
     if (Array.isArray(p[0]))
       p[0].forEach((v, i) => {
         if (VB.IDS[i]) names[VB.IDS[i]] = v;
@@ -329,24 +381,31 @@ export default function (VB) {
             if (isPos(q) && VB.STARTERS[i]) wf[key][VB.STARTERS[i]] = m(q);
           });
       }
-    if (isObj(p[3])) for (const i of Object.keys(p[3])) if (ANCHOR_KEYS[i] && isPos(p[3][i])) pat[ANCHOR_KEYS[i]] = m(p[3][i]);
-    if (isObj(p[4]))
-      for (const key of Object.keys(p[4])) {
-        const v = String(p[4][key]),
-          o = {};
-        ROLES.forEach((r, i) => {
-          o[r] = CH_LANE[v[i]];
-        });
-        lanes[key] = o;
-      }
+    const pat = cleanPat(spotsFrom(p[3]));
+    let plans, open, day;
+    if (v2) {
+      const rawPlans = Array.isArray(p[4]) ? p[4] : [];
+      plans = cleanPlans(
+        rawPlans.map((q, i) => (Array.isArray(q) ? { id: 'p' + (i + 1), name: q[0], at: q[1], def: spotsFrom(q[2]), lanes: lanesFrom(q[3]) } : null))
+      );
+      open = 'p' + (isInt(p[5], 0, 1e4) ? p[5] + 1 : 1);
+      day = isInt(p[6], 0, 1e6) ? p[6] : 0;
+    } else {
+      plans = cleanPlans([{ id: 'p1', name: '', at: 0, def: planKeys(pat, true), lanes: lanesFrom(p[4]) }]);
+      open = 'p1';
+      day = 0;
+    }
+    if (!plans.length) plans = VB.defaultStore().plans;
     return {
       ok: true,
       setup: {
         names: cleanNames(names),
         set: cleanSetup({ serveMode: SERVE_MODES[p[1] >> 2], liberoZone: p[1] & 2 ? 6 : 5, libero: !!(p[1] & 1) }),
         wf: cleanWf(wf),
-        pat: cleanPat(pat),
-        lanes: cleanLanes(lanes)
+        pat: planKeys(pat, false),
+        plans,
+        plan: plans.some(q => q.id === open) ? open : plans[0].id,
+        day
       }
     };
   };
@@ -356,14 +415,20 @@ export default function (VB) {
     Object.assign(store.set, setup.set);
     store.wf = setup.wf;
     store.pat = setup.pat;
-    store.lanes = setup.lanes;
+    store.plans = setup.plans;
+    store.plan = setup.plan;
   };
   VB.setupSummary = setup => ({
     names: Object.keys(setup.names).length,
     formations: Object.keys(setup.wf).length,
-    spots: Object.keys(setup.pat).length,
-    lanes: Object.keys(setup.lanes).length
+    spots: Object.keys(setup.pat).length + setup.plans.reduce((n, p) => n + Object.keys(p.def).length, 0),
+    plans: setup.plans.length
   });
+  VB.sameSetup = function (store, setup) {
+    const probe = VB.defaultStore();
+    VB.applySetup(probe, setup);
+    return encode(probe, 0, 0) === encode(store, 0, 0);
+  };
 
   /* ---------- quiz: "where do you stand in S4 on receive?" ---------- */
   VB.QUIZ_RADIUS = 1.0;

@@ -13,8 +13,17 @@ export const team = {
     order: 'Free: start in rotation order, then switch',
     old: 'Pre-2025 rule: rotation order is checked'
   },
+  plans: {
+    title: 'Game plans',
+    pick: 'Open plan',
+    name: 'Plan name',
+    unnamed: 'My plan',
+    add: 'New plan (a copy)',
+    remove: 'Delete this plan',
+    changed: 'Changed {date}'
+  },
   share: 'Share this setup',
-  shareText: 'This code carries the names, settings, formations, spots and lanes. Paste it in the team chat.',
+  shareText: 'This code carries the names, settings, formations, spots and every game plan. Paste it in the team chat.',
   copy: 'Copy the code',
   copied: 'Copied',
   copyFail: 'Select the code and copy it by hand.',
@@ -23,10 +32,10 @@ export const team = {
   load: 'Load a setup',
   paste: 'Paste a code or a link',
   loadBtn: 'Read the code',
-  preview: '{names} names, {formations} formations, {spots} spots, {lanes} lane sets. Loading it replaces your setup.',
+  preview: '{names} names, {formations} formations, {spots} spots, {plans} game plans. Loading it replaces your setup.',
   replace: 'Replace my setup',
   loaded: 'Setup loaded.',
-  resetAll: 'Reset names, formations and settings',
+  resetAll: 'Reset names, formations, settings and this plan',
   error: {
     format: 'That is not a setup code.',
     version: 'This code comes from a newer board. Open that board to use it.',

@@ -9,6 +9,25 @@ const BOTH = [true, false];
 
 /* ---------- Task 1: rotation, lineup, house rule ---------- */
 
+test('own defence, own spots and own lanes are read from the open plan', () => {
+  const s = VB.defaultStore();
+  const L = VB.lineup(2, false, s.set);
+  assert.equal(VB.hasOwnSpots(s), false);
+  VB.setAnchor(s, 'defL.FM', [1.7, 0.5]);
+  assert.equal(VB.hasOwnDefence(s, 'L'), true);
+  assert.equal(VB.hasOwnDefence(s, 'R'), false);
+  assert.equal(VB.hasOwnSpots(s), true);
+  VB.setLane(s, L, 't', 'OHb', 'BC');
+  assert.equal(VB.hasOwnLanes(s, L, 't'), true);
+  VB.addPlan(s, 'B', 1);
+  VB.resetAnchors(s);
+  VB.resetLanes(s, L, 't');
+  assert.equal(VB.hasOwnDefence(s, 'L'), false);
+  VB.choosePlan(s, 'p1');
+  assert.equal(VB.hasOwnDefence(s, 'L'), true, 'the reset in plan B left plan A alone');
+  assert.equal(VB.hasOwnLanes(s, L, 't'), true);
+});
+
 test('step 0 is the starting order', () => {
   assert.deepEqual(VB.zonesAt(0), { S: 1, OH1: 2, MB1: 3, OPP: 4, OH2: 5, MB2: 6 });
 });
@@ -669,7 +688,7 @@ test('sanitising keeps valid saved data and repairs the rest', () => {
   assert.deepEqual(s.set, { serveMode: 'order', liberoZone: 6, libero: false, lines: false }); // an old saved target is dropped
   assert.deepEqual(s.wf, { '3r': { OH2: [4.2, 5.2], OPP: [8.77, 8.85] }, '0sO': { S: [4.0, 9.17] } });
   assert.deepEqual(s.pat, { 'base.BL': [2, 7.2], 'hit.BR': [7.5, 3.2] });
-  assert.deepEqual(s.lanes, { '0r': { OH: 'L', MB: 'C', OPP: 'R', OHb: '-' } });
+  assert.deepEqual(VB.openPlan(s).lanes, { '0r': { OH: 'L', MB: 'C', OPP: 'R', OHb: '-' } });
   assert.equal(s.match.step, 4);
   assert.equal(s.match.us, 7);
   assert.equal(s.match.log.length, 1);
@@ -713,6 +732,14 @@ function randomSetup(rnd) {
     const L = VB.lineup(Math.floor(rnd() * 6), false, store.set);
     VB.setLane(store, L, rnd() < 0.5 ? 'r' : 't', ['OH', 'MB', 'OPP', 'OHb'][Math.floor(rnd() * 4)], ['L', 'C', 'R', 'BC', 'BR', '-'][Math.floor(rnd() * 6)]);
   }
+  const defKeys = keys.filter(k => VB.isPlanKey(k));
+  for (let extra = Math.floor(rnd() * 4); extra > 0; extra--) {
+    VB.addPlan(store, ['', 'B', 'Tip coverage', '李 ✓'][Math.floor(rnd() * 4)], Math.floor(rnd() * 20000));
+    for (let i = 0; i < 3; i++) VB.setAnchor(store, defKeys[Math.floor(rnd() * defKeys.length)], [rnd() * 9, rnd() * 9]);
+    const L = VB.lineup(Math.floor(rnd() * 6), false, store.set);
+    VB.setLane(store, L, rnd() < 0.5 ? 'r' : 't', 'MB', ['L', 'C', 'R', 'BC', 'BR', '-'][Math.floor(rnd() * 6)]);
+  }
+  VB.choosePlan(store, store.plans[Math.floor(rnd() * store.plans.length)].id);
   return store;
 }
 const setupOf = s => ({
@@ -720,18 +747,79 @@ const setupOf = s => ({
   set: { serveMode: s.set.serveMode, liberoZone: s.set.liberoZone, libero: s.set.libero },
   wf: s.wf,
   pat: s.pat,
-  lanes: s.lanes
+  plans: s.plans,
+  plan: s.plan
 });
 
-test('a setup code is letters and digits only and round-trips names, settings, formations, spots and lanes', () => {
+// the framing of a setup code, copied from encodeSetup so the tests can build and open payloads of their own
+const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+function fletcher(bytes) {
+  let a = 0,
+    b = 0;
+  for (const x of bytes) {
+    a = (a + x) % 255;
+    b = (b + a) % 255;
+  }
+  return [b, a];
+}
+function frame(payload, prefix = 'vrb2') {
+  const bytes = Array.from(new TextEncoder().encode(JSON.stringify(payload)));
+  let n = BigInt(
+      '0x01' +
+        bytes
+          .concat(fletcher(bytes))
+          .map(x => x.toString(16).padStart(2, '0'))
+          .join('')
+    ),
+    out = '';
+  while (n > 0n) {
+    out = B62[Number(n % 62n)] + out;
+    n /= 62n;
+  }
+  return prefix + out;
+}
+function unframe(code) {
+  let n = 0n;
+  for (const ch of code.slice(4)) n = n * 62n + BigInt(B62.indexOf(ch));
+  let hex = n.toString(16);
+  if (hex.length % 2) hex = '0' + hex;
+  const all = hex.match(/../g).map(h => parseInt(h, 16));
+  return new TextDecoder().decode(Uint8Array.from(all.slice(1, -2)));
+}
+// the worst realistic case: every defence spot and every lane set changed in 3 plans, the 12 formations and every team spot moved
+function fullStore() {
+  const store = VB.defaultStore(),
+    rnd = rng(21);
+  const point = () => [1 + rnd() * 7, 1 + rnd() * 7];
+  for (let step = 0; step < 6; step++)
+    for (const weServe of [false, true]) {
+      const L = VB.lineup(step, weServe, store.set);
+      VB.setWhistle(store, L, L.court[0], [4.5 + rnd(), 3 + rnd()]);
+    }
+  for (const id of VB.STARTERS) for (const key of Object.keys(store.wf)) store.wf[key][id] = store.wf[key][id] || point();
+  const keys = Object.keys(VB.ANCHORS);
+  for (const k of keys) if (!VB.isPlanKey(k)) VB.setAnchor(store, k, point());
+  for (let i = 0; i < 3; i++) {
+    if (i) VB.addPlan(store, 'Plan ' + i, 20500);
+    for (const k of keys) if (VB.isPlanKey(k)) VB.setAnchor(store, k, point());
+    for (let step = 0; step < 6; step++) {
+      const L = VB.lineup(step, false, store.set);
+      for (const ctx of ['r', 't'])
+        for (const r of ['OH', 'MB', 'OPP', 'OHb']) VB.setLane(store, L, ctx, r, ['L', 'C', 'R', 'BC', 'BR', '-'][Math.floor(rnd() * 6)]);
+    }
+  }
+  return store;
+}
+
+test('a setup code round-trips the team and several plans, and the open one', () => {
   const rnd = rng(7);
   for (let i = 0; i < 60; i++) {
     const store = randomSetup(rnd);
-    const code = VB.encodeSetup(store);
-    assert.match(code, /^vrb1[0-9A-Za-z]+$/);
+    const code = VB.encodeSetup(store, 20500);
+    assert.match(code, /^vrb2[0-9A-Za-z]+$/);
     const res = VB.decodeSetup(code);
     assert.equal(res.ok, true, res.error);
-    assert.deepEqual(res.setup, setupOf(store));
+    assert.deepEqual(res.setup, { ...setupOf(store), day: 20500 });
     const target = VB.defaultStore();
     target.match.us = 5;
     target.lang = 'it';
@@ -743,28 +831,63 @@ test('a setup code is letters and digits only and round-trips names, settings, f
     assert.equal(target.set.lines, false);
   }
 });
+test('a version 1 code made by an earlier build still decodes, as one plan', () => {
+  const s = V1.setup,
+    def = Object.fromEntries(Object.entries(s.pat).filter(([k]) => VB.isPlanKey(k))),
+    pat = Object.fromEntries(Object.entries(s.pat).filter(([k]) => !VB.isPlanKey(k)));
+  assert.deepEqual(VB.decodeSetup(V1.code), {
+    ok: true,
+    setup: { names: s.names, set: s.set, wf: s.wf, pat, plans: [{ id: 'p1', name: '', at: 0, def, lanes: s.lanes }], plan: 'p1', day: 0 }
+  });
+});
+test('a version 1 code with a defence spot loads it into the plan, not the team spots', () => {
+  const at = k => VB.SETUP_ANCHORS.indexOf(k);
+  const code = frame([0, 1, 0, { [at('base.BL')]: [100, 200], [at('defR.BL')]: [300, 400] }, { '0r': 'LCRB' }], 'vrb1');
+  const res = VB.decodeSetup(code);
+  assert.equal(res.ok, true, res.error);
+  assert.deepEqual(res.setup.pat, { 'base.BL': [1, 2] });
+  assert.deepEqual(res.setup.plans, [{ id: 'p1', name: '', at: 0, def: { 'defR.BL': [3, 4] }, lanes: { '0r': { OH: 'L', MB: 'C', OPP: 'R', OHb: 'BR' } } }]);
+  assert.equal(res.setup.plan, 'p1');
+});
+test('neither the share day nor the open plan makes the same setup look different', () => {
+  const store = randomSetup(rng(5));
+  VB.addPlan(store, 'B', 1);
+  const setup = VB.decodeSetup(VB.encodeSetup(store, 20500)).setup;
+  assert.equal(VB.sameSetup(store, setup), true);
+  VB.choosePlan(store, 'p1');
+  assert.equal(VB.sameSetup(store, setup), true, 'the teammate switched plans since');
+  VB.setAnchor(store, 'defR.BL', [1, 9]);
+  assert.equal(VB.sameSetup(store, setup), false);
+});
+test('a version 2 code with fields from a later step still decodes', () => {
+  const store = randomSetup(rng(9));
+  const payload = JSON.parse(unframe(VB.encodeSetup(store, 3)));
+  assert.deepEqual(VB.decodeSetup(frame([...payload, 1, 'later'])), VB.decodeSetup(VB.encodeSetup(store, 3)));
+});
+test('three full plans still make a link a chat app takes', () => {
+  const code = VB.encodeSetup(fullStore(), 20500);
+  console.log('three full plans:', code.length, 'characters');
+  assert.ok(code.length < 8000, String(code.length));
+});
 
 test('an untouched board gives a short code', () => {
   const code = VB.encodeSetup(VB.defaultStore());
-  assert.ok(code.length < 40, String(code.length));
-  assert.deepEqual(VB.decodeSetup(code).setup, setupOf(VB.defaultStore()));
+  assert.ok(code.length < 60, String(code.length));
+  assert.deepEqual(VB.decodeSetup(code).setup, { ...setupOf(VB.defaultStore()), day: 0 });
 });
 
 test('a code survives being pasted with spaces, line breaks, or inside a link', () => {
   const store = randomSetup(rng(11));
   const code = VB.encodeSetup(store);
   const broken = code.slice(0, 20) + ' \n ' + code.slice(20, 50) + '\r\n\t' + code.slice(50);
-  assert.deepEqual(VB.decodeSetup(broken).setup, setupOf(store));
-  assert.deepEqual(VB.decodeSetup('  https://example.org/board#' + code + '  ').setup, setupOf(store));
-  assert.deepEqual(VB.decodeSetup('#' + code).setup, setupOf(store));
+  assert.deepEqual(VB.decodeSetup(broken).setup, { ...setupOf(store), day: 0 });
+  assert.deepEqual(VB.decodeSetup('  https://example.org/board#' + code + '  ').setup, { ...setupOf(store), day: 0 });
+  assert.deepEqual(VB.decodeSetup('#' + code).setup, { ...setupOf(store), day: 0 });
 });
 
 // A code made by an earlier build, frozen in test/fixtures/setup-v1.json: names, settings, formations, spots early,
 // middle and last in the anchor list, and lanes. If this fails, codes people have already shared no longer import.
 const V1 = JSON.parse(readFileSync(new URL('./fixtures/setup-v1.json', import.meta.url), 'utf8'));
-test('a version 1 code made by an earlier build still decodes to the same setup', () => {
-  assert.deepEqual(VB.decodeSetup(V1.code), { ok: true, setup: V1.setup });
-});
 test('every spot is in the anchor list of the setup code, which only grows at the end', () => {
   const listed = new Set(VB.SETUP_ANCHORS);
   assert.deepEqual(
@@ -788,7 +911,7 @@ test('damaged, truncated or foreign codes are refused and say why', () => {
   assert.deepEqual(VB.decodeSetup(''), { ok: false, error: 'format' });
   assert.deepEqual(VB.decodeSetup('hello world'), { ok: false, error: 'format' });
   assert.deepEqual(VB.decodeSetup(null), { ok: false, error: 'format' });
-  assert.deepEqual(VB.decodeSetup('vrb2' + code.slice(4)), { ok: false, error: 'version' });
+  assert.deepEqual(VB.decodeSetup('vrb3' + code.slice(4)), { ok: false, error: 'version' });
   assert.deepEqual(VB.decodeSetup(code.slice(0, code.length - 7)), { ok: false, error: 'damaged' });
   assert.deepEqual(VB.decodeSetup('vrb1'), { ok: false, error: 'damaged' });
   let refused = 0;
@@ -845,4 +968,132 @@ test('quiz on our serve under the 2025-28 rule: only the distance counts', () =>
   assert.deepEqual([r.ok, r.legal, r.state, r.dist], [true, true, null, 0]);
   r = VB.quizCheck(store, q, [7.8, 0.9]);
   assert.deepEqual([r.ok, r.legal, r.state], [false, true, null]);
+});
+
+/* ---------- game plans ---------- */
+test('a board saved before plans upgrades to one plan and every spot and lane reads the same', () => {
+  const raw = {
+    v: 1,
+    names: { S: 'Marta' },
+    pat: { 'base.BL': [2, 7.2], 'defR.BL': [2.6, 7.0], 'defC.FM': [4.1, 0.5] },
+    lanes: { '0t': { OH: 'C', MB: 'L', OPP: 'R', OHb: '-' }, '3r': { OH: 'R', MB: 'C', OPP: '-', OHb: 'BR' } }
+  };
+  const s = VB.sanitizeStore(raw);
+  assert.equal(s.v, 2);
+  assert.equal(s.plans.length, 1);
+  assert.deepEqual(s.plans[0], { id: 'p1', name: '', at: 0, def: { 'defR.BL': [2.6, 7.0], 'defC.FM': [4.1, 0.5] }, lanes: raw.lanes });
+  assert.equal(s.plan, 'p1');
+  assert.deepEqual(s.pat, { 'base.BL': [2, 7.2] });
+  for (const key of Object.keys(VB.ANCHORS)) assert.deepEqual(VB.anchor(s, key), raw.pat[key] ?? VB.ANCHORS[key], key);
+  assert.deepEqual(VB.lanes(s, VB.lineup(3, false, s.set), 'r'), { OH: 'R', MB: 'C', OPP: '-', OHb: 'BR' });
+});
+test('sanitising repairs damaged plans', () => {
+  const s = VB.sanitizeStore({
+    v: 2,
+    pat: { 'defR.BL': [1, 1], 'base.BL': [2, 7.2] },
+    plan: 'p9',
+    plans: [
+      { id: 'p2', name: '  vs Team A  ', at: 20500, def: { 'defL.FM': [1.7, 0.5], 'base.FL': [1, 1] }, lanes: { zz: 1 } },
+      { id: 'p2', name: 'dup' },
+      { id: 'x', name: 'bad id' },
+      7,
+      { id: 'p3', name: '🏐'.repeat(40), at: -1 }
+    ]
+  });
+  assert.deepEqual(s.pat, { 'base.BL': [2, 7.2] }, 'defence keys never stay in the team spots of a v2 store');
+  assert.deepEqual(
+    s.plans.map(p => p.id),
+    ['p2', 'p3']
+  );
+  assert.deepEqual(s.plans[0], { id: 'p2', name: 'vs Team A', at: 20500, def: { 'defL.FM': [1.7, 0.5] }, lanes: {} });
+  assert.equal(s.plans[1].name, '🏐'.repeat(24));
+  assert.equal(s.plans[1].at, 0);
+  assert.equal(s.plan, 'p2', 'a plan pointing nowhere opens the first one');
+  assert.deepEqual(VB.sanitizeStore({ v: 2, plans: [] }).plans, VB.defaultStore().plans);
+});
+test('defence spots and lanes belong to the open plan; the other spots to the team', () => {
+  const s = VB.defaultStore();
+  VB.setAnchor(s, 'defR.BL', [2.6, 7.0]);
+  VB.setAnchor(s, 'base.BL', [2, 7.2]);
+  const L = VB.lineup(0, false, s.set);
+  VB.setLane(s, L, 'r', 'OHb', 'BC');
+  const b = VB.addPlan(s, 'vs Team A', 20500);
+  assert.equal(s.plan, b.id);
+  assert.deepEqual(VB.anchor(s, 'defR.BL'), [2.6, 7.0], 'a new plan starts as a copy');
+  VB.setAnchor(s, 'defR.BL', [5, 5]);
+  VB.setLane(s, L, 'r', 'OHb', '-');
+  VB.choosePlan(s, 'p1');
+  assert.deepEqual(VB.anchor(s, 'defR.BL'), [2.6, 7.0], 'the first plan keeps its own spot');
+  assert.equal(VB.lanes(s, L, 'r').OHb, 'BC');
+  assert.deepEqual(s.pat, { 'base.BL': [2, 7.2] });
+  VB.resetAnchors(s);
+  assert.deepEqual(s.pat, {});
+  assert.deepEqual(VB.openPlan(s).def, {});
+  assert.deepEqual(s.plans[1].def, { 'defR.BL': [5, 5] }, 'a reset touches the open plan only');
+});
+test('removePlan opens a neighbour and refuses the last plan', () => {
+  const s = VB.defaultStore();
+  VB.addPlan(s, 'B', 1);
+  VB.addPlan(s, 'C', 1);
+  VB.choosePlan(s, 'p2');
+  assert.equal(VB.removePlan(s, 'p2'), true);
+  assert.equal(s.plan, 'p3');
+  assert.equal(VB.removePlan(s, 'nope'), false);
+  VB.removePlan(s, 'p3');
+  assert.equal(VB.removePlan(s, 'p1'), false);
+  assert.equal(s.plans.length, 1);
+  assert.equal(VB.addPlan(s, 'D', 1).id, 'p2', 'ids reuse the smallest free number');
+});
+test('a new plan is named with the next free number, the base cut to fit and never the number', () => {
+  const s = VB.defaultStore();
+  assert.equal(VB.nextPlanName(s, 'My plan'), 'My plan 2');
+  VB.addPlan(s, 'My plan 2', 0);
+  assert.equal(VB.nextPlanName(s, 'My plan'), 'My plan 3');
+  assert.equal(VB.nextPlanName(s, 'My plan 2'), 'My plan 3');
+  const a = VB.defaultStore();
+  VB.addPlan(a, 'vs Team A', 0);
+  VB.addPlan(a, 'vs Team A 2', 0);
+  assert.equal(VB.nextPlanName(a, 'vs Team A 2'), 'vs Team A 3');
+  const long = 'x'.repeat(24),
+    name = VB.nextPlanName(VB.defaultStore(), long);
+  assert.equal(name, 'x'.repeat(22) + ' 2');
+  assert.ok(name.length <= VB.PLAN_NAME_MAX);
+  const t = VB.defaultStore();
+  VB.addPlan(t, name, 0);
+  assert.equal(VB.nextPlanName(t, name), 'x'.repeat(22) + ' 3');
+  assert.equal(VB.nextPlanName(VB.defaultStore(), '🏐'.repeat(24)), '🏐'.repeat(22) + ' 2');
+});
+test('a version 1 board with a stray plans array upgrades from the version 1 shape', () => {
+  const s = VB.sanitizeStore({ v: 1, plans: [{ id: 'p5', name: 'stray', def: {}, lanes: {} }], pat: { 'defR.BL': [2.6, 7], 'base.BL': [2, 7.2] } });
+  assert.deepEqual(s.plans, [{ id: 'p1', name: '', at: 0, def: { 'defR.BL': [2.6, 7] }, lanes: {} }]);
+  assert.deepEqual(s.pat, { 'base.BL': [2, 7.2] });
+  assert.equal(s.plan, 'p1');
+});
+test('a code made while the second plan is open carries it as the open plan', () => {
+  const store = VB.defaultStore();
+  VB.addPlan(store, 'B', 1);
+  VB.choosePlan(store, 'p1');
+  VB.choosePlan(store, 'p2');
+  assert.equal(VB.decodeSetup(VB.encodeSetup(store)).setup.plan, 'p2');
+});
+test('a damaged version 2 payload with a valid checksum still decodes to a setup the store keeps as it is', () => {
+  const at = k => VB.SETUP_ANCHORS.indexOf(k);
+  const plan = ['A', 5, {}, {}];
+  const payloads = {
+    'plans not an array': [0, 1, 0, {}, 'x', 0, 0],
+    'a junk plan entry': [0, 1, 0, {}, [7, plan], 1, 0],
+    'empty plans': [0, 1, 0, {}, [], 0, 0],
+    'open index out of range': [0, 1, 0, {}, [plan], 9, 0],
+    'a short lane string': [0, 1, 0, {}, [['A', 5, {}, { '0r': 'LC' }]], 0, 0],
+    'a defence key in the team spots': [0, 1, 0, { [at('defR.BL')]: [300, 400], [at('base.BL')]: [100, 200] }, [plan], 0, 0]
+  };
+  for (const [what, payload] of Object.entries(payloads)) {
+    const res = VB.decodeSetup(frame(payload));
+    assert.equal(res.ok, true, what);
+    const store = VB.defaultStore();
+    VB.applySetup(store, res.setup);
+    assert.ok(store.plans.length > 0 && store.plans.some(p => p.id === store.plan), what);
+    assert.deepEqual(VB.sanitizeStore(JSON.parse(JSON.stringify(store))), store, what);
+    assert.ok(!Object.keys(store.pat).some(VB.isPlanKey), what);
+  }
 });

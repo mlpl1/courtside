@@ -30,6 +30,7 @@
     "scenario: \"They attack\" has six moments starting from base defence",
     "scenario: block and defence against their zone 4",
     "edit after the whistle: a dragged defender is saved by role for every rotation",
+    "edit after the whistle: once the plan has its own defence, the text stops saying who does what",
     "edit after the whistle: the same spot shows in another rotation",
     "scenario: tapping \"They attack\" again moves their attack to the middle",
     "scenario: free ball has its own shape",
@@ -294,5 +295,12 @@
   ],
   "breakpoints": [
     "breakpoints: on either side of each layout edge, the CSS layout and the board agree"
+  ],
+  "plans": [
+    "plans: a board saved before plans opens as one plan, \"My plan\", with its moved defence spot",
+    "plans: a new plan starts as a copy; a defender moved in it stays put in the first plan",
+    "plans: the share link carries every plan into a fresh browser",
+    "plans: renaming shows on the board; delete needs a second tap and is off for the last plan",
+    "plans: a delete armed on one plan does not delete another plan picked before the second tap"
   ]
 }

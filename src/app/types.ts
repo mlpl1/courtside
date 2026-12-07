@@ -56,7 +56,7 @@ export interface CourtRefs {
   svg: SVGSVGElement;
   layers: Record<'region' | 'lines' | 'routes' | 'ghost' | 'pucks' | 'ball', SVGGElement>;
   nodes: Record<Id, PuckNodes>;
-  courtText: Record<'them' | 'zone' | 'bench', SVGTextElement>;
+  courtText: Record<'them' | 'plan' | 'zone' | 'bench', SVGTextElement>;
   ballG: SVGGElement;
   ballShadow: SVGEllipseElement;
 }

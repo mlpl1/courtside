@@ -224,6 +224,8 @@ export default async function () {
       Object.keys(after.names).length === 0 &&
       Object.keys(after.wf).length === 0 &&
       Object.keys(after.pat).length === 0 &&
+      Object.keys(after.plans.find(p => p.id === after.plan).def).length === 0 &&
+      Object.keys(after.plans.find(p => p.id === after.plan).lanes).length === 0 &&
       after.set.serveMode === 'free',
     { armed, names: after.names }
   );

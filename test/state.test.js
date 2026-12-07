@@ -18,7 +18,10 @@ test('loads a store saved by the legacy app', () => {
   loadStore();
   assert.deepEqual(snapshot(), VB.sanitizeStore(fixture));
   assert.ok(Object.keys(fixture.pat).length, 'the fixture has a spot moved after the whistle');
-  assert.deepEqual(snapshot().pat, fixture.pat, 'moved spots load unchanged');
+  const isDef = k => /^def[RCL]\./.test(k),
+    pick = (o, want) => Object.fromEntries(Object.entries(o).filter(([k]) => isDef(k) === want));
+  assert.deepEqual(snapshot().pat, pick(fixture.pat, false), 'moved team spots load unchanged');
+  assert.deepEqual(VB.openPlan(snapshot()).def, pick(fixture.pat, true), 'moved defence spots load into the open plan');
   assert.equal(store.names.S, 'Marta');
 });
 
@@ -29,7 +32,7 @@ test('mutate runs core functions unchanged and can be read at once', () => {
   const e = mutate(d => VB.rally(d.match, true, d.set));
   assert.equal(store.match.us, fixture.match.us + 1);
   assert.equal(e.us, store.match.us);
-  assert.equal(store.v, 1, 'the returned log entry did not replace the store');
+  assert.equal(store.v, 2, 'the returned log entry did not replace the store');
 });
 
 test('saveNow writes vrb3', () => {
@@ -83,12 +86,12 @@ test('an import copies the setup: the saved board and the UI state share no obje
       kept = JSON.stringify(shown);
     doImport(shown);
     assert.equal(VB.encodeSetup(store), code, path + ': the import loads the setup');
-    const counts = VB.setupSummary(store);
-    assert.ok(counts.names && counts.formations && counts.spots && counts.lanes, path + ': names, formations, spots and lanes all loaded');
+    const counts = VB.setupSummary(VB.decodeSetup(VB.encodeSetup(store)).setup);
+    assert.ok(counts.names && counts.formations && counts.spots && counts.plans, path + ': names, formations, spots and plans all loaded');
     // a change to the saved board does not reach the UI's copy...
     mutate(s => {
       s.names.S = 'Changed';
-      for (const k of ['wf', 'pat', 'lanes']) for (const key of Object.keys(s[k])) delete s[k][key];
+      for (const o of [s.wf, s.pat, ...s.plans.flatMap(p => [p.def, p.lanes])]) for (const key of Object.keys(o)) delete o[key];
     });
     assert.equal(JSON.stringify(shown), kept, path + ': the UI copy is untouched by changes to the saved board');
     // ...and, if the UI kept its copy after the import, a change to it would not reach the saved board
@@ -99,9 +102,26 @@ test('an import copies the setup: the saved board and the UI state share no obje
     setUi(u => {
       const p = u.pending;
       p.names.OH1 = 'Leak';
-      for (const k of ['wf', 'pat', 'lanes']) p[k].leak = 1;
+      for (const k of ['wf', 'pat']) p[k].leak = 1;
+      p.plans[0].def.leak = 1;
+      p.plans[0].lanes.leak = 1;
       u.pending = null;
     });
     assert.equal(JSON.stringify(snapshot()), saved, path + ': the saved board is untouched by changes to the UI copy');
   }
+});
+
+test('editSetup stamps the open plan only for plan edits and saves', async () => {
+  globalThis.requestAnimationFrame ??= () => 0;
+  const { editSetup, today } = await import('../src/app/edit.ts');
+  globalThis.localStorage = memory();
+  loadStore();
+  editSetup(d => {
+    d.names.S = 'Marta';
+  }, 'quiet');
+  assert.equal(VB.openPlan(snapshot()).at, 0, 'a team edit leaves the plan date alone');
+  editSetup(d => VB.setLane(d, VB.lineup(0, false, d.set), 'r', 'OHb', 'BC'), 'details', true);
+  assert.equal(VB.openPlan(snapshot()).at, today());
+  saveNow();
+  assert.equal(JSON.parse(localStorage.getItem('vrb3')).names.S, 'Marta');
 });

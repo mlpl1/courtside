@@ -1,7 +1,8 @@
 // Dragging pucks. One handler on the court picks the nearest puck, so the touch target is larger than the disc.
 import VB from '../../core.js';
 import type { Id, Pt } from '../../core.js';
-import { mutate, save } from '../state.ts';
+import { mutate } from '../state.ts';
+import { editSetup } from '../edit.ts';
 import { ui, setUi } from '../uiState.ts';
 import { tl, court, cur, drawn, rebuild, kick, setPlaying, showHint, stageNow, liftNow } from '../engine.ts';
 import { t, nameOf, rotName, phaseName } from '../text.ts';
@@ -150,7 +151,7 @@ export function wireDrag(svg: SVGSVGElement): () => void {
         }
       }
     } else if (d.moved) {
-      save();
+      editSetup(() => {}, 'quiet', VB.isPlanKey(d.key));
       showHint(d.key === 'w' ? t('verdict.hint.savedW', { rot: rotName(cur.L.step), phase: phaseName(cur.L.weServe) }) : t('verdict.hint.savedP'), 2200);
     }
     kick();
