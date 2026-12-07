@@ -314,6 +314,8 @@
     "player view: the Team sheet offers plans, who you are and leaving, and no editing",
     "player view: a newer link keeps who you are and the open plan",
     "player view: leaving it, after a second tap, lets spots be moved again",
-    "team link: an older link says so in the banner, and still loads"
+    "team link: an older link says so in the banner, and still loads",
+    "team link: a board that already holds the same plans gets the banner, and loading it turns on player view",
+    "team link: a link older than a plan changed on this board says so in the banner"
   ]
 }

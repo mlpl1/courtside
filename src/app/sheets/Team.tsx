@@ -127,13 +127,12 @@ export default function Team() {
     <>
       <SheetHead title={t('team.players')} />
       <Show when={store.player}>
-        <p class="note" id="playerNote">
-          {t('team.player.mode')}
+        <div class="note" id="playerNote">
+          <p>{t('team.player.mode')}</p>
           <Show when={store.from > 0}>
-            <br />
-            {t('team.player.from', { date: dayText(store.from) })}
+            <p>{t('team.player.from', { date: dayText(store.from) })}</p>
           </Show>
-        </p>
+        </div>
       </Show>
       <Show when={!store.player}>
         <div class="mt-2.5 grid grid-cols-2 gap-2">

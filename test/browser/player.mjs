@@ -198,6 +198,7 @@ const teamSheet = page =>
     me: document.getElementById('meWho')?.value ?? null,
     leave: document.querySelector('[data-act="leavePlayer"]')?.textContent ?? null,
     note: document.getElementById('playerNote')?.textContent ?? null,
+    noteParts: [...document.querySelectorAll('#playerNote p')].map(p => p.textContent),
     names: document.querySelectorAll('input[data-name]').length,
     planName: !!document.getElementById('planNameInput'),
     addPlan: !!document.querySelector('[data-act="addPlan"]'),
@@ -262,6 +263,7 @@ async function teamLink() {
       sheet.leave === T('team.player.leave') &&
       !!sheet.note?.includes(T('team.player.mode')) &&
       sheet.note.includes(from) &&
+      sheet.noteParts.join('|') === T('team.player.mode') + '|' + from &&
       sheet.load &&
       sheet.names === 0 &&
       !sheet.planName &&
@@ -353,4 +355,32 @@ async function teamLink() {
     told === wantOld && st.from === D && st.plans.length === 2 && st.player === true && c.errors.length === 0,
     { told, wantOld, from: st.from, plans: st.plans.length, errors: c.errors }
   );
+
+  /* ----- a board holding the same plans, not in player view, still gets the banner ----- */
+  const both = [plan('a', 'vs Team A'), plan('b', 'Final')];
+  const editor = { ...player, player: false, plans: [plan('p1', 'vs Team A'), plan('p2', 'Final')] };
+  const e = await open({ w: 360, h: 640, dpr: 3, mobile: true, store: editor }, linkFor(both, 'a', D));
+  const offeredSame = await bannerOf(e.page);
+  const wantSame = T('team.fromLink.plans', { plans: await listIn(e.page, ['vs Team A', 'Final']), date: await dayIn(e.page, D) });
+  await tapIf(e.page, '#bannerLoad');
+  st = await saved(e.page);
+  check(
+    'team link: a board that already holds the same plans gets the banner, and loading it turns on player view',
+    offeredSame === wantSame && st?.player === true && st.from === D && st.plans.length === 2 && e.errors.length === 0,
+    { offeredSame, wantSame, player: st?.player, from: st?.from, errors: e.errors }
+  );
+
+  /* ----- a link older than a plan changed on this board says so ----- */
+  const edited = { ...player, player: false, plans: [{ ...plan('p1', 'vs Team A'), at: D + 1 }] };
+  const f = await open({ w: 360, h: 640, dpr: 3, mobile: true, store: edited }, linkFor(both, 'a', D));
+  const toldEdited = await bannerOf(f.page);
+  const wantEdited =
+    T('team.fromLink.plans', { plans: await listIn(f.page, ['vs Team A', 'Final']), date: await dayIn(f.page, D) }) +
+    ' ' +
+    T('team.fromLink.older', { date: await dayIn(f.page, D + 1) });
+  check('team link: a link older than a plan changed on this board says so in the banner', toldEdited === wantEdited && f.errors.length === 0, {
+    toldEdited,
+    wantEdited,
+    errors: f.errors
+  });
 }

@@ -425,7 +425,7 @@ export default function (VB) {
     const keep = VB.openPlan(store).name; // an unnamed plan has no name to follow
     store.plans = setup.plans;
     store.plan = ((keep && setup.plans.find(p => p.name === keep)) || setup.plans.find(p => p.id === setup.plan) || setup.plans[0]).id;
-    store.player = setup.player;
+    if (setup.player) store.player = true; // sticky: only "Leave player view" turns it off
     store.from = setup.day;
   };
   VB.setupSummary = setup => ({

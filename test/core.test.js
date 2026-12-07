@@ -911,6 +911,17 @@ test('applying a setup keeps me and the open plan by name, and records the share
   assert.equal(VB.openPlan(mine).name, 'vs Team A');
   assert.equal(mine.from, 20501);
 });
+test('player view is sticky: a team link turns it on, an owner code does not turn it off', () => {
+  const owner = randomSetup(rng(22));
+  const mine = VB.defaultStore();
+  VB.applySetup(mine, VB.decodeSetup(VB.encodeSetup(owner, 20500, true)).setup);
+  assert.equal(mine.player, true);
+  VB.applySetup(mine, VB.decodeSetup(VB.encodeSetup(owner, 20501)).setup);
+  assert.equal(mine.player, true); // only "Leave player view" turns it off
+  const editor = VB.defaultStore();
+  VB.applySetup(editor, VB.decodeSetup(VB.encodeSetup(owner, 20500)).setup);
+  assert.equal(editor.player, false);
+});
 test('a store saved by step 1 loads with player view off and nobody highlighted', () => {
   const s = VB.sanitizeStore({ v: 2, plans: [{ id: 'p1', name: '', at: 0, def: {}, lanes: {} }], plan: 'p1' });
   assert.equal(s.player, false);

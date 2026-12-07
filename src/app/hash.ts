@@ -23,7 +23,8 @@ export function checkHash(): void {
     toast(t(`team.error.${res.error}`), 4500);
     return;
   }
-  if (VB.sameSetup(store, res.setup)) return; // this setup is already loaded
+  // this setup is already loaded (a team link counts as loaded only on a board already in player view)
+  if (VB.sameSetup(store, res.setup) && (!res.setup.player || store.player)) return;
   setUi(u => {
     u.pending = res.setup;
   });

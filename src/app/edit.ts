@@ -3,13 +3,13 @@
 import VB from '../core.js';
 import type { Store } from '../core.js';
 import { store, mutate, save } from './state.ts';
-import { ui } from './uiState.ts';
+import { frozen } from './uiState.ts';
 import { changeScript, refreshScript, kick } from './engine.ts';
 
 export const today = (): number => Math.floor(Date.now() / 86400000);
 
 // The setup can be changed unless the quiz is on or the board is in player view (a shared link's plans, view only).
-export const canEdit = (): boolean => !ui.quiz.on && !store.player;
+export const canEdit = (): boolean => !frozen() && !store.player;
 
 // 'rally': a different rally on screen. 'details': the same rally, new details. 'quiet': nothing on the court changes.
 export function editSetup(fn: (d: Store) => void, how: 'rally' | 'details' | 'quiet', plan?: boolean): void {
