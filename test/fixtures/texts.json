@@ -221,7 +221,15 @@
   "quiz.pos": "<name>: <net> m from the net, <left> m from the left sideline.",
   "rally.explain.blockOwn.R": "They attack from their zone 4, on your right. This plan has its own defence: watch where everyone goes.",
   "rally.explain.blockOwn.L": "They attack from their zone 2, on your left. This plan has its own defence: watch where everyone goes.",
-  "rally.explain.blockOwn.C": "Their middle hits a quick. This plan has its own defence: watch where everyone goes."
+  "rally.explain.blockOwn.C": "Their middle hits a quick. This plan has its own defence: watch where everyone goes.",
+  "team.plans.title": "Game plans",
+  "team.plans.pick": "Open plan",
+  "team.plans.name": "Plan name",
+  "team.plans.unnamed": "My plan",
+  "team.plans.copyName": "Copy of <name>",
+  "team.plans.add": "New plan (a copy)",
+  "team.plans.remove": "Delete this plan",
+  "team.plans.changed": "Changed <date>"
  },
  "it": {
   "app.title": "Lavagna rotazioni",
@@ -445,6 +453,14 @@
   "quiz.pos": "<name>: <net> m dalla rete, <left> m dalla linea laterale sinistra.",
   "rally.explain.blockOwn.R": "Attaccano dal loro posto 4, alla vostra destra. Questo piano ha una difesa propria: guardate dove va ognuno.",
   "rally.explain.blockOwn.L": "Attaccano dal loro posto 2, alla vostra sinistra. Questo piano ha una difesa propria: guardate dove va ognuno.",
-  "rally.explain.blockOwn.C": "Il loro centrale attacca un primo tempo. Questo piano ha una difesa propria: guardate dove va ognuno."
+  "rally.explain.blockOwn.C": "Il loro centrale attacca un primo tempo. Questo piano ha una difesa propria: guardate dove va ognuno.",
+  "team.plans.title": "Piani di gioco",
+  "team.plans.pick": "Piano aperto",
+  "team.plans.name": "Nome del piano",
+  "team.plans.unnamed": "Il mio piano",
+  "team.plans.copyName": "Copia di <name>",
+  "team.plans.add": "Nuovo piano (una copia)",
+  "team.plans.remove": "Elimina questo piano",
+  "team.plans.changed": "Modificato il <date>"
  }
 }

@@ -1,11 +1,11 @@
-// Team sheet: names, libero, serve rule, sharing and loading a setup code, reset.
-import { Show, createMemo, createSignal } from 'solid-js';
+// Team sheet: names, libero, serve rule, game plans, sharing and loading a setup code, reset.
+import { For, Show, createMemo, createSignal } from 'solid-js';
 import VB from '../../core.js';
 import type { ServeMode } from '../../core.js';
 import { store, storageOk } from '../state.ts';
 import { editSetup, today } from '../edit.ts';
 import { ui, setUi } from '../uiState.ts';
-import { t, code } from '../text.ts';
+import { t, code, planName, dayText } from '../text.ts';
 import { setName, resetAll, armed } from '../actions.ts';
 import { doImport } from '../hash.ts';
 import { SheetHead, Field, FIELD, FIELD_LABEL, Seg, Btn, Toggle, syncValue } from './bits.tsx';
@@ -22,6 +22,7 @@ const TAG: Record<string, string> = {
 };
 
 export default function Team() {
+  const open = () => VB.openPlan(store);
   const shareCode = createMemo(() => VB.encodeSetup(store, today()));
   const [note, setNote] = createSignal<string | null>(null);
   let shareBox!: HTMLTextAreaElement;
@@ -137,6 +138,68 @@ export default function Team() {
             <span>{t(`team.serve.${mo}`)}</span>
           </label>
         ))}
+      </div>
+      <h3>{t('team.plans.title')}</h3>
+      <Field label={t('team.plans.pick')}>
+        <select
+          id="planPick"
+          aria-label={t('team.plans.pick')}
+          onChange={e => {
+            const id = e.currentTarget.value;
+            editSetup(d => VB.choosePlan(d, id), 'details');
+          }}
+        >
+          <For each={store.plans}>
+            {p => (
+              <option value={p.id} selected={p.id === open().id}>
+                {planName(p)}
+              </option>
+            )}
+          </For>
+        </select>
+      </Field>
+      <Field label={t('team.plans.name')}>
+        <input
+          ref={e => syncValue(e, () => open().name)}
+          type="text"
+          id="planNameInput"
+          maxlength={VB.PLAN_NAME_MAX}
+          autocomplete="off"
+          spellcheck={false}
+          placeholder={t('team.plans.unnamed')}
+          aria-label={t('team.plans.name')}
+          onInput={e => {
+            const v = e.currentTarget.value,
+              id = open().id;
+            editSetup(d => VB.renamePlan(d, id, v), 'quiet', true);
+          }}
+        />
+      </Field>
+      <Show when={open().at > 0}>
+        <p class="muted" id="planChanged">
+          {t('team.plans.changed', { date: dayText(open().at) })}
+        </p>
+      </Show>
+      <div class="row">
+        <Btn
+          act="addPlan"
+          label={t('team.plans.add')}
+          onClick={() => {
+            const name = t('team.plans.copyName', { name: planName(open()) });
+            editSetup(d => VB.addPlan(d, name, today()), 'details');
+          }}
+        />
+        <Btn
+          act="removePlan"
+          label={ui.armed === 'removePlan' ? t('app.confirm') : t('team.plans.remove')}
+          look="danger"
+          disabled={store.plans.length < 2}
+          onClick={() => {
+            if (!armed('removePlan')) return;
+            const id = open().id;
+            editSetup(d => VB.removePlan(d, id), 'details');
+          }}
+        />
       </div>
       <h3>{t('team.share')}</h3>
       <p class="muted">{t('team.shareText')}</p>

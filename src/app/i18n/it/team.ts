@@ -14,6 +14,16 @@ export const team: Catalog['team'] = {
     order: 'Liberi: si parte in ordine di rotazione, poi si cambia',
     old: "Regola pre-2025: l'ordine di rotazione è controllato"
   },
+  plans: {
+    title: 'Piani di gioco',
+    pick: 'Piano aperto',
+    name: 'Nome del piano',
+    unnamed: 'Il mio piano',
+    copyName: 'Copia di {name}',
+    add: 'Nuovo piano (una copia)',
+    remove: 'Elimina questo piano',
+    changed: 'Modificato il {date}'
+  },
   share: "Condividi l'impostazione",
   shareText: 'Questo codice contiene nomi, impostazioni, formazioni, posti e tutti i piani di gioco. Incollalo nella chat di squadra.',
   copy: 'Copia il codice',

@@ -13,6 +13,16 @@ export const team = {
     order: 'Free: start in rotation order, then switch',
     old: 'Pre-2025 rule: rotation order is checked'
   },
+  plans: {
+    title: 'Game plans',
+    pick: 'Open plan',
+    name: 'Plan name',
+    unnamed: 'My plan',
+    copyName: 'Copy of {name}',
+    add: 'New plan (a copy)',
+    remove: 'Delete this plan',
+    changed: 'Changed {date}'
+  },
   share: 'Share this setup',
   shareText: 'This code carries the names, settings, formations, spots and every game plan. Paste it in the team chat.',
   copy: 'Copy the code',

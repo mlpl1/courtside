@@ -1,7 +1,7 @@
 // Texts in the page's language. They read the store, so anything shown with them follows a language or name change.
 import { translator, missingKeyAsPath } from '@solid-primitives/i18n';
 import VB from '../core.js';
-import type { Id, Lang, LaneCode, Pair, Script, StageId } from '../core.js';
+import type { Id, Lang, LaneCode, Pair, Plan, Script, StageId } from '../core.js';
 import { store } from './state.ts';
 import { catalogs, fill, LANGS, LOCALES, type Flat } from './i18n/catalogs.ts';
 
@@ -21,6 +21,10 @@ export function listOf(items: string[]): string {
     return items.length < 2 ? items.join('') : items.slice(0, -1).join(', ') + ' ' + t('app.and') + ' ' + items[items.length - 1];
   }
 }
+export const planName = (p: Plan): string => p.name || t('team.plans.unnamed'); // a plan with no name of its own
+// a UTC day number (see today() in edit.ts) as a short date: "7 Dec", "7 dic"
+export const dayText = (day: number): string =>
+  new Intl.DateTimeFormat(LOCALES[lang()], { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(day * 86400000);
 export const metres = (v: number): string => v.toLocaleString(LOCALES[lang()], { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 /* ---------- what the court and the strip under it say ---------- */

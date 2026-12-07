@@ -18,6 +18,20 @@ export function el(tag: string, attrs: Record<string, string | number>, parent?:
   return n;
 }
 
+// The open plan's name, right-aligned across the strip from "Opponent". A name too long for the room between them is cut
+// short with "…"; the whole name stays in data-name, so a resize can fit it again.
+export function fitPlanName(ct: CourtRefs['courtText'], name: string): void {
+  const el = ct.plan,
+    room = +(el.getAttribute('x') || 0) - +(ct.them.getAttribute('x') || 0) - ct.them.getComputedTextLength() - +(el.getAttribute('font-size') || 0);
+  el.dataset.name = name;
+  el.textContent = name;
+  const chars = Array.from(name);
+  while (chars.length > 1 && el.getComputedTextLength() > room) {
+    chars.pop();
+    el.textContent = chars.join('').trimEnd() + '…';
+  }
+}
+
 // Puck, label and touch sizes follow the drawn size of the court, so a phone gets larger magnets than a laptop.
 export function applyScale(refs: CourtRefs, wrap: HTMLElement): { scale: number; R: number; hitR: number; ballR: number } | null {
   const r = wrap.getBoundingClientRect(),
@@ -58,6 +72,9 @@ export function applyScale(refs: CourtRefs, wrap: HTMLElement): { scale: number;
     ct = refs.courtText;
   ct.them.setAttribute('font-size', String(lfs));
   ct.them.setAttribute('y', String(V.y0 * U + lfs * 1.35));
+  ct.plan.setAttribute('font-size', String(lfs));
+  ct.plan.setAttribute('y', String(V.y0 * U + lfs * 1.35));
+  fitPlanName(ct, ct.plan.dataset.name || '');
   ct.zone.setAttribute('font-size', String(lfs));
   ct.zone.setAttribute('y', String(V.y1 * U - lfs * 0.55));
   ct.bench.setAttribute('font-size', String(lfs));

@@ -1,14 +1,14 @@
 // The court: static lines and labels in JSX, one group per player. Positions, rings, feet, overlays and the ball
 // are written every frame by court/draw.js through the refs collected here.
-import { onSettled } from 'solid-js';
+import { createEffect, onSettled } from 'solid-js';
 import VB from '../../core.js';
 import type { Id } from '../../core.js';
 import type { CourtRefs, PuckNodes } from '../types.ts';
-import { V, U } from './geometry.ts';
+import { V, U, fitPlanName } from './geometry.ts';
 import { court, resize, kick, script } from '../engine.ts';
 import { ui } from '../uiState.ts';
 import { store } from '../state.ts';
-import { t, code, nameOf } from '../text.ts';
+import { t, code, nameOf, planName } from '../text.ts';
 import { wireDrag } from './drag.ts';
 import { quizKey } from './quizKeys.ts';
 
@@ -121,6 +121,14 @@ export default function Court() {
   const lines = { class: 'c-line', 'stroke-width': 5 };
   const bench = () => (script().L.bench.length || ui.quiz.on ? t('court.label.bench') : '');
 
+  // the plan's name follows the open plan and the language ("Opponent" beside it changes length too)
+  createEffect(
+    () => [planName(VB.openPlan(store)), t('court.label.them')],
+    ([name]) => {
+      if (refs.courtText.plan) fitPlanName(refs.courtText, name);
+    }
+  );
+
   onSettled(() => {
     court.refs = refs;
     court.wrap = wrap;
@@ -132,6 +140,7 @@ export default function Court() {
       ro.observe(wrap);
     }
     addEventListener('resize', resize);
+    document.fonts?.ready.then(resize); // the plan's name is fitted by measuring it, which needs the board's font
     kick();
     return () => {
       unwire();
@@ -201,6 +210,16 @@ export default function Court() {
         >
           {t('court.label.them')}
         </text>
+        {/* the open game plan, across the net strip from "Opponent": which plan the pucks follow, always in view */}
+        <text
+          ref={e => {
+            refs.courtText.plan = e;
+          }}
+          id="planName"
+          x="878"
+          text-anchor="end"
+          class="c-label"
+        />
         <text
           ref={e => {
             refs.courtText.zone = e;

@@ -35,6 +35,7 @@ const SECTIONS = [
   'probe',
   'placeholders',
   'press and glide',
+  'plans',
   'offline'
 ];
 // started first when running in parallel, so that the longest sections do not start last and make the run longer

@@ -63,6 +63,11 @@ export async function open(opts, hash) {
     reducedMotion: opts.reduce ? 'reduce' : 'no-preference'
   });
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  // opts.store: what the board finds saved on its first load (a reload keeps what the board saved since)
+  if (opts.store)
+    await ctx.addInitScript(s => {
+      if (!localStorage.getItem('vrb3')) localStorage.setItem('vrb3', s);
+    }, JSON.stringify(opts.store));
   const page = await ctx.newPage();
   if (opts.clock) await page.clock.install(); // runs in real time until the check pauses it (page.clock.pauseAt)
   const errors = [];
