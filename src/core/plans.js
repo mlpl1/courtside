@@ -12,6 +12,21 @@ export default function (VB) {
   VB.hasOwnLanes = (store, L, ctx) => !!VB.openPlan(store).lanes[L.step + ctx];
   VB.hasOwnDefence = (store, side) => Object.keys(VB.openPlan(store).def).some(k => k.startsWith('def' + side + '.'));
 
+  // "vs Team A" -> "vs Team A 2" -> "vs Team A 3": the smallest number no plan has yet. The base is cut to make room, never the number.
+  VB.nextPlanName = function (store, shown) {
+    const base = Array.from(VB.cleanPlanName(shown).replace(/\s+\d+$/, '')),
+      names = new Set(store.plans.map(p => p.name));
+    for (let n = 2; ; n++) {
+      const tail = ' ' + n,
+        name =
+          base
+            .slice(0, VB.PLAN_NAME_MAX - tail.length)
+            .join('')
+            .trimEnd() + tail;
+      if (!names.has(name)) return name;
+    }
+  };
+
   VB.addPlan = function (store, name, day) {
     const open = VB.openPlan(store),
       used = new Set(store.plans.map(p => p.id));

@@ -79,7 +79,7 @@ export default async function () {
 
   /* ----- a new plan is a copy; moving a defender in it leaves the first plan alone ----- */
   await act('addPlan');
-  const copyName = T('team.plans.copyName', { name: T('team.plans.unnamed') });
+  const copyName = T('team.plans.unnamed') + ' 2';
   sheet = await plansOn(page);
   let st = await saved(page);
   const added = sheet.options?.length === 2 && sheet.options[1] === copyName && sheet.value === st.plan && sheet.label === copyName;

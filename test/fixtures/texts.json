@@ -226,7 +226,6 @@
   "team.plans.pick": "Open plan",
   "team.plans.name": "Plan name",
   "team.plans.unnamed": "My plan",
-  "team.plans.copyName": "Copy of <name>",
   "team.plans.add": "New plan (a copy)",
   "team.plans.remove": "Delete this plan",
   "team.plans.changed": "Changed <date>"
@@ -458,7 +457,6 @@
   "team.plans.pick": "Piano aperto",
   "team.plans.name": "Nome del piano",
   "team.plans.unnamed": "Il mio piano",
-  "team.plans.copyName": "<name> (copia)",
   "team.plans.add": "Nuovo piano (una copia)",
   "team.plans.remove": "Elimina questo piano",
   "team.plans.changed": "Modificato il <date>"

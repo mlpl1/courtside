@@ -185,7 +185,7 @@ export default function Team() {
           act="addPlan"
           label={t('team.plans.add')}
           onClick={() => {
-            const name = t('team.plans.copyName', { name: planName(open()) });
+            const name = VB.nextPlanName(store, planName(open()));
             editSetup(d => VB.addPlan(d, name, today()), 'details');
           }}
         />

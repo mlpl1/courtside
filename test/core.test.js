@@ -1044,3 +1044,22 @@ test('removePlan opens a neighbour and refuses the last plan', () => {
   assert.equal(s.plans.length, 1);
   assert.equal(VB.addPlan(s, 'D', 1).id, 'p2', 'ids reuse the smallest free number');
 });
+test('a new plan is named with the next free number, the base cut to fit and never the number', () => {
+  const s = VB.defaultStore();
+  assert.equal(VB.nextPlanName(s, 'My plan'), 'My plan 2');
+  VB.addPlan(s, 'My plan 2', 0);
+  assert.equal(VB.nextPlanName(s, 'My plan'), 'My plan 3');
+  assert.equal(VB.nextPlanName(s, 'My plan 2'), 'My plan 3');
+  const a = VB.defaultStore();
+  VB.addPlan(a, 'vs Team A', 0);
+  VB.addPlan(a, 'vs Team A 2', 0);
+  assert.equal(VB.nextPlanName(a, 'vs Team A 2'), 'vs Team A 3');
+  const long = 'x'.repeat(24),
+    name = VB.nextPlanName(VB.defaultStore(), long);
+  assert.equal(name, 'x'.repeat(22) + ' 2');
+  assert.ok(name.length <= VB.PLAN_NAME_MAX);
+  const t = VB.defaultStore();
+  VB.addPlan(t, name, 0);
+  assert.equal(VB.nextPlanName(t, name), 'x'.repeat(22) + ' 3');
+  assert.equal(VB.nextPlanName(VB.defaultStore(), '🏐'.repeat(24)), '🏐'.repeat(22) + ' 2');
+});

@@ -223,6 +223,7 @@ export interface Core {
   hasOwnSpots(store: Store): boolean;
   hasOwnLanes(store: Store, L: Lineup, ctx: Ctx): boolean;
   hasOwnDefence(store: Store, side: Side): boolean;
+  nextPlanName(store: Store, shown: string): string;
   addPlan(store: Store, name: string, day: number): Plan;
   removePlan(store: Store, id: string): boolean;
   choosePlan(store: Store, id: string): boolean;

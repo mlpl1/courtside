@@ -18,7 +18,6 @@ export const team = {
     pick: 'Open plan',
     name: 'Plan name',
     unnamed: 'My plan',
-    copyName: 'Copy of {name}',
     add: 'New plan (a copy)',
     remove: 'Delete this plan',
     changed: 'Changed {date}'
