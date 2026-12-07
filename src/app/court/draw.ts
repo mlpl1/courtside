@@ -182,7 +182,8 @@ export function draw(now: number): void {
     let p: Pt | null = on ? lerp((cur.poses[i][id] as { p: Pt }).p, (cur.poses[i + 1][id] as { p: Pt }).p, u) : cur.bench[id] || null;
     if (id === asked) p = (q.p as Pt | null) || VB.BENCH;
     // the player who uses this device ("who are you" in the Team sheet): a ring of their own while on court
-    const me = on && id === store.me;
+    // (not while a quiz puck waits on the bench to be placed: there the ring would run off the board)
+    const me = on && id === store.me && !(id === asked && !q.p);
     node.me.setAttribute('opacity', me ? '1' : '0');
     if (me) node.g.setAttribute('data-me', 'true');
     else node.g.removeAttribute('data-me');
