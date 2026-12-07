@@ -172,7 +172,7 @@
   "team.error.format": "That is not a setup code.",
   "team.error.version": "This code comes from a newer board. Open that board to use it.",
   "team.error.damaged": "The code is incomplete or damaged. Copy it again from the start.",
-  "team.resetAll": "Reset names, formations and settings",
+  "team.resetAll": "Reset names, formations, settings and this plan",
   "app.confirm": "Tap again to confirm",
   "team.fromLink.found": "This link carries a team setup.",
   "team.fromLink.load": "Load it",
@@ -218,7 +218,10 @@
   "rules.diagram": "Three stances seen from above: legal, tight and fault.",
   "quiz.keys": "With a keyboard: Tab to the court, move the puck with the arrow keys (Shift for small steps), then press Enter.",
   "quiz.court": "Court. Place <name> with the arrow keys, then press Enter.",
-  "quiz.pos": "<name>: <net> m from the net, <left> m from the left sideline."
+  "quiz.pos": "<name>: <net> m from the net, <left> m from the left sideline.",
+  "rally.explain.blockOwn.R": "They attack from their zone 4, on your right. This plan has its own defence: watch where everyone goes.",
+  "rally.explain.blockOwn.L": "They attack from their zone 2, on your left. This plan has its own defence: watch where everyone goes.",
+  "rally.explain.blockOwn.C": "Their middle hits a quick. This plan has its own defence: watch where everyone goes."
  },
  "it": {
   "app.title": "Lavagna rotazioni",
@@ -393,7 +396,7 @@
   "team.error.format": "Questo non è un codice di impostazione.",
   "team.error.version": "Questo codice viene da una lavagna più recente. Apri quella lavagna per usarlo.",
   "team.error.damaged": "Il codice è incompleto o danneggiato. Copialo di nuovo dall'inizio.",
-  "team.resetAll": "Ripristina nomi, formazioni e impostazioni",
+  "team.resetAll": "Ripristina nomi, formazioni, impostazioni e questo piano",
   "app.confirm": "Tocca di nuovo per confermare",
   "team.fromLink.found": "Questo link contiene un'impostazione di squadra.",
   "team.fromLink.load": "Caricala",
@@ -439,6 +442,9 @@
   "rules.diagram": "Tre posizioni viste dall'alto: regolare, al limite e fallo.",
   "quiz.keys": "Con la tastiera: Tab fino al campo, sposta la pedina con le frecce (Maiusc per passi piccoli), poi premi Invio.",
   "quiz.court": "Campo. Posiziona <name> con le frecce, poi premi Invio.",
-  "quiz.pos": "<name>: <net> m dalla rete, <left> m dalla linea laterale sinistra."
+  "quiz.pos": "<name>: <net> m dalla rete, <left> m dalla linea laterale sinistra.",
+  "rally.explain.blockOwn.R": "Attaccano dal loro posto 4, alla vostra destra. Questo piano ha una difesa propria: guardate dove va ognuno.",
+  "rally.explain.blockOwn.L": "Attaccano dal loro posto 2, alla vostra sinistra. Questo piano ha una difesa propria: guardate dove va ognuno.",
+  "rally.explain.blockOwn.C": "Il loro centrale attacca un primo tempo. Questo piano ha una difesa propria: guardate dove va ognuno."
  }
 }

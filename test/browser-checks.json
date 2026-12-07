@@ -30,6 +30,7 @@
     "scenario: \"They attack\" has six moments starting from base defence",
     "scenario: block and defence against their zone 4",
     "edit after the whistle: a dragged defender is saved by role for every rotation",
+    "edit after the whistle: once the plan has its own defence, the text stops saying who does what",
     "edit after the whistle: the same spot shows in another rotation",
     "scenario: tapping \"They attack\" again moves their attack to the middle",
     "scenario: free ball has its own shape",

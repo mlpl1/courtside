@@ -47,7 +47,7 @@ export function stageText(cur: Script, st: StageId): string {
   if (st === 'attack') return t('rally.explain.attack', { hitter: N(cur.hitter as Id), at: at(cur.lane) });
   if (st === 'over') return L.mbServing ? t('rally.explain.over.mb', { MB: N(L.backMB), BM: names.BM }) : t('rally.explain.over.base', names);
   if (st === 'base') return t('rally.explain.base');
-  if (st === 'block') return t(`rally.explain.block.${cur.side}`, names);
+  if (st === 'block') return VB.hasOwnDefence(store, cur.side) ? t(`rally.explain.blockOwn.${cur.side}`) : t(`rally.explain.block.${cur.side}`, names);
   if (st === 'dig') return t('rally.explain.dig', { digger: N(cur.digger as Id), S });
   if (st === 'free') return t('rally.explain.free.ball', { S });
   return '';

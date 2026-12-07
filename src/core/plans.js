@@ -8,6 +8,10 @@ export default function (VB) {
 
   VB.openPlan = store => store.plans.find(p => p.id === store.plan) || store.plans[0];
 
+  VB.hasOwnSpots = store => Object.keys(store.pat).length > 0 || Object.keys(VB.openPlan(store).def).length > 0;
+  VB.hasOwnLanes = (store, L, ctx) => !!VB.openPlan(store).lanes[L.step + ctx];
+  VB.hasOwnDefence = (store, side) => Object.keys(VB.openPlan(store).def).some(k => k.startsWith('def' + side + '.'));
+
   VB.addPlan = function (store, name, day) {
     const open = VB.openPlan(store),
       used = new Set(store.plans.map(p => p.id));

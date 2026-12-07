@@ -124,17 +124,12 @@ export default function Rally() {
             editSetup(d => VB.resetWhistle(d, L.step, L.weServe), 'details');
           }}
         />
-        <Btn
-          act="resetP"
-          label={t('rally.resetP')}
-          disabled={!Object.keys(store.pat).length && !Object.keys(VB.openPlan(store).def).length}
-          onClick={() => editSetup(d => VB.resetAnchors(d), 'details', true)}
-        />
+        <Btn act="resetP" label={t('rally.resetP')} disabled={!VB.hasOwnSpots(store)} onClick={() => editSetup(d => VB.resetAnchors(d), 'details', true)} />
         <Show when={hasAttack()}>
           <Btn
             act="resetL"
             label={t('rally.resetL')}
-            disabled={!VB.openPlan(store).lanes[cur().L.step + cur().ctx]}
+            disabled={!VB.hasOwnLanes(store, cur().L, cur().ctx)}
             onClick={() => {
               const L = cur().L,
                 ctx = cur().ctx;

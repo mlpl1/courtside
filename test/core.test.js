@@ -9,6 +9,25 @@ const BOTH = [true, false];
 
 /* ---------- Task 1: rotation, lineup, house rule ---------- */
 
+test('own defence, own spots and own lanes are read from the open plan', () => {
+  const s = VB.defaultStore();
+  const L = VB.lineup(2, false, s.set);
+  assert.equal(VB.hasOwnSpots(s), false);
+  VB.setAnchor(s, 'defL.FM', [1.7, 0.5]);
+  assert.equal(VB.hasOwnDefence(s, 'L'), true);
+  assert.equal(VB.hasOwnDefence(s, 'R'), false);
+  assert.equal(VB.hasOwnSpots(s), true);
+  VB.setLane(s, L, 't', 'OHb', 'BC');
+  assert.equal(VB.hasOwnLanes(s, L, 't'), true);
+  VB.addPlan(s, 'B', 1);
+  VB.resetAnchors(s);
+  VB.resetLanes(s, L, 't');
+  assert.equal(VB.hasOwnDefence(s, 'L'), false);
+  VB.choosePlan(s, 'p1');
+  assert.equal(VB.hasOwnDefence(s, 'L'), true, 'the reset in plan B left plan A alone');
+  assert.equal(VB.hasOwnLanes(s, L, 't'), true);
+});
+
 test('step 0 is the starting order', () => {
   assert.deepEqual(VB.zonesAt(0), { S: 1, OH1: 2, MB1: 3, OPP: 4, OH2: 5, MB2: 6 });
 });

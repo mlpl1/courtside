@@ -26,7 +26,7 @@ export const team = {
   preview: '{names} names, {formations} formations, {spots} spots, {lanes} lane sets. Loading it replaces your setup.',
   replace: 'Replace my setup',
   loaded: 'Setup loaded.',
-  resetAll: 'Reset names, formations and settings',
+  resetAll: 'Reset names, formations, settings and this plan',
   error: {
     format: 'That is not a setup code.',
     version: 'This code comes from a newer board. Open that board to use it.',

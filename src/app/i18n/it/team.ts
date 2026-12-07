@@ -27,7 +27,7 @@ export const team: Catalog['team'] = {
   preview: '{names} nomi, {formations} formazioni, {spots} posti, {lanes} gruppi di corsie. Caricandolo sostituisci la tua impostazione.',
   replace: 'Sostituisci la mia impostazione',
   loaded: 'Impostazione caricata.',
-  resetAll: 'Ripristina nomi, formazioni e impostazioni',
+  resetAll: 'Ripristina nomi, formazioni, impostazioni e questo piano',
   error: {
     format: 'Questo non è un codice di impostazione.',
     version: 'Questo codice viene da una lavagna più recente. Apri quella lavagna per usarlo.',

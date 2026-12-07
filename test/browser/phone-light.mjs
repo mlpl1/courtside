@@ -218,6 +218,12 @@ export default async function () {
     spot && near(spot, [2.6, 7.0], 0.25) && !near(before, [2.6, 7.0], 0.25),
     st.plans
   );
+  const full = await page.evaluate(() => document.getElementById('rallyText').textContent);
+  check(
+    'edit after the whistle: once the plan has its own defence, the text stops saying who does what',
+    /its own defence/.test(full) && !/drops inside the 3 m line/.test(full),
+    full
+  );
   await page.tap('#rots button[data-step="3"]');
   await sleep(900);
   await page.tap('#btnNext');

@@ -218,6 +218,9 @@ export interface Core {
   cleanPlanName(v: unknown): string;
   isPlanKey(key: string): boolean;
   openPlan(store: Pick<Store, 'plans' | 'plan'>): Plan;
+  hasOwnSpots(store: Store): boolean;
+  hasOwnLanes(store: Store, L: Lineup, ctx: Ctx): boolean;
+  hasOwnDefence(store: Store, side: Side): boolean;
   addPlan(store: Store, name: string, day: number): Plan;
   removePlan(store: Store, id: string): boolean;
   choosePlan(store: Store, id: string): boolean;
