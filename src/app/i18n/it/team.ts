@@ -19,7 +19,7 @@ export const team: Catalog['team'] = {
     pick: 'Piano aperto',
     name: 'Nome del piano',
     unnamed: 'Il mio piano',
-    copyName: 'Copia di {name}',
+    copyName: '{name} (copia)',
     add: 'Nuovo piano (una copia)',
     remove: 'Elimina questo piano',
     changed: 'Modificato il {date}'
