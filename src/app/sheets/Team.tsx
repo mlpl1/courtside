@@ -3,7 +3,7 @@ import { Show, createMemo, createSignal } from 'solid-js';
 import VB from '../../core.js';
 import type { ServeMode } from '../../core.js';
 import { store, storageOk } from '../state.ts';
-import { editSetup } from '../edit.ts';
+import { editSetup, today } from '../edit.ts';
 import { ui, setUi } from '../uiState.ts';
 import { t, code } from '../text.ts';
 import { setName, resetAll, armed } from '../actions.ts';
@@ -22,7 +22,7 @@ const TAG: Record<string, string> = {
 };
 
 export default function Team() {
-  const shareCode = createMemo(() => VB.encodeSetup(store));
+  const shareCode = createMemo(() => VB.encodeSetup(store, today()));
   const [note, setNote] = createSignal<string | null>(null);
   let shareBox!: HTMLTextAreaElement;
   const copy = () => {

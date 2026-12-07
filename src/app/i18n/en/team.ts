@@ -14,7 +14,7 @@ export const team = {
     old: 'Pre-2025 rule: rotation order is checked'
   },
   share: 'Share this setup',
-  shareText: 'This code carries the names, settings, formations, spots and lanes. Paste it in the team chat.',
+  shareText: 'This code carries the names, settings, formations, spots and every game plan. Paste it in the team chat.',
   copy: 'Copy the code',
   copied: 'Copied',
   copyFail: 'Select the code and copy it by hand.',
@@ -23,7 +23,7 @@ export const team = {
   load: 'Load a setup',
   paste: 'Paste a code or a link',
   loadBtn: 'Read the code',
-  preview: '{names} names, {formations} formations, {spots} spots, {lanes} lane sets. Loading it replaces your setup.',
+  preview: '{names} names, {formations} formations, {spots} spots, {plans} game plans. Loading it replaces your setup.',
   replace: 'Replace my setup',
   loaded: 'Setup loaded.',
   resetAll: 'Reset names, formations, settings and this plan',

@@ -166,8 +166,10 @@ export interface Setup {
   names: Store['names'];
   set: Pick<Settings, 'serveMode' | 'liberoZone' | 'libero'>; // what a setup code carries
   wf: Store['wf'];
-  pat: Store['pat']; // team spots and the open plan's defence spots together
-  lanes: Plan['lanes'];
+  pat: Store['pat']; // team spots only
+  plans: Plan[];
+  plan: string; // the open plan's id
+  day: number; // the day the code was shared, 0 = none
 }
 export type Decoded = { ok: true; setup: Setup } | { ok: false; error: ImportError };
 export interface QuizQuestion {
@@ -228,10 +230,11 @@ export interface Core {
   defaultStore(): Store;
   sanitizeStore(raw: unknown): Store;
   cleanName(v: unknown): string;
-  encodeSetup(store: Store): string;
+  encodeSetup(store: Store, day?: number): string;
   decodeSetup(text: string): Decoded;
   applySetup(store: Store, setup: Setup): void;
   setupSummary(setup: Setup): Record<string, string | number>;
+  sameSetup(store: Store, setup: Setup): boolean;
   quizQuestion(store: Store, rnd: () => number, who: string): QuizQuestion; // who: a court id, or 'any'
   quizCheck(store: Store, q: QuizQuestion, p: Pt): QuizResult;
 }

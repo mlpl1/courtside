@@ -87,11 +87,11 @@ test('an import copies the setup: the saved board and the UI state share no obje
     doImport(shown);
     assert.equal(VB.encodeSetup(store), code, path + ': the import loads the setup');
     const counts = VB.setupSummary(VB.decodeSetup(VB.encodeSetup(store)).setup);
-    assert.ok(counts.names && counts.formations && counts.spots && counts.lanes, path + ': names, formations, spots and lanes all loaded');
+    assert.ok(counts.names && counts.formations && counts.spots && counts.plans, path + ': names, formations, spots and plans all loaded');
     // a change to the saved board does not reach the UI's copy...
     mutate(s => {
       s.names.S = 'Changed';
-      for (const o of [s.wf, s.pat, VB.openPlan(s).def, VB.openPlan(s).lanes]) for (const key of Object.keys(o)) delete o[key];
+      for (const o of [s.wf, s.pat, ...s.plans.flatMap(p => [p.def, p.lanes])]) for (const key of Object.keys(o)) delete o[key];
     });
     assert.equal(JSON.stringify(shown), kept, path + ': the UI copy is untouched by changes to the saved board');
     // ...and, if the UI kept its copy after the import, a change to it would not reach the saved board
@@ -102,7 +102,9 @@ test('an import copies the setup: the saved board and the UI state share no obje
     setUi(u => {
       const p = u.pending;
       p.names.OH1 = 'Leak';
-      for (const k of ['wf', 'pat', 'lanes']) p[k].leak = 1;
+      for (const k of ['wf', 'pat']) p[k].leak = 1;
+      p.plans[0].def.leak = 1;
+      p.plans[0].lanes.leak = 1;
       u.pending = null;
     });
     assert.equal(JSON.stringify(snapshot()), saved, path + ': the saved board is untouched by changes to the UI copy');

@@ -347,7 +347,7 @@ export default async function () {
   );
   check(
     'share: the setup code is letters and digits and decodes to this setup',
-    /^vrb1[0-9A-Za-z]+$/.test(code) && VB.decodeSetup(code).ok && VB.decodeSetup(code).setup.names.S === 'Marta',
+    /^vrb2[0-9A-Za-z]+$/.test(code) && VB.decodeSetup(code).ok && VB.decodeSetup(code).setup.names.S === 'Marta',
     code.length
   );
   await page.screenshot({ path: path.join(shots, 'phone-sheet-team.png') });

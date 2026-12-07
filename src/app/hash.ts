@@ -23,9 +23,7 @@ export function checkHash(): void {
     toast(t(`team.error.${res.error}`), 4500);
     return;
   }
-  const probe = VB.defaultStore();
-  VB.applySetup(probe, res.setup);
-  if (VB.encodeSetup(probe) === VB.encodeSetup(store)) return; // this setup is already loaded
+  if (VB.sameSetup(store, res.setup)) return; // this setup is already loaded
   setUi(u => {
     u.pending = res.setup;
   });
