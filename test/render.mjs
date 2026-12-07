@@ -36,6 +36,7 @@ const SECTIONS = [
   'placeholders',
   'press and glide',
   'plans',
+  'player',
   'offline'
 ];
 // started first when running in parallel, so that the longest sections do not start last and make the run longer

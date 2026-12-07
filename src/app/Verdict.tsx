@@ -1,5 +1,5 @@
 // The strip under the court: the verdict at the whistle, the play after it. On a phone it opens the Rally sheet.
-import { ui, isWide } from './uiState.ts';
+import { ui, frozen, isWide } from './uiState.ts';
 import { info } from './engine.ts';
 import { showSheet } from './actions.ts';
 import { tf } from './text.ts';
@@ -15,7 +15,7 @@ export default function Verdict() {
       aria-expanded={isWide() ? undefined : tf(ui.sheet === 'rally')}
       aria-controls={isWide() ? undefined : 'sheet-rally'}
       onClick={() => {
-        if (!isWide() && !ui.quiz.on) showSheet(ui.sheet === 'rally' ? null : 'rally');
+        if (!isWide() && !frozen()) showSheet(ui.sheet === 'rally' ? null : 'rally');
       }}
     >
       <span id="stageText" aria-live="polite">

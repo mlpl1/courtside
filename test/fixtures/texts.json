@@ -228,7 +228,8 @@
   "team.plans.unnamed": "My plan",
   "team.plans.add": "New plan (a copy)",
   "team.plans.remove": "Delete this plan",
-  "team.plans.changed": "Changed <date>"
+  "team.plans.changed": "Changed <date>",
+  "verdict.hint.player": "Player view: spots can’t be moved."
  },
  "it": {
   "app.title": "Lavagna rotazioni",
@@ -459,6 +460,7 @@
   "team.plans.unnamed": "Il mio piano",
   "team.plans.add": "Nuovo piano (una copia)",
   "team.plans.remove": "Elimina questo piano",
-  "team.plans.changed": "Modificato il <date>"
+  "team.plans.changed": "Modificato il <date>",
+  "verdict.hint.player": "Vista giocatore: i posti non si possono spostare."
  }
 }

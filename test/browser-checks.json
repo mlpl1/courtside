@@ -302,5 +302,10 @@
     "plans: the share link carries every plan into a fresh browser",
     "plans: renaming shows on the board; delete needs a second tap and is off for the last plan",
     "plans: a delete armed on one plan does not delete another plan picked before the second tap"
+  ],
+  "player": [
+    "player view: a puck can’t be dragged to a new spot, and the board says why",
+    "player view: rotations, scenarios and playing the rally still work",
+    "player view: the Rally sheet shows who gets the set but no lane editor or resets"
   ]
 }

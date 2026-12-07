@@ -1,7 +1,7 @@
 // Keyboard shortcuts: ←/→ stage, ↑/↓ rotation (on the scrubber: stage too), space play, W/L a rally won or lost, U undo,
 // Esc closes a sheet (also from a text field).
 import { store } from './state.ts';
-import { ui } from './uiState.ts';
+import { frozen } from './uiState.ts';
 import { playing, setPlaying, stepNext, stepPrev } from './engine.ts';
 import { closeSheet, recordRally, undoRally, setStep } from './actions.ts';
 
@@ -17,7 +17,7 @@ export function wireKeyboard(): void {
       return;
     }
     if ((tag === 'INPUT' && !slider) || tag === 'TEXTAREA' || tag === 'SELECT') return; // typing
-    if (ui.quiz.on) return;
+    if (frozen()) return;
     // On the scrubber every arrow steps through the rally (its own 0.01 step is far too fine for keys); elsewhere ↑/↓ change the rotation.
     if (k === 'arrowright' || (slider && k === 'arrowup')) {
       e.preventDefault();

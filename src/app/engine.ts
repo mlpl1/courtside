@@ -5,7 +5,7 @@ import VB from '../core.js';
 import type { Id, Pt, Script, ScriptView } from '../core.js';
 import type { Timeline, CourtRefs, Info } from './types.ts';
 import { store, save } from './state.ts';
-import { ui } from './uiState.ts';
+import { ui, frozen } from './uiState.ts';
 import { draw, routes } from './court/draw.ts';
 import { applyScale, clamp01, easeOut, U } from './court/geometry.ts';
 
@@ -137,7 +137,7 @@ export function kick() {
 }
 
 export function setPlaying(on: boolean): void {
-  if (on && ui.quiz.on) return; // the quiz shows one frozen moment
+  if (on && frozen()) return; // the quiz shows one frozen moment
   if (on) {
     tl.tween = null;
     if (tl.t >= lastStage() - 0.001) tl.t = 0;
@@ -148,7 +148,7 @@ export function setPlaying(on: boolean): void {
   kick();
 }
 export function goStage(i: number): void {
-  if (ui.quiz.on) return;
+  if (frozen()) return;
   setPlaying(false);
   const to = Math.max(0, Math.min(lastStage(), i));
   if (Math.abs(to - tl.t) < 0.001) {
@@ -162,7 +162,7 @@ export function goStage(i: number): void {
 export const stepNext = () => goStage((tl.tween ? tl.tween.to : Math.floor(tl.t + 0.001)) + 1);
 export const stepPrev = () => goStage((tl.tween ? tl.tween.to : Math.ceil(tl.t - 0.001)) - 1);
 export function scrubTo(v: number): void {
-  if (ui.quiz.on) return;
+  if (frozen()) return;
   setPlaying(false);
   tl.tween = null;
   tl.morph = null;

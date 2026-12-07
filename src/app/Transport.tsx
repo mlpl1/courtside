@@ -1,6 +1,6 @@
 // Previous / play / next, the stage title with its badge, and the scrubber.
 import { createEffect } from 'solid-js';
-import { ui } from './uiState.ts';
+import { frozen } from './uiState.ts';
 import { t } from './text.ts';
 import { ICON_FILLED, ICON_BTN, PLAY_BTN } from './look.ts';
 import IconPrev from '~icons/lucide/skip-back';
@@ -19,7 +19,7 @@ export default function Transport() {
     kick();
   });
   return (
-    <div class="transport flex items-center gap-1.5" inert={ui.quiz.on}>
+    <div class="transport flex items-center gap-1.5" inert={frozen()}>
       <button type="button" class={`${ICON_BTN} size-11`} id="btnPrev" aria-label={t('rally.aria.prev')} onClick={stepPrev}>
         <IconPrev class={ICON_FILLED} aria-hidden="true" />
       </button>
@@ -58,7 +58,7 @@ export default function Transport() {
           aria-label={t('rally.aria.scrub')}
           aria-valuetext={stageTitle(script(), script().stages[Math.min(stage(), max())].id)}
           onInput={e => {
-            if (!ui.quiz.on) scrubTo(+e.currentTarget.value);
+            if (!frozen()) scrubTo(+e.currentTarget.value);
           }}
         />
       </div>

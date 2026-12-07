@@ -3,7 +3,7 @@ import { For, Show, createMemo, createSignal } from 'solid-js';
 import VB from '../../core.js';
 import type { ServeMode } from '../../core.js';
 import { store, storageOk } from '../state.ts';
-import { editSetup, today } from '../edit.ts';
+import { editSetup, viewChange, today } from '../edit.ts';
 import { ui, setUi } from '../uiState.ts';
 import { t, code, planName, dayText } from '../text.ts';
 import { setName, resetAll, armed } from '../actions.ts';
@@ -146,7 +146,7 @@ export default function Team() {
           aria-label={t('team.plans.pick')}
           onChange={e => {
             const id = e.currentTarget.value;
-            editSetup(d => VB.choosePlan(d, id), 'details');
+            viewChange(d => VB.choosePlan(d, id), 'details');
           }}
         >
           <For each={store.plans}>

@@ -4,7 +4,7 @@ import VB from '../../core.js';
 import type { Id, Role, LaneCode, Side } from '../../core.js';
 import { store, mutate } from '../state.ts';
 import { script, stage, refreshScript } from '../engine.ts';
-import { editSetup } from '../edit.ts';
+import { editSetup, viewChange, canEdit } from '../edit.ts';
 import { t, code, nameOf, rotName, stageTitle, stageText } from '../text.ts';
 import { SheetHead, Field, Seg, Chips, Btn, Toggle } from './bits.tsx';
 
@@ -74,33 +74,35 @@ export default function Rally() {
             }
           />
         </Field>
-        <h3>{t('rally.lanes', { rot: rotName(cur().L.step) })}</h3>
-        <p class="muted">{t(`rally.ctx.${cur().ctx}`)}</p>
-        <For each={roles()}>
-          {role => {
-            const a = () => atkOf(role)!;
-            const label = () => {
-              const id: Id = a().id;
-              return store.names[id] ? store.names[id] + ' (' + code(id) + ')' : t(`player.role.${id}`);
-            };
-            return (
-              <Field label={label()}>
-                <Seg
-                  act="lane"
-                  values={a().front ? VB.FRONT_LANES : VB.BACK_LANES}
-                  dv={l => role + ':' + l}
-                  label={l => t(`rally.lane.${l}`)}
-                  on={l => cur().lanes[role] === l}
-                  pick={(l: LaneCode) => {
-                    const L = cur().L,
-                      ctx = cur().ctx;
-                    editSetup(d => VB.setLane(d, L, ctx, role, l), 'details', true);
-                  }}
-                />
-              </Field>
-            );
-          }}
-        </For>
+        <Show when={canEdit()}>
+          <h3>{t('rally.lanes', { rot: rotName(cur().L.step) })}</h3>
+          <p class="muted">{t(`rally.ctx.${cur().ctx}`)}</p>
+          <For each={roles()}>
+            {role => {
+              const a = () => atkOf(role)!;
+              const label = () => {
+                const id: Id = a().id;
+                return store.names[id] ? store.names[id] + ' (' + code(id) + ')' : t(`player.role.${id}`);
+              };
+              return (
+                <Field label={label()}>
+                  <Seg
+                    act="lane"
+                    values={a().front ? VB.FRONT_LANES : VB.BACK_LANES}
+                    dv={l => role + ':' + l}
+                    label={l => t(`rally.lane.${l}`)}
+                    on={l => cur().lanes[role] === l}
+                    pick={(l: LaneCode) => {
+                      const L = cur().L,
+                        ctx = cur().ctx;
+                      editSetup(d => VB.setLane(d, L, ctx, role, l), 'details', true);
+                    }}
+                  />
+                </Field>
+              );
+            }}
+          </For>
+        </Show>
       </Show>
       <div class="row">
         <Toggle
@@ -108,36 +110,38 @@ export default function Rally() {
           label={t('rally.lines')}
           on={store.set.lines}
           onClick={() => {
-            editSetup(d => {
+            viewChange(d => {
               d.set.lines = !d.set.lines;
             }, 'quiet');
           }}
         />
       </div>
-      <div class="row">
-        <Btn
-          act="resetW"
-          label={t('rally.resetW')}
-          disabled={!(cur().scenario === 'start' && VB.hasWhistle(store, cur().L.step, cur().L.weServe))}
-          onClick={() => {
-            const L = cur().L;
-            editSetup(d => VB.resetWhistle(d, L.step, L.weServe), 'details');
-          }}
-        />
-        <Btn act="resetP" label={t('rally.resetP')} disabled={!VB.hasOwnSpots(store)} onClick={() => editSetup(d => VB.resetAnchors(d), 'details', true)} />
-        <Show when={hasAttack()}>
+      <Show when={canEdit()}>
+        <div class="row">
           <Btn
-            act="resetL"
-            label={t('rally.resetL')}
-            disabled={!VB.hasOwnLanes(store, cur().L, cur().ctx)}
+            act="resetW"
+            label={t('rally.resetW')}
+            disabled={!(cur().scenario === 'start' && VB.hasWhistle(store, cur().L.step, cur().L.weServe))}
             onClick={() => {
-              const L = cur().L,
-                ctx = cur().ctx;
-              editSetup(d => VB.resetLanes(d, L, ctx), 'details', true);
+              const L = cur().L;
+              editSetup(d => VB.resetWhistle(d, L.step, L.weServe), 'details');
             }}
           />
-        </Show>
-      </div>
+          <Btn act="resetP" label={t('rally.resetP')} disabled={!VB.hasOwnSpots(store)} onClick={() => editSetup(d => VB.resetAnchors(d), 'details', true)} />
+          <Show when={hasAttack()}>
+            <Btn
+              act="resetL"
+              label={t('rally.resetL')}
+              disabled={!VB.hasOwnLanes(store, cur().L, cur().ctx)}
+              onClick={() => {
+                const L = cur().L,
+                  ctx = cur().ctx;
+                editSetup(d => VB.resetLanes(d, L, ctx), 'details', true);
+              }}
+            />
+          </Show>
+        </div>
+      </Show>
     </>
   );
 }

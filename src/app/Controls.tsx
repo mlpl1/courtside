@@ -2,7 +2,7 @@
 import VB from '../core.js';
 import type { Scenario } from '../core.js';
 import { store } from './state.ts';
-import { ui } from './uiState.ts';
+import { frozen } from './uiState.ts';
 import { t, tf, nameOf, rotName } from './text.ts';
 import { ICON, ICON_BTN } from './look.ts';
 import IconUndo from '~icons/lucide/undo-2';
@@ -18,7 +18,7 @@ export default function Controls() {
   const m = () => store.match;
   const over = () => VB.setOver(store.match);
   return (
-    <section class="controls flex flex-col gap-1.5 short:gap-[5px] wide:flex-none wide:flex-col-reverse wide:gap-2" inert={ui.quiz.on}>
+    <section class="controls flex flex-col gap-1.5 short:gap-[5px] wide:flex-none wide:flex-col-reverse wide:gap-2" inert={frozen()}>
       {/* biome-ignore lint/a11y/useSemanticElements: a row of buttons named by aria-label; a <fieldset> would need a <legend> and a reset of its default border, padding and min-width */}
       <div class={ROW} id="scen" role="group" aria-label={t('rally.aria.scenario')}>
         {SCENARIOS.map(s => {

@@ -125,3 +125,23 @@ test('editSetup stamps the open plan only for plan edits and saves', async () =>
   saveNow();
   assert.equal(JSON.parse(localStorage.getItem('vrb3')).names.S, 'Marta');
 });
+
+test('editSetup does nothing in player view; viewChange still works', async () => {
+  globalThis.requestAnimationFrame ??= () => 0;
+  const { editSetup, viewChange } = await import('../src/app/edit.ts');
+  globalThis.localStorage = memory();
+  loadStore();
+  mutate(d => {
+    d.player = true;
+  });
+  editSetup(d => {
+    d.names.S = 'Marta';
+  }, 'quiet');
+  editSetup(d => VB.setAnchor(d, 'defR.BL', [1, 9]), 'details', true);
+  assert.equal(store.names.S, undefined);
+  assert.deepEqual(VB.openPlan(snapshot()).def, {});
+  viewChange(d => {
+    d.set.lines = false;
+  }, 'quiet');
+  assert.equal(store.set.lines, false);
+});

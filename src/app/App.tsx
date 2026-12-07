@@ -1,5 +1,5 @@
 // The page layout: court on top (or left), controls under it (or in a rail on the right). Same markup and ids as the legacy board.
-import { ui, setUi, isWide } from './uiState.ts';
+import { ui, frozen, setUi, isWide } from './uiState.ts';
 import { closeSheet } from './actions.ts';
 import { store } from './state.ts';
 import { t, rotName, phaseName } from './text.ts';
@@ -51,7 +51,7 @@ function Banner() {
 
 export default function App() {
   return (
-    <div class={ui.quiz.on ? 'app is-quiz' : 'app'} id="app">
+    <div class={frozen() ? 'app is-quiz' : 'app'} id="app">
       <header class="hidden wide:col-span-full wide:flex wide:items-baseline wide:gap-3.5">
         <h1 class="font-bold text-[26px] leading-[1.1]" id="appTitle">
           {t('app.title')}

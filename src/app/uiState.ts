@@ -13,6 +13,8 @@ const [ui, setUiStore] = createStore<UiState>({
   hashSeen: null
 });
 export { ui };
+// the quiz is on: the board shows one frozen moment and nothing on it can be played or changed
+export const frozen = (): boolean => ui.quiz.on;
 export function setUi(fn: (draft: UiState) => void): void {
   flush(() =>
     setUiStore(d => {
