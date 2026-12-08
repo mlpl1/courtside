@@ -26,6 +26,12 @@ export function listOf(items: string[]): string {
 export const planName = (p: Plan): string => p.name || t('team.plans.unnamed'); // a plan with no name of its own
 // a block call with no name of its own, by its place in the team's list: the first is the standard defence
 export const callName = (c: Call, i: number): string => c.name || (i === 0 ? t('rally.callDefault') : t('team.calls.base') + ' ' + (i + 1));
+// the same, by id (a script's call ids are always the team's; anything else reads as the first call)
+export function callNameOf(id: string): string {
+  const isIt = (c: Call) => c.id === id,
+    i = Math.max(0, store.calls.findIndex(isIt));
+  return callName(store.calls[i], i);
+}
 // a UTC day number (see today() in edit.ts) as a short date: "7 Dec", "7 dic"
 export const dayText = (day: number): string =>
   new Intl.DateTimeFormat(LOCALES[lang()], { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(day * 86400000);
@@ -51,6 +57,10 @@ function defenceText(cur: Script): string {
   const keys = cur.side === 'C' ? (['left', 'right'] as const) : (['line', 'cross'] as const),
     groups = cur.side === 'R' ? [g.right, g.left] : [g.left, g.right];
   const out = [t(`rally.explain.def.open.${cur.side}`), t('rally.explain.def.call', { call: callName(call, i) })];
+  if (cur.call !== cur.planCall) {
+    // said first, so nobody learns another call as the plan's (the strip under the court shows only this sentence)
+    out.unshift(t('rally.explain.def.notPlan', { plan: planName(VB.openPlan(store)), call: callNameOf(cur.planCall) }));
+  }
   out.push(g.block.length ? t('rally.explain.def.block', who(g.block)) : t('rally.explain.def.blockNone'));
   if (g.tip.length) out.push(t('rally.explain.def.tip', who(g.tip)));
   keys.forEach((key, k) => {

@@ -35,6 +35,7 @@ export const verdict: Catalog['verdict'] = {
     dragServer: 'Chi batte resta dietro la linea di fondo finché non colpisce la palla.',
     savedW: 'Salvato per {rot}, {phase}.',
     savedP: 'Salvato per tutte le rotazioni.',
+    savedCall: 'Salvato in {call}, per tutti i piani.',
     player: 'Vista giocatore: i posti non si possono spostare.',
     locked: 'Qui {name} prosegue dal momento precedente. Sposta quel posto.'
   }

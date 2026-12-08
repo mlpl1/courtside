@@ -42,6 +42,7 @@ export const rally: Catalog['rally'] = {
         C: 'Il loro centrale attacca un primo tempo.'
       },
       call: '{call}:',
+      notPlan: 'Non è la chiamata del piano: {plan} qui usa {call}.',
       block: p => plural('it', p.n, { one: '{who} a muro.', other: '{who} a muro.' }, p),
       blockNone: 'Nessuno a muro.',
       tip: p => plural('it', p.n, { one: '{who} sul pallonetto, dentro i 3 metri.', other: '{who} sul pallonetto, dentro i 3 metri.' }, p),
@@ -69,6 +70,9 @@ export const rally: Catalog['rally'] = {
   serveTo: 'La battuta va su',
   setTo: 'Alzata per',
   from: 'Da dove attaccano',
+  call: 'Chiamata a muro',
+  callPlan: 'piano',
+  useCall: 'Usa contro {side} in {plan}',
   lanes: "Corsie d'attacco in {rot}",
   ctx: { r: 'Primo attacco dopo la ricezione', t: 'Contrattacco e free ball' },
   lines: 'Linee tra le coppie controllate',

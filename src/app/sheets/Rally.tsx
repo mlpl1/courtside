@@ -5,7 +5,7 @@ import type { Id, Role, LaneCode, Side } from '../../core.js';
 import { store, mutate } from '../state.ts';
 import { script, stage, refreshScript } from '../engine.ts';
 import { editSetup, viewChange, canEdit } from '../edit.ts';
-import { t, code, nameOf, rotName, stageTitle, stageText } from '../text.ts';
+import { t, code, nameOf, rotName, stageTitle, stageText, callNameOf, planName } from '../text.ts';
 import { SheetHead, Field, Seg, Chips, Btn, Toggle } from './bits.tsx';
 
 const SIDES: Side[] = ['R', 'C', 'L'];
@@ -19,6 +19,7 @@ export default function Rally() {
   const roles = () => attackers().map(a => a.role);
   const setToRoles = () => roles().filter(r => cur().lanes[r] !== '-');
   const receivers = () => cur().L.court.filter(c => c !== 'S');
+  const shown = () => store.calls.find(c => c.id === cur().call);
   const edit = (fn: Parameters<typeof mutate>[0]) => {
     mutate(fn);
     refreshScript();
@@ -45,6 +46,44 @@ export default function Rally() {
             }
           />
         </Field>
+        <Field label={t('rally.call')}>
+          <Chips
+            act="call"
+            values={store.calls.map(c => c.id)}
+            label={id => callNameOf(id) + (id === cur().planCall ? ' · ' + t('rally.callPlan') : '')} // the plan's mark is a word, not a colour
+            on={id => cur().call === id}
+            pick={id =>
+              edit(d => {
+                d.view.call = id === cur().planCall ? null : id; // the plan's call is never a pick of its own
+              })
+            }
+          />
+        </Field>
+        <Show when={shown()?.note}>
+          <p class="muted" id="callNote">
+            {shown()!.note}
+          </p>
+        </Show>
+        <Show when={canEdit() && cur().call !== cur().planCall}>
+          <div class="row">
+            <Btn
+              act="useCall"
+              label={t('rally.useCall', { side: t(`rally.side.${cur().side}`), plan: planName(VB.openPlan(store)) })}
+              onClick={() => {
+                const side = cur().side,
+                  id = cur().call;
+                editSetup(
+                  d => {
+                    VB.useCall(d, side, id);
+                    d.view.call = null;
+                  },
+                  'details',
+                  'plan'
+                );
+              }}
+            />
+          </div>
+        </Show>
       </Show>
       <Show when={cur().scenario === 'start' && !cur().L.weServe}>
         <Field label={t('rally.serveTo')}>

@@ -44,6 +44,7 @@ export const rally = {
         C: 'Their middle hits a quick.'
       },
       call: '{call}:',
+      notPlan: "Not the plan's call: {plan} uses {call} here.", // first, when the call on screen isn't the open plan's
       block: (p: Who) => plural('en', p.n, { one: '{who} blocks.', other: '{who} block.' }, p),
       blockNone: 'Nobody blocks.',
       tip: (p: Who) => plural('en', p.n, { one: '{who} takes the tip.', other: '{who} take the tip.' }, p),
@@ -71,6 +72,9 @@ export const rally = {
   serveTo: 'Serve goes to',
   setTo: 'Set goes to',
   from: 'They attack from',
+  call: 'Block call',
+  callPlan: 'plan', // after the name of the plan's call for this side
+  useCall: 'Use against {side} in {plan}',
   lanes: 'Attack lanes in {rot}',
   ctx: { r: 'First attack after receive', t: 'Transition and free ball' },
   lines: 'Lines between checked pairs',

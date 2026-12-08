@@ -5,8 +5,15 @@ import { store, mutate } from '../state.ts';
 import { editSetup } from '../edit.ts';
 import { ui, setUi } from '../uiState.ts';
 import { tl, court, cur, drawn, rebuild, kick, setPlaying, showHint, stageNow, liftNow } from '../engine.ts';
-import { t, nameOf, rotName, phaseName } from '../text.ts';
+import { t, nameOf, rotName, phaseName, callNameOf } from '../text.ts';
 import { U, dist } from './geometry.ts';
+
+// What a finished drag saved: one formation, the call on screen (a team call, so for every plan), or a team spot.
+function savedHint(key: string, toCall: boolean): string {
+  if (key === 'w') return t('verdict.hint.savedW', { rot: rotName(cur.L.step), phase: phaseName(cur.L.weServe) });
+  if (!toCall) return t('verdict.hint.savedP');
+  return t('verdict.hint.savedCall', { call: callNameOf(cur.call) });
+}
 
 export function wireDrag(svg: SVGSVGElement): () => void {
   function courtPoint(e: { clientX: number; clientY: number }): Pt | null {
@@ -155,8 +162,9 @@ export function wireDrag(svg: SVGSVGElement): () => void {
         }
       }
     } else if (d.moved) {
-      editSetup(() => {}, 'quiet', VB.isCallKey(d.key) ? 'call' : undefined);
-      showHint(d.key === 'w' ? t('verdict.hint.savedW', { rot: rotName(cur.L.step), phase: phaseName(cur.L.weServe) }) : t('verdict.hint.savedP'), 2200);
+      const toCall = VB.isCallKey(d.key);
+      editSetup(() => {}, 'quiet', toCall ? 'call' : undefined);
+      showHint(savedHint(d.key, toCall), 2200);
     }
     kick();
   }

@@ -318,5 +318,12 @@
     "team link: an older link says so in the banner, and still loads",
     "team link: a board that already holds the same plans gets the banner, and loading it turns on player view",
     "team link: a link older than a plan changed on this board says so in the banner"
+  ],
+  "calls": [
+    "calls: their attack opens on the plan’s call, marked plan",
+    "calls: another call says it isn’t the plan’s, and Use against makes it the plan’s",
+    "calls: a side change or a plan change shows the plan’s call again",
+    "calls: in player view the chips switch but nothing else changes",
+    "calls: dragging a defender saves it in the call on screen"
   ]
 }
