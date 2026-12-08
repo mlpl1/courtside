@@ -510,7 +510,7 @@
   "rally.explain.def.call": "<call>:",
   "rally.explain.def.block": "<who> a muro.",
   "rally.explain.def.blockNone": "Nessuno a muro.",
-  "rally.explain.def.tip": "<who> sul pallonetto, dentro i 3 metri.",
+  "rally.explain.def.tip": "<who> sul pallonetto.",
   "rally.explain.def.line": "<who> sul lungolinea.",
   "rally.explain.def.cross": "<who> sulla diagonale.",
   "rally.explain.def.left": "<who> difendono il lato sinistro.",

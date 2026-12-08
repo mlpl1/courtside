@@ -19,8 +19,8 @@
   free ball, in every rotation, each moment explained in a sentence.
 - **Score and rotation tracking** through a set, with the libero and the serve following the score.
 - **A quiz** that asks where a player stands, to learn the rotations by heart.
-- **Game plans**: keep several plans, one per opponent or training focus, each with its own defence and attack
-  lanes; switch between them in a tap.
+- **Game plans**: keep several plans, one per opponent or training focus, each with its own attack lanes and the
+  block call it uses against each attack; switch between them in a tap.
 - **Block calls**: the team's calls (0, 1, 5…) with where everyone stands against each attack; each plan picks its
   call.
 - **Setup codes**: send your names, formations and every game plan to another phone as a short code.

@@ -45,7 +45,7 @@ export const rally: Catalog['rally'] = {
       notPlan: 'Non è la chiamata del piano: {plan} qui usa {call}.',
       block: p => plural('it', p.n, { one: '{who} a muro.', other: '{who} a muro.' }, p),
       blockNone: 'Nessuno a muro.',
-      tip: p => plural('it', p.n, { one: '{who} sul pallonetto, dentro i 3 metri.', other: '{who} sul pallonetto, dentro i 3 metri.' }, p),
+      tip: p => plural('it', p.n, { one: '{who} sul pallonetto.', other: '{who} sul pallonetto.' }, p),
       line: p => plural('it', p.n, { one: '{who} sul lungolinea.', other: '{who} sul lungolinea.' }, p),
       cross: p => plural('it', p.n, { one: '{who} sulla diagonale.', other: '{who} sulla diagonale.' }, p),
       left: p => plural('it', p.n, { one: '{who} difende il lato sinistro.', other: '{who} difendono il lato sinistro.' }, p),
