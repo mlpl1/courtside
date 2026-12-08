@@ -30,7 +30,7 @@
     "scenario: \"They attack\" has six moments starting from base defence",
     "scenario: block and defence against their zone 4",
     "edit after the whistle: a dragged defender is saved by role for every rotation",
-    "edit after the whistle: once the plan has its own defence, the text stops saying who does what",
+    "edit after the whistle: after a defender is dragged, the text still says who does what, from where each one stands",
     "edit after the whistle: the same spot shows in another rotation",
     "scenario: tapping \"They attack\" again moves their attack to the middle",
     "scenario: free ball has its own shape",
@@ -97,7 +97,7 @@
     "new set mid-set: the second tap starts the new set",
     "new set after a finished set: one tap starts it",
     "share: \"Put it in the link\" writes the code to the page address without re-importing it",
-    "reset: needs a second tap, then clears names, formations, spots and lanes",
+    "reset: needs a second tap, then clears names, formations, spots, block calls and lanes",
     "laptop flow: no script errors",
     "reset: armed again right after a confirm, it stays armed for its own 4 s"
   ],
@@ -297,11 +297,12 @@
     "breakpoints: on either side of each layout edge, the CSS layout and the board agree"
   ],
   "plans": [
-    "plans: a board saved before plans opens as one plan, \"My plan\", with its moved defence spot",
-    "plans: a new plan starts as a copy; a defender moved in it stays put in the first plan",
+    "plans: a board saved before plans opens as one plan, \"My plan\", with its moved defence spot in a call the plan uses",
+    "plans: a new plan starts as a copy; a lane changed in it stays put in the first plan",
     "plans: the share link carries every plan into a fresh browser",
     "plans: renaming shows on the board; delete needs a second tap and is off for the last plan",
-    "plans: a delete armed on one plan does not delete another plan picked before the second tap"
+    "plans: a delete armed on one plan does not delete another plan picked before the second tap",
+    "defence: the sentence under the court follows a dragged defender"
   ],
   "player": [
     "player view: a puck can’t be dragged to a new spot, and the board says why",
@@ -317,5 +318,18 @@
     "team link: an older link says so in the banner, and still loads",
     "team link: a board that already holds the same plans gets the banner, and loading it turns on player view",
     "team link: a link older than a plan changed on this board says so in the banner"
+  ],
+  "calls": [
+    "calls: their attack opens on the plan’s call, marked plan",
+    "calls: another call says it isn’t the plan’s, and Use against makes it the plan’s",
+    "calls: a side change or a plan change shows the plan’s call again",
+    "calls: in player view the chips switch but nothing else changes",
+    "calls: dragging a defender saves it in the call on screen",
+    "calls: New call copies the one on screen, is named Call 2, and can be renamed and noted",
+    "calls: from a rally start, New call shows their attack with it, and a drag saves into the new call",
+    "calls: delete needs a second tap, is off for the last call, and the plan using it falls back",
+    "calls: at 8 calls New call is off and says why",
+    "calls: a link dated before a call was edited here says it’s older",
+    "calls: player view shows no Block calls section"
   ]
 }

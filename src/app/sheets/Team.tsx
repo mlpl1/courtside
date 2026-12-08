@@ -6,7 +6,7 @@ import type { Id, ServeMode } from '../../core.js';
 import { store, storageOk } from '../state.ts';
 import { editSetup, viewChange, today } from '../edit.ts';
 import { ui, setUi } from '../uiState.ts';
-import { t, code, pickName, planName, dayText } from '../text.ts';
+import { t, code, pickName, planName, callName, callNameOf, dayText } from '../text.ts';
 import { setName, resetAll, armed } from '../actions.ts';
 import { doImport } from '../hash.ts';
 import { SheetHead, Field, FIELD, FIELD_LABEL, Seg, Btn, Toggle, syncValue } from './bits.tsx';
@@ -54,6 +54,105 @@ function Me() {
       <p class="muted" id="meNote">
         {t('team.me.note')}
       </p>
+    </>
+  );
+}
+
+// The team's block calls, editor only (player view switches calls with the Rally sheet's chips and reads the notes
+// there). Everything here is about the call on screen: the plan's call for the side, or the one picked.
+function Calls() {
+  const shown = () => VB.shownCall(store, store.view.side, store.view.call);
+  const full = () => store.calls.length >= VB.CALLS_MAX;
+  // what it is called while it has no name of its own ("Standard defence", "Call 3")
+  const unnamed = () =>
+    callName(
+      { ...shown(), name: '' },
+      store.calls.findIndex(c => c.id === shown().id)
+    );
+  return (
+    <>
+      <h3>{t('team.calls.title')}</h3>
+      <Field label={t('rally.call')}>
+        <select
+          id="callPick"
+          aria-label={t('rally.call')}
+          onChange={e => {
+            const id = e.currentTarget.value;
+            viewChange(d => {
+              d.view.call = id === VB.planCall(d, d.view.side).id ? null : id; // the plan's call is never a pick of its own
+              d.view.scenario = 'attack'; // their attack, against the call just picked: the next drag edits that one
+            }, 'rally');
+          }}
+        >
+          <For each={store.calls}>
+            {c => (
+              <option value={c.id} selected={c.id === shown().id}>
+                {callNameOf(c.id) + (c.id === VB.planCall(store, store.view.side).id ? ' · ' + t('rally.callPlan') : '')}
+              </option>
+            )}
+          </For>
+        </select>
+      </Field>
+      <Field label={t('team.calls.name')}>
+        <input
+          ref={e => syncValue(e, () => shown().name)}
+          type="text"
+          id="callNameInput"
+          maxlength={VB.PLAN_NAME_MAX}
+          autocomplete="off"
+          spellcheck={false}
+          placeholder={unnamed()}
+          aria-label={t('team.calls.name')}
+          onInput={e => {
+            const v = e.currentTarget.value,
+              id = shown().id;
+            editSetup(d => VB.renameCall(d, id, v), 'quiet', 'call');
+          }}
+        />
+      </Field>
+      <Field label={t('team.calls.note')}>
+        <textarea
+          ref={e => syncValue(e, () => shown().note)}
+          id="callNoteInput"
+          rows="2"
+          maxlength={VB.CALL_NOTE_MAX}
+          placeholder={t('team.calls.notePlaceholder')}
+          aria-label={t('team.calls.note')}
+          onInput={e => {
+            const v = e.currentTarget.value,
+              id = shown().id;
+            editSetup(d => VB.setCallNote(d, id, v), 'quiet', 'call');
+          }}
+        ></textarea>
+      </Field>
+      <div class="row">
+        <Btn
+          act="newCall"
+          label={t('team.calls.add')}
+          disabled={full()}
+          onClick={() =>
+            editSetup(d => {
+              // the new call goes on screen in their attack (a rally start shows no defence), so the next drag edits it
+              if (VB.addCall(d, VB.nextCallName(d, t('team.calls.base')), today())) d.view.scenario = 'attack';
+            }, 'rally')
+          }
+        />
+        <Btn
+          act="removeCall"
+          label={ui.armed === 'removeCall:' + shown().id ? t('app.confirm') : t('team.calls.remove')}
+          look="danger"
+          disabled={store.calls.length < 2}
+          onClick={() => {
+            const id = shown().id; // the confirm belongs to this call: picking another one asks again
+            if (armed('removeCall:' + id)) editSetup(d => VB.removeCall(d, id), 'rally'); // plans that used it get the first call
+          }}
+        />
+      </div>
+      <Show when={full()}>
+        <p class="muted" id="callsFull">
+          {t('team.calls.full')}
+        </p>
+      </Show>
     </>
   );
 }
@@ -214,7 +313,9 @@ export default function Team() {
           aria-label={t('team.plans.pick')}
           onChange={e => {
             const id = e.currentTarget.value;
-            viewChange(d => VB.choosePlan(d, id), 'details');
+            viewChange(d => {
+              if (VB.choosePlan(d, id)) d.view.call = null; // the new plan opens on its own call
+            }, 'details');
           }}
         >
           <For each={store.plans}>
@@ -240,7 +341,7 @@ export default function Team() {
             onInput={e => {
               const v = e.currentTarget.value,
                 id = open().id;
-              editSetup(d => VB.renamePlan(d, id, v), 'quiet', true);
+              editSetup(d => VB.renamePlan(d, id, v), 'quiet', 'plan');
             }}
           />
         </Field>
@@ -272,6 +373,7 @@ export default function Team() {
             }}
           />
         </div>
+        <Calls />
       </Show>
       <Show when={store.player}>
         <Me />

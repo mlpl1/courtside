@@ -105,7 +105,7 @@ export default function (VB) {
     'free.BR': [6.9, 6.3]
   };
   for (const p of Object.values(VB.ANCHORS)) Object.freeze(p);
-  Object.freeze(VB.ANCHORS); // spots are changed in store.pat and the open plan, never here
+  Object.freeze(VB.ANCHORS); // spots are changed in store.pat and the team's calls, never here
   const SLOT_KEYS = ['FL', 'FM', 'FR', 'BL', 'BM', 'BR'];
   const FRONT_LANES = Object.freeze(/** @type {LaneCode[]} */ (['L', 'C', 'R'])),
     BACK_LANES = Object.freeze(/** @type {LaneCode[]} */ (['BC', 'BR', '-']));
@@ -116,12 +116,11 @@ export default function (VB) {
   const THEIR_HIT = { R: [8.0, -0.5], C: [3.8, -0.5], L: [1.0, -0.5] };
   const OVER = { L: [6.6, -1.3], C: [3.6, -1.2], R: [2.4, -1.3], BR: [3.0, -1.4], BC: [6.0, -1.4] };
 
-  // Defence spots live in the open plan, every other spot in the team's store.pat.
-  const spots = (store, key) => (VB.isPlanKey(key) ? VB.openPlan(store).def : store.pat);
-  VB.anchor = function (store, key) {
-    const saved = VB.isPlanKey(key) ? (store?.plans ? VB.openPlan(/** @type {any} */ (store)).def : undefined) : store?.pat;
-    return /** @type {Pt} */ ((saved?.[key] ? saved[key] : VB.ANCHORS[key]).slice());
-  };
+  // Defence spots live in the team's block calls (the one on screen), every other spot in the team's store.pat.
+  const shown = store => VB.shownCall(store, store.view.side, store.view.call).def;
+  const spots = (store, key) => (VB.isCallKey(key) ? shown(store) : store.pat);
+  const read = (saved, key) => /** @type {Pt} */ ((saved?.[key] ? saved[key] : VB.ANCHORS[key]).slice());
+  VB.anchor = (store, key) => read(VB.isCallKey(key) ? (store?.calls ? shown(store) : undefined) : store?.pat, key);
   VB.clampAnchor = function (key, p) {
     if (!(key in VB.ANCHORS)) return null;
     const minY = key.indexOf('hit.B') === 0 ? 3.2 : 0.3; // back-row attacks take off behind the 3 m line
@@ -133,8 +132,35 @@ export default function (VB) {
     spots(store, key)[key] = q;
     return true;
   };
-  VB.resetAnchors = function (store, prefix) {
-    for (const bag of [store.pat, VB.openPlan(store).def]) for (const k of Object.keys(bag)) if (!prefix || k.indexOf(prefix) === 0) delete bag[k];
+  // withCall: the call on screen's spots too; the team's other calls are never touched
+  VB.resetAnchors = function (store, prefix, withCall = false) {
+    for (const bag of withCall ? [store.pat, shown(store)] : [store.pat])
+      for (const k of Object.keys(bag)) if (!prefix || k.indexOf(prefix) === 0) delete bag[k];
+  };
+
+  // Who does what in a block-stage pose, read only from where each player stands (y from the net, x across our court),
+  // so the sentence under the court can never say something the pucks don't show. Each group runs left to right.
+  const NET = 1.0, // at the net: blocking
+    TIP = 4.0, // off the net, in front of or near the 3 m line: the tip
+    DEEP = 7.0, // the deepest of the rest, if this far back, "stays deep" (only one player does)
+    MID = 4.5; // the rest defend the left or the right side
+  VB.readDefence = function (pose, _side) {
+    const all = Object.entries(pose).map(([id, { p }]) => ({ id: /** @type {Id} */ (id), x: p[0], y: p[1] }));
+    const rest = all.filter(a => a.y >= TIP);
+    const deepest = rest.reduce((d, a) => (!d || a.y > d.y ? a : d), /** @type {(typeof rest)[number] | null} */ (null));
+    const deep = deepest && deepest.y >= DEEP ? deepest : null;
+    const ids = keep =>
+      all
+        .filter(keep)
+        .sort((a, b) => a.x - b.x)
+        .map(a => a.id);
+    return {
+      block: ids(a => a.y <= NET),
+      tip: ids(a => a.y > NET && a.y < TIP),
+      left: ids(a => a.y >= TIP && a !== deep && a.x < MID),
+      right: ids(a => a.y >= TIP && a !== deep && a.x >= MID),
+      deep: deep ? [deep.id] : []
+    };
   };
 
   // Who takes which slot once the ball is in play.
@@ -244,7 +270,8 @@ export default function (VB) {
   };
 
   /* ---------- rally scripts ---------- */
-  // view: { step, weServe, scenario: 'start' | 'attack' | 'free', side: 'R' | 'C' | 'L', setTo: role, passer: courtId }
+  // view: { step, weServe, scenario: 'start' | 'attack' | 'free', side: 'R' | 'C' | 'L', setTo: role, passer: courtId,
+  //         call: the call on screen, null = the open plan's call for the side }
   // Returns one pose per stage ({ courtId: { p, key } }; key = where a drag on that puck is saved, null = follows another spot)
   // and the ball's position at each stage.
   VB.buildScript = function (store, view) {
@@ -255,7 +282,8 @@ export default function (VB) {
     const side = view.side === 'C' || view.side === 'L' ? view.side : 'R';
     const L = VB.lineup(step, weServe, set);
     const slots = VB.slots(L, set);
-    const A = key => VB.anchor(store, key);
+    const call = VB.shownCall(store, side, view.call ?? null); // the script's side and pick, not the store's view
+    const A = key => (VB.isCallKey(key) ? read(call.def, key) : VB.anchor(store, key));
     const put = (o, cid, p, key) => {
       o[cid] = { p: r2(p), key: key || null };
     };
@@ -423,7 +451,9 @@ export default function (VB) {
       passer,
       passers,
       digger,
-      bench
+      bench,
+      call: call.id,
+      planCall: VB.planCall(store, side).id
     };
   };
 }

@@ -1,7 +1,7 @@
 // Texts in the page's language. They read the store, so anything shown with them follows a language or name change.
 import { translator, missingKeyAsPath } from '@solid-primitives/i18n';
 import VB from '../core.js';
-import type { Id, Lang, LaneCode, Pair, Plan, Script, StageId } from '../core.js';
+import type { Call, Id, Lang, LaneCode, Pair, Plan, Script, StageId } from '../core.js';
 import { store } from './state.ts';
 import { catalogs, fill, LANGS, LOCALES, type Flat } from './i18n/catalogs.ts';
 
@@ -24,6 +24,14 @@ export function listOf(items: string[]): string {
   }
 }
 export const planName = (p: Plan): string => p.name || t('team.plans.unnamed'); // a plan with no name of its own
+// a block call with no name of its own, by its place in the team's list: the first is the standard defence
+export const callName = (c: Call, i: number): string => c.name || (i === 0 ? t('rally.callDefault') : t('team.calls.base') + ' ' + (i + 1));
+// the same, by id (a script's call ids are always the team's; anything else reads as the first call)
+export function callNameOf(id: string): string {
+  const isIt = (c: Call) => c.id === id,
+    i = Math.max(0, store.calls.findIndex(isIt));
+  return callName(store.calls[i], i);
+}
 // a UTC day number (see today() in edit.ts) as a short date: "7 Dec", "7 dic"
 export const dayText = (day: number): string =>
   new Intl.DateTimeFormat(LOCALES[lang()], { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(day * 86400000);
@@ -38,6 +46,30 @@ export const pairText = (kind: 'fault' | 'level', p: Pair): string =>
   t(`verdict.${kind}.${p.kind}`, { A: nameOf(p.A), B: nameOf(p.B), za: t('court.zone', { z: p.a }), zb: t('court.zone', { z: p.b }) });
 export const stageTitle = (cur: Script, st: StageId): string => t(cur.scenario === 'free' && st === 'pass' ? 'rally.stage.freepass' : `rally.stage.${st}`);
 const at = (lane: LaneCode | null): string => t(`rally.laneAt.${lane ?? '-'}`); // a set or attack always has a lane
+// Block and defence: what the call on screen does, read from the same pose the pucks are drawn from, then its note.
+function defenceText(cur: Script): string {
+  const onScreen = (c: Call) => c.id === cur.call,
+    i = Math.max(0, store.calls.findIndex(onScreen)); // cur.call is always one of the team's calls
+  const call = store.calls[i],
+    g = VB.readDefence(cur.poses[cur.stages.findIndex(s => s.id === 'block')], cur.side),
+    who = (ids: Id[]) => ({ who: listOf(ids.map(nameOf)), n: ids.length });
+  // against a wing attack the defenders on that wing's side take the line, the others the cross-court ball
+  const keys = cur.side === 'C' ? (['left', 'right'] as const) : (['line', 'cross'] as const),
+    groups = cur.side === 'R' ? [g.right, g.left] : [g.left, g.right];
+  const out = [t(`rally.explain.def.open.${cur.side}`), t('rally.explain.def.call', { call: callName(call, i) })];
+  if (cur.call !== cur.planCall) {
+    // said first, so nobody learns another call as the plan's (the strip under the court shows only this sentence)
+    out.unshift(t('rally.explain.def.notPlan', { plan: planName(VB.openPlan(store)), call: callNameOf(cur.planCall) }));
+  }
+  out.push(g.block.length ? t('rally.explain.def.block', who(g.block)) : t('rally.explain.def.blockNone'));
+  if (g.tip.length) out.push(t('rally.explain.def.tip', who(g.tip)));
+  keys.forEach((key, k) => {
+    if (groups[k].length) out.push(t(`rally.explain.def.${key}`, who(groups[k])));
+  });
+  if (g.deep.length) out.push(t('rally.explain.def.deep', { who: nameOf(g.deep[0]) }));
+  if (call.note) out.push(call.note);
+  return out.join(' ');
+}
 export function stageText(cur: Script, st: StageId): string {
   const L = cur.L,
     N = nameOf,
@@ -53,7 +85,7 @@ export function stageText(cur: Script, st: StageId): string {
   if (st === 'attack') return t('rally.explain.attack', { hitter: N(cur.hitter as Id), at: at(cur.lane) });
   if (st === 'over') return L.mbServing ? t('rally.explain.over.mb', { MB: N(L.backMB), BM: names.BM }) : t('rally.explain.over.base', names);
   if (st === 'base') return t('rally.explain.base');
-  if (st === 'block') return VB.hasOwnDefence(store, cur.side) ? t(`rally.explain.blockOwn.${cur.side}`) : t(`rally.explain.block.${cur.side}`, names);
+  if (st === 'block') return defenceText(cur);
   if (st === 'dig') return t('rally.explain.dig', { digger: N(cur.digger as Id), S });
   if (st === 'free') return t('rally.explain.free.ball', { S });
   return '';

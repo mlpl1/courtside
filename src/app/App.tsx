@@ -18,8 +18,8 @@ function bannerText(): string {
   const p = ui.pending;
   if (!p) return '';
   const text = p.day > 0 ? t('team.fromLink.plans', { plans: listOf(p.plans.map(planName)), date: dayText(p.day) }) : t('team.fromLink.found');
-  // the newest plans on this board: the last link loaded, or a plan changed here since (both are UTC day numbers)
-  const newest = Math.max(store.from, ...store.plans.map(pl => pl.at || 0));
+  // the newest plans on this board: the last link loaded, or a plan or call changed here since (all UTC day numbers)
+  const newest = Math.max(store.from, ...store.plans.map(pl => pl.at || 0), ...store.calls.map(c => c.at || 0));
   return newest > 0 && p.day > 0 && p.day < newest ? text + ' ' + t('team.fromLink.older', { date: dayText(newest) }) : text;
 }
 

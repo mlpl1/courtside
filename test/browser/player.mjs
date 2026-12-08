@@ -24,7 +24,6 @@ const player = {
 
 export default async function () {
   const { page, errors } = await open({ w: 360, h: 640, dpr: 3, mobile: true, store: player });
-  const openPlan = st => st.plans.find(p => p.id === st.plan);
   const hint = () => page.evaluate(() => document.getElementById('stageText').textContent);
 
   /* ----- a puck can't be moved ----- */
@@ -44,9 +43,9 @@ export default async function () {
       said === T('verdict.hint.player') &&
       Math.abs(after[0] - before[0]) < 0.05 &&
       Math.abs(after[1] - before[1]) < 0.05 &&
-      Object.keys(openPlan(st).def).length === 0 &&
+      st.calls.every(c => Object.keys(c.def).length === 0) &&
       Object.keys(st.pat).length === 0,
-    { atBlock, said, before, after, def: openPlan(st).def }
+    { atBlock, said, before, after, calls: st.calls }
   );
 
   /* ----- rotations, scenarios and playing still work ----- */
@@ -179,7 +178,7 @@ async function whoAreYou() {
 
 // The link for the team: the owner's view-only link, the banner that offers it, player view in the Team sheet, and leaving it.
 const D = 20420; // a share day, as a UTC day number
-const plan = (id, name) => ({ id, name, at: 0, def: {}, lanes: {} });
+const plan = (id, name) => ({ id, name, at: 0, use: {}, lanes: {} });
 // a link built as the owner's board would build it, on a given day
 const linkFor = (plans, open, day, names = {}) => VB.encodeSetup({ ...VB.defaultStore(), names, plans, plan: open }, day, true);
 // a day as the board writes it in English ("7 Dec"), formatted in the page
@@ -333,7 +332,7 @@ async function teamLink() {
       atBlock &&
       Math.abs(after[0] - target[0]) < 0.3 &&
       Math.abs(after[1] - target[1]) < 0.3 &&
-      Object.keys(st.plans.find(p => p.id === st.plan).def).length + Object.keys(st.pat).length > 0 &&
+      st.calls.reduce((n, c) => n + Object.keys(c.def).length, 0) + Object.keys(st.pat).length > 0 &&
       b.errors.length === 0,
     { armedText, stillPlayer, player: st.player, left, atBlock, before, after, target, errors: b.errors }
   );

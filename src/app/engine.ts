@@ -84,7 +84,7 @@ export function view(): ScriptView {
   if (q.on && q.q) return { step: q.q.step, weServe: q.q.weServe, scenario: 'start' };
   const m = store.match,
     v = store.view;
-  return { step: m.step, weServe: m.weServe, scenario: v.scenario, side: v.side, setTo: v.setTo, passer: v.passer };
+  return { step: m.step, weServe: m.weServe, scenario: v.scenario, side: v.side, setTo: v.setTo, passer: v.passer, call: v.call };
 }
 export function rebuild() {
   cur = VB.buildScript(snapshot(store), view());

@@ -96,7 +96,31 @@ test('counted texts read right for one and for many, in both languages', () => {
     ['en', 'quiz.score', { right: 2, total: 3 }, '2 right out of 3'],
     ['it', 'quiz.score', { right: 1, total: 3 }, '1 giusta su 3'],
     ['it', 'quiz.score', { right: 2, total: 3 }, '2 giuste su 3'],
-    ['it', 'quiz.score', { right: 0, total: 3 }, '0 giuste su 3']
+    ['it', 'quiz.score', { right: 0, total: 3 }, '0 giuste su 3'],
+    ['en', 'rally.explain.def.block', { who: 'Ann', n: 1 }, 'Ann blocks.'],
+    ['en', 'rally.explain.def.block', { who: 'Ann and Bea', n: 2 }, 'Ann and Bea block.'],
+    ['it', 'rally.explain.def.block', { who: 'Ann', n: 1 }, 'Ann a muro.'],
+    ['it', 'rally.explain.def.block', { who: 'Ann e Bea', n: 2 }, 'Ann e Bea a muro.'],
+    ['en', 'rally.explain.def.tip', { who: 'Ann', n: 1 }, 'Ann takes the tip.'],
+    ['en', 'rally.explain.def.tip', { who: 'Ann and Bea', n: 2 }, 'Ann and Bea take the tip.'],
+    ['it', 'rally.explain.def.tip', { who: 'Ann', n: 1 }, 'Ann sul pallonetto.'],
+    ['it', 'rally.explain.def.tip', { who: 'Ann e Bea', n: 2 }, 'Ann e Bea sul pallonetto.'],
+    ['en', 'rally.explain.def.line', { who: 'Ann', n: 1 }, 'Ann takes the line.'],
+    ['en', 'rally.explain.def.line', { who: 'Ann and Bea', n: 2 }, 'Ann and Bea take the line.'],
+    ['it', 'rally.explain.def.line', { who: 'Ann', n: 1 }, 'Ann sul lungolinea.'],
+    ['it', 'rally.explain.def.line', { who: 'Ann e Bea', n: 2 }, 'Ann e Bea sul lungolinea.'],
+    ['en', 'rally.explain.def.cross', { who: 'Ann', n: 1 }, 'Ann takes the cross-court ball.'],
+    ['en', 'rally.explain.def.cross', { who: 'Ann and Bea', n: 2 }, 'Ann and Bea take the cross-court ball.'],
+    ['it', 'rally.explain.def.cross', { who: 'Ann', n: 1 }, 'Ann sulla diagonale.'],
+    ['it', 'rally.explain.def.cross', { who: 'Ann e Bea', n: 2 }, 'Ann e Bea sulla diagonale.'],
+    ['en', 'rally.explain.def.left', { who: 'Ann', n: 1 }, 'Ann defends the left side.'],
+    ['en', 'rally.explain.def.left', { who: 'Ann and Bea', n: 2 }, 'Ann and Bea defend the left side.'],
+    ['it', 'rally.explain.def.left', { who: 'Ann', n: 1 }, 'Ann difende il lato sinistro.'],
+    ['it', 'rally.explain.def.left', { who: 'Ann e Bea', n: 2 }, 'Ann e Bea difendono il lato sinistro.'],
+    ['en', 'rally.explain.def.right', { who: 'Ann', n: 1 }, 'Ann defends the right side.'],
+    ['en', 'rally.explain.def.right', { who: 'Ann and Bea', n: 2 }, 'Ann and Bea defend the right side.'],
+    ['it', 'rally.explain.def.right', { who: 'Ann', n: 1 }, 'Ann difende il lato destro.'],
+    ['it', 'rally.explain.def.right', { who: 'Ann e Bea', n: 2 }, 'Ann e Bea difendono il lato destro.']
   ];
   for (const [lang, key, params, want] of cases) assert.equal(format(lang, key, params), want, `${lang} ${key} ${JSON.stringify(params)}`);
 });

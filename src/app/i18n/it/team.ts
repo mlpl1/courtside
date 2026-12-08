@@ -24,6 +24,16 @@ export const team: Catalog['team'] = {
     remove: 'Elimina questo piano',
     changed: 'Modificato: {date}'
   },
+  calls: {
+    title: 'Chiamate a muro',
+    base: 'Chiamata',
+    name: 'Nome',
+    note: 'Nota',
+    notePlaceholder: 'Perché chi è dietro si mette lì',
+    add: 'Nuova chiamata',
+    remove: 'Elimina chiamata',
+    full: "Al massimo 8 chiamate: eliminane una per aggiungerne un'altra."
+  },
   share: "Condividi l'impostazione",
   shareText: 'Questo codice contiene nomi, impostazioni, formazioni, posti e tutti i piani di gioco. Incollalo nella chat di squadra.',
   copy: 'Copia il codice',

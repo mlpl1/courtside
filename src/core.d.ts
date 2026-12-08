@@ -50,21 +50,35 @@ export interface View {
   side: Side;
   setTo: Role;
   passer: Id | null;
+  call: string | null; // the call on screen when it is not the plan's (device only); null = the plan's call for the side
+}
+// A block call: where the six stand against each of their attacks. The team's, shared by every plan.
+export interface Call {
+  id: string; // 'c1', 'c2', ...
+  name: string; // '' = show the default name
+  note: string; // why, up to CALL_NOTE_MAX characters
+  at: number; // day last changed (ms / 86400000, floored); 0 = unknown
+  def: Record<string, Pt>; // defR.*, defC.*, defL.* spots only
 }
 export interface Plan {
   id: string; // 'p1', 'p2', ...
   name: string; // '' = show the default name
   at: number; // day number (ms / 86400000, floored); 0 = unknown
-  def: Record<string, Pt>; // defR.*, defC.*, defL.* spots only
+  use: Partial<Record<Side, string>>; // the call used against each of their attacks; missing or unknown = the first call
   lanes: Record<string, Partial<Record<Role, LaneCode>>>;
 }
+// A plan as stores and codes before block calls kept it: its own defence spots instead of a choice of calls.
+export interface LegacyPlan extends Omit<Plan, 'use'> {
+  def: Record<string, Pt>;
+}
 export interface Store {
-  v: 2;
+  v: 3;
   lang: Lang | null;
   names: Partial<Record<Id, string>>;
   set: Settings;
   wf: Record<string, Partial<Record<Id, Pt>>>;
   pat: Record<string, Pt>; // team spots; never defence spots
+  calls: Call[]; // the team's block calls, at least one
   plans: Plan[]; // at least one
   plan: string; // id of the open plan
   player: boolean; // view-only
@@ -121,6 +135,8 @@ export interface Script {
   passers: Id[];
   digger: Id | null;
   bench: Partial<Record<Id, Pt>>;
+  call: string; // the id of the call on screen
+  planCall: string; // the id of the open plan's call for this side
 }
 export interface ScriptView {
   step: number;
@@ -129,6 +145,7 @@ export interface ScriptView {
   side?: Side;
   setTo?: Role;
   passer?: Id | null;
+  call?: string | null;
 }
 
 export interface Pair {
@@ -170,6 +187,7 @@ export interface Setup {
   set: Pick<Settings, 'serveMode' | 'liberoZone' | 'libero'>; // what a setup code carries
   wf: Store['wf'];
   pat: Store['pat']; // team spots only
+  calls: Call[];
   plans: Plan[];
   plan: string; // the open plan's id
   day: number; // the day the code was shared, 0 = none
@@ -208,11 +226,13 @@ export interface Core {
   clampWhistle(L: Lineup, cid: Id, p: Pt): Pt;
   attackers(L: Lineup): Attacker[];
   buildScript(store: Store, view: ScriptView): Script;
+  // who blocks, takes the tip, defends the left or right side or stays deep, from where each stands; each id once, left to right
+  readDefence(pose: Partial<Record<Id, { p: Pt }>>, side: Side): { block: Id[]; tip: Id[]; left: Id[]; right: Id[]; deep: Id[] };
   setWhistle(store: Store, L: Lineup, cid: Id, p: Pt): void;
   resetWhistle(store: Store, step: number, weServe: boolean): void;
   hasWhistle(store: Store, step: number, weServe: boolean): boolean;
-  setAnchor(store: Pick<Store, 'pat' | 'plans' | 'plan'>, key: string, p: Pt): boolean; // false for an unknown key
-  resetAnchors(store: Store, prefix?: string): void;
+  setAnchor(store: Store, key: string, p: Pt): boolean; // false for an unknown key; defence keys go to the call on screen
+  resetAnchors(store: Store, prefix?: string, withCall?: boolean): void; // withCall: the call on screen's spots too
   setLane(store: Store, L: Lineup, ctx: Ctx, role: Role, lane: LaneCode): boolean;
   resetLanes(store: Store, L: Lineup, ctx: Ctx): void;
   newMatch(o: { step?: number; weServe?: boolean; target?: number }): Match;
@@ -222,16 +242,26 @@ export interface Core {
   newSet(m: Match, o: { step: number; weServe: boolean; target: number }): void;
   PLAN_NAME_MAX: number;
   cleanPlanName(v: unknown): string;
-  isPlanKey(key: string): boolean;
   openPlan(store: Pick<Store, 'plans' | 'plan'>): Plan;
-  hasOwnSpots(store: Store): boolean;
+  hasOwnSpots(store: Store, withCall?: boolean): boolean;
   hasOwnLanes(store: Store, L: Lineup, ctx: Ctx): boolean;
-  hasOwnDefence(store: Store, side: Side): boolean;
   nextPlanName(store: Store, shown: string): string;
   addPlan(store: Store, name: string, day: number): Plan;
   removePlan(store: Store, id: string): boolean;
   choosePlan(store: Store, id: string): boolean;
   renamePlan(store: Store, id: string, raw: string): boolean;
+  CALLS_MAX: number;
+  CALL_NOTE_MAX: number;
+  cleanCallNote(v: unknown): string;
+  isCallKey(key: string): boolean;
+  planCall(store: Pick<Store, 'calls' | 'plans' | 'plan'>, side: Side): Call;
+  shownCall(store: Pick<Store, 'calls' | 'plans' | 'plan'>, side: Side, pick: string | null): Call;
+  addCall(store: Store, name: string, day: number): Call | null; // null at CALLS_MAX
+  removeCall(store: Store, id: string): boolean;
+  renameCall(store: Store, id: string, raw: string): boolean;
+  setCallNote(store: Store, id: string, raw: string): boolean;
+  useCall(store: Store, side: Side, id: string): boolean;
+  nextCallName(store: Store, base: string): string;
   defaultStore(): Store;
   sanitizeStore(raw: unknown): Store;
   cleanName(v: unknown): string;
@@ -255,7 +285,7 @@ export interface CoreInternal extends Core {
   ROW_PAIRS: [Zone, Zone][];
   overlapMode(weServe: boolean, serveMode: ServeMode): OverlapMode;
   ANCHORS: Readonly<Record<string, Readonly<Pt>>>;
-  anchor(store: Partial<Pick<Store, 'pat' | 'plans' | 'plan'>> | null | undefined, key: string): Pt;
+  anchor(store: Partial<Pick<Store, 'pat' | 'calls' | 'plans' | 'plan' | 'view'>> | null | undefined, key: string): Pt;
   clampAnchor(key: string, p: Pt): Pt | null;
   slots(L: Lineup, set?: Settings): Record<string, Id>;
   whistleKey(step: number, weServe: boolean, serveMode: ServeMode): string;
@@ -264,6 +294,7 @@ export interface CoreInternal extends Core {
   passers(store: Store, L: Lineup): Id[];
   defaultLanes(store: Store, L: Lineup, ctx: Ctx): Record<Role, LaneCode>;
   lanes(store: Store, L: Lineup, ctx: Ctx): Record<Role, LaneCode>;
+  callsFromPlans(plans: LegacyPlan[]): { calls: Call[]; plans: Plan[] }; // the one upgrade path from plans with their own defence
   QUIZ_RADIUS: number;
   SETUP_ANCHORS: readonly string[]; // anchor order of the version 1 setup code
   round2(v: number): number;
