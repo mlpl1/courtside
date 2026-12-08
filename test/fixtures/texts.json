@@ -257,7 +257,14 @@
   "verdict.hint.savedCall": "Saved in <call>, for every plan.",
   "rally.useCall.R": "Use against their zone 4 in <plan>",
   "rally.useCall.C": "Use against their quick in <plan>",
-  "rally.useCall.L": "Use against their zone 2 in <plan>"
+  "rally.useCall.L": "Use against their zone 2 in <plan>",
+  "team.calls.title": "Block calls",
+  "team.calls.name": "Name",
+  "team.calls.note": "Note",
+  "team.calls.notePlaceholder": "Why the players behind stand where they do",
+  "team.calls.add": "New call",
+  "team.calls.remove": "Delete call",
+  "team.calls.full": "Up to 8 calls: delete one to add another."
  },
  "it": {
   "app.title": "Lavagna rotazioni",
@@ -517,6 +524,13 @@
   "verdict.hint.savedCall": "Salvato in <call>, per tutti i piani.",
   "rally.useCall.R": "Usa contro il loro posto 4 in <plan>",
   "rally.useCall.C": "Usa contro il loro primo tempo in <plan>",
-  "rally.useCall.L": "Usa contro il loro posto 2 in <plan>"
+  "rally.useCall.L": "Usa contro il loro posto 2 in <plan>",
+  "team.calls.title": "Chiamate a muro",
+  "team.calls.name": "Nome",
+  "team.calls.note": "Nota",
+  "team.calls.notePlaceholder": "Perché chi è dietro si mette lì",
+  "team.calls.add": "Nuova chiamata",
+  "team.calls.remove": "Elimina chiamata",
+  "team.calls.full": "Al massimo 8 chiamate: eliminane una per aggiungerne un'altra."
  }
 }

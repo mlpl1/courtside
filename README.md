@@ -21,6 +21,8 @@
 - **A quiz** that asks where a player stands, to learn the rotations by heart.
 - **Game plans**: keep several plans, one per opponent or training focus, each with its own defence and attack
   lanes; switch between them in a tap.
+- **Block calls**: the team's calls (0, 1, 5…) with where everyone stands against each attack; each plan picks its
+  call.
 - **Setup codes**: send your names, formations and every game plan to another phone as a short code.
 - **A link for the team**: a view-only link to the game plans; each teammate picks who they are and sees their own
   spot ringed, but can't change the plans.

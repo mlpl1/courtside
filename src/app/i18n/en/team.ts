@@ -24,7 +24,14 @@ export const team = {
     changed: 'Changed {date}'
   },
   calls: {
-    base: 'Call' // a block call with no name of its own is "Call 2", "Call 3"…
+    title: 'Block calls',
+    base: 'Call', // a block call with no name of its own is "Call 2", "Call 3"…
+    name: 'Name',
+    note: 'Note',
+    notePlaceholder: 'Why the players behind stand where they do',
+    add: 'New call',
+    remove: 'Delete call',
+    full: 'Up to 8 calls: delete one to add another.'
   },
   share: 'Share this setup',
   shareText: 'This code carries the names, settings, formations, spots and every game plan. Paste it in the team chat.',

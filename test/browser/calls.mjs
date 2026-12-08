@@ -1,5 +1,6 @@
 // Browser checks: block calls in the Rally sheet. Their attack opens on the plan's call, the chips switch it (in player
 // view too), the board says when the call on screen isn't the plan's, and a drag saves into the call on screen.
+// In the Team sheet: a new call, its name and note, deleting one, the cap, and nothing of it in player view.
 import VB from '../../src/core.js';
 import { format } from '../../src/app/i18n/catalogs.ts';
 import { check, sleep, open, puck, state, saved, near, dragPuckTo } from './lib.mjs';
@@ -47,19 +48,50 @@ const tapIf = async (page, sel, wait = 900) => {
 const chip = (page, id) => tapIf(page, `[data-act="call"][data-v="${id}"]`);
 
 // a fresh board on their zone-4 attack, at the block, with the Rally sheet open
-async function atBlock(player = false) {
-  const o = await open({ w: 360, h: 640, dpr: 3, mobile: true, store: board(player) });
+async function atBlock(player = false, store = board(player)) {
+  const o = await open({ w: 360, h: 640, dpr: 3, mobile: true, store });
   await tapIf(o.page, '#scen button[data-scen="attack"]');
   await tapIf(o.page, '#btnNext', 1200);
   const s = await state(o.page);
   // which puck stands on a defence spot: built here from the same store, rotation and serve the page shows
-  const script = VB.buildScript(board(player), { step: s.rot, weServe: s.serve, scenario: 'attack', side: 'R' });
+  const script = VB.buildScript(store, { step: s.rot, weServe: s.serve, scenario: 'attack', side: 'R' });
   const block = script.poses[script.stages.findIndex(x => x.id === 'block')];
   const idOf = key => Object.keys(block).find(id => block[id].key === key);
   await tapIf(o.page, '#tab-rally', 450);
   return { ...o, block: s.title === T('rally.stage.block'), FL: idOf('defR.FL'), BR: idOf('defR.BR') };
 }
 const closeSheet = page => tapIf(page, '.sheet.open [data-act="close"]', 450);
+
+// the Team sheet's Block calls section; every read is safe when it is missing
+const callsSection = page =>
+  page.evaluate(title => {
+    const pick = document.getElementById('callPick'),
+      btn = act => document.querySelector(`[data-act="${act}"]`);
+    return {
+      sheet: !!document.getElementById('planPick'),
+      title: [...document.querySelectorAll('h3')].some(h => h.textContent === title),
+      pick: pick?.value ?? null,
+      options: pick ? [...pick.options].map(o => o.textContent) : [],
+      name: document.getElementById('callNameInput')?.value ?? null,
+      note: document.getElementById('callNoteInput')?.value ?? null,
+      add: btn('newCall') ? { text: btn('newCall').textContent, off: btn('newCall').disabled } : null,
+      remove: btn('removeCall') ? { text: btn('removeCall').textContent, off: btn('removeCall').disabled } : null,
+      full: document.getElementById('callsFull')?.textContent ?? null
+    };
+  }, T('team.calls.title'));
+const pickCall = async (page, id) => {
+  await page.selectOption('#callPick', id, { timeout: 1000 }).catch(() => {});
+  await sleep(600);
+};
+const typeIn = async (page, sel, text) => {
+  await page.fill(sel, text, { timeout: 1000 }).catch(() => {});
+  await sleep(300);
+};
+const call = (n, def = {}) => ({ id: 'c' + n, name: n === 1 ? '' : 'Call ' + n, note: '', at: 0, def });
+const teamStore = (calls, extra = {}) => ({ ...VB.defaultStore(), calls, ...extra });
+// a team link as the owner's board would build it, on a given day; days as the board writes them in English ("7 Dec")
+const D = 20420;
+const dayIn = (page, d) => page.evaluate(d => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d * 86400000), d);
 
 export default async function () {
   /* ----- their attack opens on the plan's call ----- */
@@ -197,6 +229,142 @@ export default async function () {
         said === T('verdict.hint.savedCall', { call: C1 }) &&
         errors.length === 0,
       { block, picked, BR, before, calls: st.calls, day, said, errors }
+    );
+  }
+
+  /* ----- Team sheet: a new call copies the one on screen, then gets a name and a note ----- */
+  {
+    const one = teamStore([call(1, { 'defR.FL': MOVED })]);
+    const { page, errors, block } = await atBlock(false, one);
+    await tapIf(page, '#tab-team', 450);
+    const first = await callsSection(page);
+    await tapIf(page, '[data-act="newCall"]');
+    await sleep(300); // the board saves 200 ms after a change
+    const made = await callsSection(page);
+    const st = await saved(page);
+    await typeIn(page, '#callNameInput', C2);
+    await typeIn(page, '#callNoteInput', NOTE);
+    const st2 = await saved(page);
+    await tapIf(page, '#tab-rally', 450);
+    const c = await callsOn(page);
+    check(
+      'calls: New call copies the one on screen, is named Call 2, and can be renamed and noted',
+      block &&
+        first.title &&
+        first.pick === 'c1' &&
+        first.add?.text === T('team.calls.add') &&
+        first.add.off === false &&
+        first.remove?.off === true &&
+        st.calls.length === 2 &&
+        st.calls[1].name === T('team.calls.base') + ' 2' &&
+        JSON.stringify(st.calls[1].def) === JSON.stringify({ 'defR.FL': MOVED }) &&
+        made.pick === st.calls[1].id &&
+        made.options.join('|') === [C1, T('team.calls.base') + ' 2'].join('|') &&
+        made.name === T('team.calls.base') + ' 2' &&
+        st2.calls[1].name === C2 &&
+        st2.calls[1].note === NOTE &&
+        c.names.join('|') === [C1 + ' · ' + T('rally.callPlan'), C2].join('|') &&
+        c.on.join() === st.calls[1].id &&
+        c.note === NOTE &&
+        errors.length === 0,
+      { block, first, made, calls: st.calls, renamed: st2?.calls, c, errors }
+    );
+  }
+
+  /* ----- Team sheet: delete needs a second tap on the same call; the last call can't go ----- */
+  {
+    const { page, errors, block } = await atBlock();
+    await tapIf(page, '#tab-team', 450);
+    const shown = (await callsSection(page)).pick; // the plan's call against their zone 4
+    await tapIf(page, '[data-act="removeCall"]');
+    const armedText = (await callsSection(page)).remove?.text;
+    await pickCall(page, 'c1');
+    const otherText = (await callsSection(page)).remove?.text; // the confirm stays with the call it was asked for
+    await tapIf(page, '[data-act="removeCall"]');
+    await pickCall(page, 'c2');
+    await tapIf(page, '[data-act="removeCall"]');
+    await sleep(300);
+    const kept = (await saved(page)).calls.length;
+    await tapIf(page, '[data-act="removeCall"]');
+    await sleep(300);
+    const st = await saved(page);
+    const left = await callsSection(page);
+    await tapIf(page, '#tab-rally', 450);
+    const c = await callsOn(page);
+    check(
+      'calls: delete needs a second tap, is off for the last call, and the plan using it falls back',
+      block &&
+        shown === 'c2' &&
+        armedText === T('app.confirm') &&
+        otherText === T('team.calls.remove') &&
+        kept === 2 &&
+        st.calls.length === 1 &&
+        st.calls[0].id === 'c1' &&
+        st.plans.find(p => p.id === st.plan)?.use.R === undefined &&
+        left.remove?.off === true &&
+        left.remove.text === T('team.calls.remove') &&
+        c.names.join('|') === C1 + ' · ' + T('rally.callPlan') &&
+        c.on.join() === 'c1' &&
+        errors.length === 0,
+      { block, shown, armedText, otherText, kept, calls: st.calls, use: st.plans.find(p => p.id === st.plan)?.use, left, c, errors }
+    );
+  }
+
+  /* ----- Team sheet: the cap ----- */
+  {
+    const seven = teamStore([1, 2, 3, 4, 5, 6, 7].map(n => call(n)));
+    const { page, errors } = await open({ w: 360, h: 640, dpr: 3, mobile: true, store: seven });
+    await tapIf(page, '#tab-team', 450);
+    const before = await callsSection(page);
+    await tapIf(page, '[data-act="newCall"]');
+    const full = await callsSection(page);
+    await tapIf(page, '[data-act="newCall"]');
+    await sleep(300);
+    const st = await saved(page);
+    check(
+      'calls: at 8 calls New call is off and says why',
+      before.add?.off === false &&
+        before.full === null &&
+        full.add?.off === true &&
+        full.full === T('team.calls.full') &&
+        full.options.length === VB.CALLS_MAX &&
+        st.calls.length === VB.CALLS_MAX &&
+        errors.length === 0,
+      { before, full, calls: st?.calls.length, errors }
+    );
+  }
+
+  /* ----- a link older than a call changed on this board says so ----- */
+  {
+    const plans = [{ id: 'p1', name: PLAN, at: D, use: {}, lanes: {} }];
+    const here = teamStore([{ ...call(1), at: D + 1 }], { plans, plan: 'p1', from: 0 });
+    const link = VB.encodeSetup({ ...VB.defaultStore(), plans: [{ id: 'a', name: PLAN, at: 0, use: {}, lanes: {} }], plan: 'a' }, D, true);
+    const { page, errors } = await open({ w: 360, h: 640, dpr: 3, mobile: true, store: here }, link);
+    const told = await page.evaluate(() => {
+      const b = document.getElementById('banner');
+      return b && !b.hidden ? document.getElementById('bannerText').textContent : null;
+    });
+    const want = T('team.fromLink.plans', { plans: PLAN, date: await dayIn(page, D) }) + ' ' + T('team.fromLink.older', { date: await dayIn(page, D + 1) });
+    check('calls: a link dated before a call was edited here says it’s older', told === want && errors.length === 0, { told, want, errors });
+  }
+
+  /* ----- player view: no call management ----- */
+  {
+    const { page, errors } = await open({ w: 360, h: 640, dpr: 3, mobile: true, store: board(true) });
+    await tapIf(page, '#tab-team', 450);
+    const s = await callsSection(page);
+    check(
+      'calls: player view shows no Block calls section',
+      s.sheet &&
+        !s.title &&
+        s.pick === null &&
+        s.name === null &&
+        s.note === null &&
+        s.add === null &&
+        s.remove === null &&
+        s.full === null &&
+        errors.length === 0,
+      { ...s, errors }
     );
   }
 }
