@@ -194,10 +194,16 @@ export interface Setup {
   player: boolean; // a view-only code
 }
 export type Decoded = { ok: true; setup: Setup } | { ok: false; error: ImportError };
+export type QuizKind = 'whistle' | 'call' | 'plan';
+export type QuizKinds = 'whistle' | 'calls' | 'both';
 export interface QuizQuestion {
+  kind?: QuizKind; // missing = 'whistle'
   step: number;
   weServe: boolean;
   id: Id;
+  side?: Side; // call and plan questions
+  call?: string; // call and plan questions: the call checked against
+  plan?: string; // plan questions: the plan's id
 }
 export interface QuizResult {
   ok: boolean;
@@ -270,8 +276,11 @@ export interface Core {
   applySetup(store: Store, setup: Setup): void;
   setupSummary(setup: Setup): Record<string, string | number>;
   sameSetup(store: Store, setup: Setup): boolean;
-  quizQuestion(store: Store, rnd: () => number, who: string): QuizQuestion; // who: a court id, or 'any'
+  quizQuestion(store: Store, rnd: () => number, who: string, kinds?: QuizKinds): QuizQuestion; // who: a court id, or 'any'
   quizCheck(store: Store, q: QuizQuestion, p: Pt): QuizResult;
+  quizPlanChoices(store: Pick<Store, 'calls' | 'plans'>): { plan: string; side: Side; call: string }[];
+  clampQuiz(L: Lineup, q: QuizQuestion, p: Pt): Pt;
+  sameQuestion(a: QuizQuestion | null, b: QuizQuestion): boolean;
 }
 // What only the core uses (and the unit tests reach): its own tables and helpers. The core parts are typed with this.
 export interface CoreInternal extends Core {

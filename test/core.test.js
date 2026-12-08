@@ -1043,6 +1043,99 @@ test('quiz on our serve under the 2025-28 rule: only the distance counts', () =>
   assert.deepEqual([r.ok, r.legal, r.state], [false, true, null]);
 });
 
+test('calls questions ask about a player on court, on a call of the team, against one of their attacks', () => {
+  const rnd = rng(5),
+    store = VB.defaultStore();
+  VB.addCall(store, '1', 1); // a second call
+  const kinds = new Set(),
+    sides = new Set(),
+    calls = new Set();
+  for (let i = 0; i < 300; i++) {
+    const q = VB.quizQuestion(store, rnd, 'any', 'calls');
+    assert.equal(q.kind, 'call'); // no plan has a choice yet
+    assert.ok(VB.lineup(q.step, q.weServe, store.set).court.includes(q.id), JSON.stringify(q));
+    assert.ok(store.calls.some(c => c.id === q.call));
+    kinds.add(q.kind);
+    sides.add(q.side);
+    calls.add(q.call);
+  }
+  assert.deepEqual([...sides].sort(), ['C', 'L', 'R']);
+  assert.equal(calls.size, 2);
+  for (let i = 0; i < 100; i++) {
+    const q = VB.quizQuestion(store, rnd, 'L', 'calls');
+    assert.equal(q.id, 'L');
+    assert.ok(VB.lineup(q.step, q.weServe, store.set).liberoIn);
+  }
+});
+
+test('plan questions only come from a plan and side with a choice of an existing call', () => {
+  const rnd = rng(7),
+    store = VB.defaultStore();
+  const second = VB.addCall(store, '1', 1);
+  VB.useCall(store, 'R', second.id); // the open plan uses it against their zone 4
+  store.plans[0].use.C = 'c9'; // a call that is gone: no plan question against the quick
+  assert.deepEqual(VB.quizPlanChoices(store), [{ plan: store.plans[0].id, side: 'R', call: second.id }]);
+  let plan = 0,
+    call = 0;
+  for (let i = 0; i < 400; i++) {
+    const q = VB.quizQuestion(store, rnd, 'any', 'calls');
+    if (q.kind === 'plan') {
+      plan++;
+      assert.deepEqual([q.plan, q.side, q.call], [store.plans[0].id, 'R', second.id]);
+    } else call++;
+  }
+  assert.ok(plan > 120 && call > 120, `about half each: ${plan}/${call}`);
+});
+
+test('"both" mixes whistle and calls questions; left out, the quiz asks only at the whistle', () => {
+  const rnd = rng(9),
+    store = VB.defaultStore(),
+    seen = { whistle: 0, call: 0 };
+  for (let i = 0; i < 300; i++) seen[VB.quizQuestion(store, rnd, 'any', 'both').kind]++;
+  assert.ok(seen.whistle > 100 && seen.call > 100, JSON.stringify(seen));
+  for (let i = 0; i < 50; i++) assert.equal(VB.quizQuestion(store, rnd, 'any').kind, 'whistle');
+});
+
+test('a calls answer is right within a metre of the call spot the Rally sheet draws, and no rule applies', () => {
+  const store = VB.defaultStore();
+  const L = VB.lineup(2, false, store.set),
+    id = VB.slots(L, store.set).FL;
+  store.calls[0].def['defR.FL'] = [2, 1];
+  const q = { kind: 'call', step: 2, weServe: false, id, side: 'R', call: store.calls[0].id };
+  let r = VB.quizCheck(store, q, [2, 1]);
+  assert.deepEqual([r.ok, r.legal, r.state, r.dist, r.faults.length], [true, true, null, 0, 0]);
+  assert.deepEqual(r.target, [2, 1]);
+  assert.deepEqual(r.target, VB.buildScript(store, { step: 2, weServe: false, scenario: 'attack', side: 'R', call: q.call }).poses[1][id].p);
+  r = VB.quizCheck(store, q, [2, 1.9]);
+  assert.deepEqual([r.ok, r.dist], [true, 0.9]);
+  r = VB.quizCheck(store, q, [2, 2.2]);
+  assert.deepEqual([r.ok, r.legal], [false, true]);
+  // the call checked is the question's, not the plan's or the one on screen
+  store.view.call = null;
+  const other = { ...q, call: 'c-missing' }; // an unknown id falls back like the Rally sheet does
+  assert.deepEqual(
+    VB.quizCheck(store, other, [2, 1]).target,
+    VB.buildScript(store, { step: 2, weServe: false, scenario: 'attack', side: 'R', call: 'c-missing' }).poses[1][id].p
+  );
+});
+
+test('a calls answer is clamped like a defence spot, a whistle answer as today', () => {
+  const store = VB.defaultStore(),
+    L = VB.lineup(0, false, store.set);
+  const far = [40, 40];
+  assert.deepEqual(VB.clampQuiz(L, { kind: 'call', step: 0, weServe: false, id: 'S', side: 'R', call: 'c1' }, far), VB.clampAnchor('defR.FL', far));
+  assert.deepEqual(VB.clampQuiz(L, { step: 0, weServe: false, id: 'S' }, far), VB.clampWhistle(L, 'S', far));
+});
+
+test('sameQuestion tells questions apart by kind, side and call as well', () => {
+  const a = { kind: 'call', step: 1, weServe: true, id: 'S', side: 'R', call: 'c1' };
+  assert.ok(VB.sameQuestion(a, { ...a }));
+  assert.ok(!VB.sameQuestion(a, { ...a, side: 'C' }));
+  assert.ok(!VB.sameQuestion(a, { ...a, call: 'c2' }));
+  assert.ok(!VB.sameQuestion(null, a));
+  assert.ok(VB.sameQuestion({ step: 1, weServe: true, id: 'S' }, { kind: 'whistle', step: 1, weServe: true, id: 'S' }));
+});
+
 /* ---------- game plans ---------- */
 test('a board saved before plans upgrades to one plan on a call of its own, and every spot and lane reads the same', () => {
   const raw = {
