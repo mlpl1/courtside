@@ -1329,6 +1329,12 @@ test('calls: notes are trimmed and cut to 140, names like plan names, the next n
   assert.equal(VB.useCall(s, 'R', 'c9'), false, 'an unknown call');
   assert.deepEqual(VB.openPlan(s).use, {});
 });
+test('calls: the next name skips the names unnamed calls show by position ("Call 2" at index 1)', () => {
+  const with_ = (...names) => ({ ...VB.defaultStore(), calls: names.map((name, i) => ({ id: 'c' + (i + 1), name, note: '', at: 0, def: {} })) });
+  assert.equal(VB.nextCallName(with_('', ''), 'Call'), 'Call 3', 'an upgraded unnamed call at index 1 shows as Call 2');
+  assert.equal(VB.nextCallName(with_('', 'Call 2'), 'Call'), 'Call 3');
+  assert.equal(VB.nextCallName(with_(''), 'Call'), 'Call 2', 'the first call shows as the standard defence, not Call 1');
+});
 test("the rally reads the defence of the call on screen: the plan's call for that side, or the one picked", () => {
   const s = VB.defaultStore();
   VB.addCall(s, 'Call 2', 0);

@@ -63,11 +63,12 @@ export default function (VB) {
     return true;
   };
 
-  // "Call" -> "Call 2" -> "Call 3": like a plan copy's name.
+  // "Call" -> "Call 2" -> "Call 3": like a plan copy's name. An unnamed call past the first already shows as
+  // "Call <position>" (callName in src/app/text.ts), so that name is taken too.
   VB.nextCallName = (store, base) =>
     nextName(
       VB,
-      store.calls.map(c => c.name),
+      store.calls.map((c, i) => c.name || (i > 0 ? base + ' ' + (i + 1) : '')),
       base
     );
 
