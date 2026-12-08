@@ -5,6 +5,7 @@
 **Goal:** The team keeps a list of block calls (name, note, where all six stand against each attack side). Each plan picks one call per side. The Rally sheet switches calls, and the sentence under the court is written from the pucks.
 
 **Architecture:**
+
 - Defence spots (`defR.*`, `defC.*`, `defL.*`) move out of the plans into team-wide `store.calls`.
 - A plan keeps `use: { R?, C?, L? }`, call ids.
 - Which call is on screen is device-only: `store.view.call`, where `null` means the plan's call for the side.
@@ -159,7 +160,10 @@ test('upgrade: every plan shows the defence it showed before', () => {
   const s = VB.sanitizeStore(JSON.parse(JSON.stringify(old)));
   assert.equal(s.v, 3);
   assert.equal(s.calls.length, 3); // standard + "vs Team A" (shared with p2) + "vs Team B"
-  assert.deepEqual(s.calls.map(c => c.name), ['', 'vs Team A', 'vs Team B']);
+  assert.deepEqual(
+    s.calls.map(c => c.name),
+    ['', 'vs Team A', 'vs Team B']
+  );
   for (const plan of old.plans)
     for (const side of ['R', 'C', 'L'])
       for (const slot of ['FL', 'FM', 'FR', 'BL', 'BM', 'BR']) {
@@ -175,8 +179,14 @@ test('a frozen version 2 code decodes into calls the same way, and keeps its vie
   const r = VB.decodeSetup(V2.code);
   assert.ok(r.ok);
   assert.equal(r.setup.player, true);
-  assert.deepEqual(r.setup.calls.map(c => c.name), ['', 'vs Team A', 'vs Team B']);
-  assert.deepEqual(r.setup.plans.map(p => p.use.R), ['c2', 'c2', 'c3']); // a plan with any own spot uses its call on every side
+  assert.deepEqual(
+    r.setup.calls.map(c => c.name),
+    ['', 'vs Team A', 'vs Team B']
+  );
+  assert.deepEqual(
+    r.setup.plans.map(p => p.use.R),
+    ['c2', 'c2', 'c3']
+  ); // a plan with any own spot uses its call on every side
 });
 test("vrb3 round-trips calls, notes, dates and each plan's choices", () => {
   const s = VB.sanitizeStore(JSON.parse(JSON.stringify(V2.store)));
@@ -216,7 +226,8 @@ test('sanitizeStore drops unknown call ids from plans and the view, and caps cal
 });
 ```
 
-  Also add a `test/state.test.js` case: a `v: 2` store saved in `localStorage` loads as `v: 3` with its calls.
+Also add a `test/state.test.js` case: a `v: 2` store saved in `localStorage` loads as `v: 3` with its calls.
+
 - [ ] **Step 3: Run and see them fail.** Run: `npm test`. Expected: the new tests FAIL (no `calls`, no `vrb3`).
 - [ ] **Step 4: Implement the Interfaces above.**
   - The app edits listed under Files are mechanical. After them, `npm test` (which typechecks the app) must pass.
@@ -251,32 +262,32 @@ deep:  of the rest (y >= TIP), the one with the largest y, if that y >= DEEP (on
 left / right: every other rest player, by x < MID
 ```
 
-  - `callName(c: Call, i: number): string` in `text.ts`:
-    - `c.name` if set;
-    - else `t('rally.callDefault')` for `i === 0`;
-    - else `t('team.calls.base') + ' ' + (i + 1)`. This task adds `team.calls.base` (en `Call`, it `Chiamata`); Task 4 uses it for new names.
-  - `stageText` for `'block'` joins these with spaces:
-    1. `t('rally.explain.def.open.' + side)`;
-    2. `t('rally.explain.def.call', { call: callName(...) })`;
-    3. the groups in the order block, tip, line, cross, deep. For side R, line = `right` and cross = `left`; for L, line = `left` and cross = `right`; for C, use `def.left` / `def.right`. Each non-empty group gives `t('rally.explain.def.<group>', { who: listOf(names) }, count)`, a counted text. An empty `block` gives `def.blockNone`;
-    4. the call's note, if any.
+- `callName(c: Call, i: number): string` in `text.ts`:
+  - `c.name` if set;
+  - else `t('rally.callDefault')` for `i === 0`;
+  - else `t('team.calls.base') + ' ' + (i + 1)`. This task adds `team.calls.base` (en `Call`, it `Chiamata`); Task 4 uses it for new names.
+- `stageText` for `'block'` joins these with spaces:
+  1. `t('rally.explain.def.open.' + side)`;
+  2. `t('rally.explain.def.call', { call: callName(...) })`;
+  3. the groups in the order block, tip, line, cross, deep. For side R, line = `right` and cross = `left`; for L, line = `left` and cross = `right`; for C, use `def.left` / `def.right`. Each non-empty group gives `t('rally.explain.def.<group>', { who: listOf(names) }, count)`, a counted text. An empty `block` gives `def.blockNone`;
+  4. the call's note, if any.
 - **Copy** (the English is exact; Italian follows the existing `it/rally.ts` wording; counted texts per the `add-text` skill):
 
-| key | en (one / other) | it (one / other) |
-|---|---|---|
-| `callDefault` | Standard defence | Difesa standard |
-| `explain.def.open.R` | They attack from their zone 4, on your right. | Attaccano dal loro posto 4, alla vostra destra. |
-| `explain.def.open.L` | They attack from their zone 2, on your left. | Attaccano dal loro posto 2, alla vostra sinistra. |
-| `explain.def.open.C` | Their middle hits a quick. | Il loro centrale attacca un primo tempo. |
-| `explain.def.call` | {call}: | {call}: |
-| `explain.def.block` | {who} blocks. / {who} block. | {who} a muro. / {who} a muro. |
-| `explain.def.blockNone` | Nobody blocks. | Nessuno a muro. |
-| `explain.def.tip` | {who} takes the tip. / {who} take the tip. | {who} sul pallonetto, dentro i 3 metri. / (same) |
-| `explain.def.line` | {who} takes the line. / {who} take the line. | {who} sul lungolinea. / (same) |
-| `explain.def.cross` | {who} takes the cross-court ball. / {who} take the cross-court ball. | {who} sulla diagonale. / (same) |
-| `explain.def.left` | {who} defends the left side. / {who} defend the left side. | {who} difende il lato sinistro. / {who} difendono il lato sinistro. |
-| `explain.def.right` | {who} defends the right side. / {who} defend the right side. | {who} difende il lato destro. / {who} difendono il lato destro. |
-| `explain.def.deep` | {who} stays deep. | {who} resta profondo. |
+| key                     | en (one / other)                                                     | it (one / other)                                                    |
+| ----------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `callDefault`           | Standard defence                                                     | Difesa standard                                                     |
+| `explain.def.open.R`    | They attack from their zone 4, on your right.                        | Attaccano dal loro posto 4, alla vostra destra.                     |
+| `explain.def.open.L`    | They attack from their zone 2, on your left.                         | Attaccano dal loro posto 2, alla vostra sinistra.                   |
+| `explain.def.open.C`    | Their middle hits a quick.                                           | Il loro centrale attacca un primo tempo.                            |
+| `explain.def.call`      | {call}:                                                              | {call}:                                                             |
+| `explain.def.block`     | {who} blocks. / {who} block.                                         | {who} a muro. / {who} a muro.                                       |
+| `explain.def.blockNone` | Nobody blocks.                                                       | Nessuno a muro.                                                     |
+| `explain.def.tip`       | {who} takes the tip. / {who} take the tip.                           | {who} sul pallonetto, dentro i 3 metri. / (same)                    |
+| `explain.def.line`      | {who} takes the line. / {who} take the line.                         | {who} sul lungolinea. / (same)                                      |
+| `explain.def.cross`     | {who} takes the cross-court ball. / {who} take the cross-court ball. | {who} sulla diagonale. / (same)                                     |
+| `explain.def.left`      | {who} defends the left side. / {who} defend the left side.           | {who} difende il lato sinistro. / {who} difendono il lato sinistro. |
+| `explain.def.right`     | {who} defends the right side. / {who} defend the right side.         | {who} difende il lato destro. / {who} difendono il lato destro.     |
+| `explain.def.deep`      | {who} stays deep.                                                    | {who} resta profondo.                                               |
 
 - [ ] **Step 1: Write the failing tests** in `test/core.test.js`:
 
@@ -301,9 +312,10 @@ test('readDefence follows a moved puck, and every player lands in exactly one gr
 });
 ```
 
-  Add a browser check (Task 2's section can be `plans.mjs`):
-  - "defence: the sentence under the court follows a dragged defender". In editor mode, open their attack from zone 4, scrub to the block stage, read `#rallyText`, and drag the FL puck to the net (y ≈ 0.5).
-  - The text must now name three blockers, and must not include the "takes the tip" sentence for that player.
+Add a browser check (Task 2's section can be `plans.mjs`):
+
+- "defence: the sentence under the court follows a dragged defender". In editor mode, open their attack from zone 4, scrub to the block stage, read `#rallyText`, and drag the FL puck to the net (y ≈ 0.5).
+- The text must now name three blockers, and must not include the "takes the tip" sentence for that player.
 - [ ] **Step 2: Run and see them fail.** Run: `npm test`. Expected: FAIL, `readDefence` is not a function.
 - [ ] **Step 3: Implement** `VB.readDefence`, `callName`, the new `stageText` branch and the texts.
   - Remove `explain.block`, `explain.blockOwn` and `VB.hasOwnDefence`.
@@ -336,13 +348,13 @@ test('readDefence follows a moved puck, and every player lands in exactly one gr
 - **Produces, at drag end on a call key:** `showHint(t('verdict.hint.savedCall', { call: callName(shown) }), 2200)` in place of `savedP`.
 - **Copy:**
 
-| key | en | it |
-|---|---|---|
-| `rally.call` | Block call | Chiamata a muro |
-| `rally.callPlan` | plan | piano |
-| `rally.useCall` | Use against {side} in {plan} | Usa contro {side} in {plan} |
+| key                         | en                                            | it                                                  |
+| --------------------------- | --------------------------------------------- | --------------------------------------------------- |
+| `rally.call`                | Block call                                    | Chiamata a muro                                     |
+| `rally.callPlan`            | plan                                          | piano                                               |
+| `rally.useCall`             | Use against {side} in {plan}                  | Usa contro {side} in {plan}                         |
 | `rally.explain.def.notPlan` | Not the plan's call: {plan} uses {call} here. | Non è la chiamata del piano: {plan} qui usa {call}. |
-| `verdict.hint.savedCall` | Saved in {call}, for every plan. | Salvato in {call}, per tutti i piani. |
+| `verdict.hint.savedCall`    | Saved in {call}, for every plan.              | Salvato in {call}, per tutti i piani.               |
 
 - [ ] **Step 1: Write the failing browser checks** in `test/browser/calls.mjs`, at 360 px, starting from a store with two calls (c1 standard and c2 "1" with `defR.FL` moved) and the open plan using c2 against R:
   - **"calls: their attack opens on the plan's call, marked plan"**: the `call` chips show the two names, and the c2 chip text ends with `· plan`. `aria-pressed` is on c2, and `#rallyText` starts with the zone-4 opening.
@@ -381,17 +393,17 @@ test('readDefence follows a moved puck, and every player lands in exactly one gr
   - `<p class="muted" id="callsFull">` with `t('team.calls.full')` when the cap is reached.
 - **Copy:**
 
-| key | en | it |
-|---|---|---|
-| `team.calls.title` | Block calls | Chiamate a muro |
-| `team.calls.name` | Name | Nome |
-| `team.calls.note` | Note | Nota |
-| `team.calls.notePlaceholder` | Why the players behind stand where they do | Perché chi è dietro si mette lì |
-| `team.calls.add` | New call | Nuova chiamata |
-| `team.calls.remove` | Delete call | Elimina chiamata |
-| `team.calls.full` | Up to 8 calls: delete one to add another. | Al massimo 8 chiamate: eliminane una per aggiungerne un'altra. |
+| key                          | en                                         | it                                                             |
+| ---------------------------- | ------------------------------------------ | -------------------------------------------------------------- |
+| `team.calls.title`           | Block calls                                | Chiamate a muro                                                |
+| `team.calls.name`            | Name                                       | Nome                                                           |
+| `team.calls.note`            | Note                                       | Nota                                                           |
+| `team.calls.notePlaceholder` | Why the players behind stand where they do | Perché chi è dietro si mette lì                                |
+| `team.calls.add`             | New call                                   | Nuova chiamata                                                 |
+| `team.calls.remove`          | Delete call                                | Elimina chiamata                                               |
+| `team.calls.full`            | Up to 8 calls: delete one to add another.  | Al massimo 8 chiamate: eliminane una per aggiungerne un'altra. |
 
-  The README line: "Block calls: the team's calls (0, 1, 5…) with where everyone stands against each attack; each plan picks its call."
+The README line: "Block calls: the team's calls (0, 1, 5…) with where everyone stands against each attack; each plan picks its call."
 
 - [ ] **Step 1: Write the failing browser checks** in `test/browser/calls.mjs`:
   - **"calls: New call copies the one on screen, is named Call 2, and can be renamed and noted"**:
