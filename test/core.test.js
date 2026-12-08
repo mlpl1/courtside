@@ -1230,6 +1230,8 @@ test('a frozen version 2 code decodes into calls the same way, and keeps its vie
   const r = VB.decodeSetup(V2.code);
   assert.ok(r.ok);
   assert.equal(r.setup.player, true);
+  const owner = JSON.parse(unframe(V2.code)).slice(0, 7); // the same plans as a step-1 owner code: no view-only flag
+  assert.equal(VB.decodeSetup(frame(owner)).setup.player, false);
   assert.deepEqual(
     r.setup.calls.map(c => c.name),
     ['', 'vs Team A', 'vs Team B']

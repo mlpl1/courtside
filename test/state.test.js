@@ -175,3 +175,25 @@ test('editSetup does nothing in player view; viewChange still works', async () =
   }, 'quiet');
   assert.equal(store.set.lines, false);
 });
+
+test('resetting everything brings back the one standard call, and no plan keeps a choice of a call that is gone', async () => {
+  globalThis.requestAnimationFrame ??= () => 0;
+  const { resetAll } = await import('../src/app/actions.ts');
+  globalThis.localStorage = memory();
+  loadStore();
+  mutate(d => {
+    VB.addCall(d, 'Call 2', 1);
+    VB.setAnchor(d, 'defR.BL', [1, 9]);
+    VB.useCall(d, 'R', 'c2');
+    VB.addPlan(d, 'B', 1);
+    VB.useCall(d, 'L', 'c2');
+  });
+  resetAll();
+  const s = snapshot();
+  assert.deepEqual(s.calls, VB.defaultStore().calls);
+  assert.deepEqual(
+    s.plans.map(p => p.use),
+    [{}, {}]
+  );
+  assert.equal(s.view.call, null);
+});
