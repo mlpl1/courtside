@@ -74,7 +74,8 @@ export const rally = {
   from: 'They attack from',
   call: 'Block call',
   callPlan: 'plan', // after the name of the plan's call for this side
-  useCall: 'Use against {side} in {plan}',
+  // one whole text per side: the side labels above are capitalised chip labels
+  useCall: { R: 'Use against their zone 4 in {plan}', C: 'Use against their quick in {plan}', L: 'Use against their zone 2 in {plan}' },
   lanes: 'Attack lanes in {rot}',
   ctx: { r: 'First attack after receive', t: 'Transition and free ball' },
   lines: 'Lines between checked pairs',

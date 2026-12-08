@@ -68,7 +68,7 @@ export default function Rally() {
           <div class="row">
             <Btn
               act="useCall"
-              label={t('rally.useCall', { side: t(`rally.side.${cur().side}`), plan: planName(VB.openPlan(store)) })}
+              label={t(`rally.useCall.${cur().side}`, { plan: planName(VB.openPlan(store)) })}
               onClick={() => {
                 const side = cur().side,
                   id = cur().call;

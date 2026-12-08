@@ -89,7 +89,7 @@ export default async function () {
     const other = await callsOn(page);
     const after = (await puck(page, FL)).p;
     const strip = (await state(page)).text; // the line under the court says it too, with the sheet out of the way
-    const want = T('rally.useCall', { side: T('rally.side.R'), plan: PLAN });
+    const want = T('rally.useCall.R', { plan: PLAN });
     await tapIf(page, '[data-act="useCall"]');
     await sleep(300); // the board saves 200 ms after a change
     const used = await callsOn(page);

@@ -254,8 +254,10 @@
   "rally.explain.def.notPlan": "Not the plan's call: <plan> uses <call> here.",
   "rally.call": "Block call",
   "rally.callPlan": "plan",
-  "rally.useCall": "Use against <side> in <plan>",
-  "verdict.hint.savedCall": "Saved in <call>, for every plan."
+  "verdict.hint.savedCall": "Saved in <call>, for every plan.",
+  "rally.useCall.R": "Use against their zone 4 in <plan>",
+  "rally.useCall.C": "Use against their quick in <plan>",
+  "rally.useCall.L": "Use against their zone 2 in <plan>"
  },
  "it": {
   "app.title": "Lavagna rotazioni",
@@ -512,7 +514,9 @@
   "rally.explain.def.notPlan": "Non è la chiamata del piano: <plan> qui usa <call>.",
   "rally.call": "Chiamata a muro",
   "rally.callPlan": "piano",
-  "rally.useCall": "Usa contro <side> in <plan>",
-  "verdict.hint.savedCall": "Salvato in <call>, per tutti i piani."
+  "verdict.hint.savedCall": "Salvato in <call>, per tutti i piani.",
+  "rally.useCall.R": "Usa contro il loro posto 4 in <plan>",
+  "rally.useCall.C": "Usa contro il loro primo tempo in <plan>",
+  "rally.useCall.L": "Usa contro il loro posto 2 in <plan>"
  }
 }

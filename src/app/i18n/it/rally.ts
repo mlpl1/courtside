@@ -72,7 +72,7 @@ export const rally: Catalog['rally'] = {
   from: 'Da dove attaccano',
   call: 'Chiamata a muro',
   callPlan: 'piano',
-  useCall: 'Usa contro {side} in {plan}',
+  useCall: { R: 'Usa contro il loro posto 4 in {plan}', C: 'Usa contro il loro primo tempo in {plan}', L: 'Usa contro il loro posto 2 in {plan}' },
   lanes: "Corsie d'attacco in {rot}",
   ctx: { r: 'Primo attacco dopo la ricezione', t: 'Contrattacco e free ball' },
   lines: 'Linee tra le coppie controllate',
