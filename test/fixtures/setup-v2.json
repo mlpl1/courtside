@@ -1,0 +1,102 @@
+{
+  "about": "A version 2 setup code and the step-2 store it was made from, by the board on 2026-12-08 (commit 49b0a07, before block calls). Never regenerate: codes and stores already saved must keep loading.",
+  "code": "vrb28CdGQnTU0OFjyxiwAHCxDEDWYeBTQHjt9R7lqqbtJG3h5XOXJitpGEphQtTUF5H2JC9LniPCc3VNWWzzzBmqa4zvHfqlXxzfCj6Ku5BCwwgdl8z5QgyDEqSvJDTcc7EtjcTwP9am8gaiw9oscG6CfQVCHYcN7MEytkj3NopeM5b0Aky27w96ovUXKwmfj8cquDbk6EzYPIOXfLXOwBmnKN7yvPL4YrpbYZtKyUwJe77hsegtEwEToctZGLo8DdHxOWA9QiYqAzvwNtQC7UX6",
+  "store": {
+    "v": 2,
+    "lang": null,
+    "names": {
+      "S": "Giulia",
+      "OH1": "Marta"
+    },
+    "set": {
+      "serveMode": "free",
+      "liberoZone": 5,
+      "libero": true,
+      "lines": true
+    },
+    "wf": {},
+    "pat": {
+      "base.BM": [
+        4.6,
+        7.9
+      ]
+    },
+    "plans": [
+      {
+        "id": "p1",
+        "name": "vs Team A",
+        "at": 20490,
+        "def": {
+          "defR.FL": [
+            3,
+            2
+          ],
+          "defL.BM": [
+            4,
+            7.5
+          ]
+        },
+        "lanes": {}
+      },
+      {
+        "id": "p2",
+        "name": "",
+        "at": 20495,
+        "def": {
+          "defR.FL": [
+            3,
+            2
+          ],
+          "defL.BM": [
+            4,
+            7.5
+          ]
+        },
+        "lanes": {}
+      },
+      {
+        "id": "p3",
+        "name": "vs Team B",
+        "at": 20498,
+        "def": {
+          "defC.FR": [
+            6,
+            1.5
+          ]
+        },
+        "lanes": {
+          "2t": {
+            "OH": "L",
+            "MB": "C",
+            "OPP": "R",
+            "OHb": "BC"
+          }
+        }
+      }
+    ],
+    "plan": "p1",
+    "player": false,
+    "me": null,
+    "from": 0,
+    "match": {
+      "step": 0,
+      "weServe": true,
+      "us": 0,
+      "them": 0,
+      "target": 25,
+      "sets": {
+        "us": 0,
+        "them": 0
+      },
+      "n": 0,
+      "log": [],
+      "hist": []
+    },
+    "view": {
+      "scenario": "start",
+      "side": "R",
+      "setTo": "OH",
+      "passer": null
+    }
+  }
+}
