@@ -397,6 +397,11 @@
     fill: none;
     stroke: var(--court-line);
   }
+  .puck .me-ring {
+    fill: none;
+    stroke: var(--court-line);
+    stroke-linecap: round;
+  }
   .puck .foot {
     fill: var(--puck-rim);
   }

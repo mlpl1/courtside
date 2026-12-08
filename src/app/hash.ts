@@ -2,7 +2,7 @@
 import VB from '../core.js';
 import type { Setup } from '../core.js';
 import { store } from './state.ts';
-import { editSetup } from './edit.ts';
+import { viewChange } from './edit.ts';
 import { ui, setUi } from './uiState.ts';
 import { t } from './text.ts';
 import { toast } from './toast.ts';
@@ -23,7 +23,8 @@ export function checkHash(): void {
     toast(t(`team.error.${res.error}`), 4500);
     return;
   }
-  if (VB.sameSetup(store, res.setup)) return; // this setup is already loaded
+  // this setup is already loaded (a team link counts as loaded only on a board already in player view)
+  if (VB.sameSetup(store, res.setup) && (!res.setup.player || store.player)) return;
   setUi(u => {
     u.pending = res.setup;
   });
@@ -33,7 +34,7 @@ export function checkHash(): void {
 // applySetup assigns objects as they are, and two stores holding one object see each other's changes.
 export function doImport(setup: Setup): void {
   const own: Setup = JSON.parse(JSON.stringify(setup));
-  editSetup(s => VB.applySetup(s, own), 'rally');
+  viewChange(s => VB.applySetup(s, own), 'rally');
   setUi(u => {
     u.imp = { text: '', res: null, done: true };
     u.pending = null;

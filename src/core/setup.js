@@ -18,6 +18,9 @@ export default function (VB) {
       pat: {}, // team spots after the whistle: { 'base.BL': [x, y] } (defence spots live in the plans)
       plans: [{ id: 'p1', name: '', at: 0, def: {}, lanes: {} }], // game plans: defence spots { 'defR.BL': [x, y] } and attack lanes { '0r': { OH, MB, OPP, OHb } }
       plan: 'p1', // the open plan
+      player: false, // view-only: the board shows the plans of a shared link and cannot change them
+      me: null, // the player the view highlights (device only, never in a setup code)
+      from: 0, // the day the plans last loaded were shared (device only)
       match: VB.newMatch({}),
       view: { scenario: 'start', side: 'R', setTo: 'OH', passer: null }
     };
@@ -191,6 +194,9 @@ export default function (VB) {
       s.plans[0].def = planKeys(pat, true);
       s.plans[0].lanes = cleanLanes(raw.lanes);
     }
+    s.player = raw.player === true;
+    if (VB.IDS.includes(raw.me)) s.me = raw.me;
+    if (isInt(raw.from, 0, 1e6)) s.from = raw.from;
     s.match = cleanMatch(raw.match);
     if (isObj(raw.view)) {
       const v = raw.view;
@@ -317,14 +323,14 @@ export default function (VB) {
   const part = o => (Object.keys(o).length ? o : 0);
 
   // open: the index of the plan the code says is open; sameSetup passes 0 so that which plan is open does not count
-  function encode(store, day, open) {
+  function encode(store, day, open, player = false) {
     const names = VB.IDS.map(id => store.names[id] || '');
     while (names.length && !names[names.length - 1]) names.pop();
     const wf = {};
     for (const key of Object.keys(store.wf)) wf[key] = VB.STARTERS.map(id => (store.wf[key][id] ? cm(store.wf[key][id]) : 0));
     const flags = SERVE_MODES.indexOf(store.set.serveMode) * 4 + (store.set.liberoZone === 6 ? 2 : 0) + (store.set.libero ? 1 : 0);
     const plans = store.plans.map(p => [p.name, p.at, part(spotsOf(p.def)), part(lanesOf(p.lanes))]);
-    const bytes = utf8(JSON.stringify([names.length ? names : 0, flags, part(wf), part(spotsOf(store.pat)), plans, open, day]));
+    const bytes = utf8(JSON.stringify([names.length ? names : 0, flags, part(wf), part(spotsOf(store.pat)), plans, open, day, player ? 1 : 0]));
     let n = BigInt(
       '0x01' +
         bytes
@@ -339,7 +345,7 @@ export default function (VB) {
     }
     return 'vrb2' + out;
   }
-  VB.encodeSetup = (store, day = 0) => encode(store, day, Math.max(0, store.plans.indexOf(VB.openPlan(store))));
+  VB.encodeSetup = (store, day = 0, player = false) => encode(store, day, Math.max(0, store.plans.indexOf(VB.openPlan(store))), player);
 
   // Returns { ok: true, setup } or { ok: false, error: 'format' | 'version' | 'damaged' }.
   VB.decodeSetup = function (text) {
@@ -405,7 +411,8 @@ export default function (VB) {
         pat: planKeys(pat, false),
         plans,
         plan: plans.some(q => q.id === open) ? open : plans[0].id,
-        day
+        day,
+        player: v2 && p[7] === 1
       }
     };
   };
@@ -415,8 +422,11 @@ export default function (VB) {
     Object.assign(store.set, setup.set);
     store.wf = setup.wf;
     store.pat = setup.pat;
+    const keep = VB.openPlan(store).name; // an unnamed plan has no name to follow
     store.plans = setup.plans;
-    store.plan = setup.plan;
+    store.plan = ((keep && setup.plans.find(p => p.name === keep)) || setup.plans.find(p => p.id === setup.plan) || setup.plans[0]).id;
+    if (setup.player) store.player = true; // sticky: only "Leave player view" turns it off
+    store.from = setup.day;
   };
   VB.setupSummary = setup => ({
     names: Object.keys(setup.names).length,

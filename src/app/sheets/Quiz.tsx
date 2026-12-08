@@ -2,16 +2,15 @@
 import { Show } from 'solid-js';
 import VB from '../../core.js';
 import type { Id } from '../../core.js';
-import { store } from '../state.ts';
 import { ui, setUi } from '../uiState.ts';
-import { t, code, nameOf, rotName, phaseName, pairText, metres } from '../text.ts';
+import { t, pickName, nameOf, rotName, phaseName, pairText, metres } from '../text.ts';
 import { infoModel } from '../court/draw.ts';
 import { quizStart, quizNext, quizCheck, quizStop } from '../actions.ts';
 import { SheetHead, Field, Btn } from './bits.tsx';
 
 export default function Quiz() {
   const q = () => ui.quiz;
-  const who = (v: 'any' | Id) => (v === 'any' ? t('quiz.any') : store.names[v] ? store.names[v] + ' (' + code(v) + ')' : t(`player.role.${v}`));
+  const who = (v: 'any' | Id) => (v === 'any' ? t('quiz.any') : pickName(v));
   return (
     <>
       <SheetHead title={t('app.tab.quiz')} />

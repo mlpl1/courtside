@@ -1,7 +1,7 @@
 // Dragging pucks. One handler on the court picks the nearest puck, so the touch target is larger than the disc.
 import VB from '../../core.js';
 import type { Id, Pt } from '../../core.js';
-import { mutate } from '../state.ts';
+import { store, mutate } from '../state.ts';
 import { editSetup } from '../edit.ts';
 import { ui, setUi } from '../uiState.ts';
 import { tl, court, cur, drawn, rebuild, kick, setPlaying, showHint, stageNow, liftNow } from '../engine.ts';
@@ -58,6 +58,10 @@ export function wireDrag(svg: SVGSVGElement): () => void {
     } else {
       const id = nearestPuck(p, cur.L.court);
       if (!id) return;
+      if (store.player) {
+        showHint(t('verdict.hint.player'));
+        return;
+      }
       setPlaying(false);
       tl.tween = null;
       tl.morph = null;

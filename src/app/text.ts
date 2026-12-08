@@ -12,6 +12,8 @@ export const lang = (): Lang => store.lang || LANGS.find(l => (navigator.languag
 export const t = translator((): Flat => catalogs[lang()], fill, missingKeyAsPath);
 export const code = (id: Id): string => t(`player.code.${id}`);
 export const nameOf = (id: Id): string => store.names[id] || code(id); // how a player is called in sentences
+// how a player is listed in a picker: "Marta (OH2)", or the role when there is no name
+export const pickName = (id: Id): string => (store.names[id] ? store.names[id] + ' (' + code(id) + ')' : t(`player.role.${id}`));
 export const rotName = (step: number): string => t('court.rotation', { z: VB.ROT_ZONES[VB.normStep(step)] });
 export const phaseName = (weServe: boolean): string => t(weServe ? 'court.phase.serve' : 'court.phase.recv');
 export function listOf(items: string[]): string {

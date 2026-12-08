@@ -4,7 +4,7 @@ import VB from '../../core.js';
 import type { Id, Pt, Overlap } from '../../core.js';
 import type { Info } from '../types.ts';
 import { store } from '../state.ts';
-import { ui } from '../uiState.ts';
+import { ui, frozen } from '../uiState.ts';
 import { tl, court, cur, lastStage, stageNow, atWhistle, setDrawn, setInfo, liftNow, settleNow } from '../engine.ts';
 import { t, nameOf, rotName, phaseName, metres, firstSentence, pairText, stageTitle, stageText } from '../text.ts';
 import { U, ease, easeOut, lerp, dist, clamp01, el } from './geometry.ts';
@@ -76,7 +76,7 @@ function drawPairs(layer: SVGGElement, res: Overlap | null, pos: Partial<Record<
 function drawRegion(layer: SVGGElement, pos: Partial<Record<Id, Pt>>): void {
   layer.replaceChildren();
   const d = tl.drag;
-  if (!d?.moved || ui.quiz.on || d.key !== 'w') return;
+  if (!d?.moved || frozen() || d.key !== 'w') return;
   const reg = VB.legalRegion(cur.L, pos, d.id, cur.mode);
   const box = (r: { x0: number; y0: number; x1: number; y1: number }) => ({ x: r.x0 * U, y: r.y0 * U, width: (r.x1 - r.x0) * U, height: (r.y1 - r.y0) * U });
   const path = (r: { x0: number; y0: number; x1: number; y1: number }) => `M${r.x0 * U} ${r.y0 * U}H${r.x1 * U}V${r.y1 * U}H${r.x0 * U}Z`;
@@ -105,7 +105,7 @@ export const routes: { key: string | null } = { key: null }; // what the arrows 
 // When the rally is paused on a stage, arrows show where everyone goes next.
 function drawRoutes(layer: SVGGElement, tt: number): void {
   const k = Math.round(tt);
-  const show = !tl.drag && !tl.play && !tl.tween && !tl.morph && !ui.quiz.on && Math.abs(tt - k) < 0.02 && k < lastStage();
+  const show = !tl.drag && !tl.play && !tl.tween && !tl.morph && !frozen() && Math.abs(tt - k) < 0.02 && k < lastStage();
   const key = show ? tl.ver + ':' + k : '';
   if (key === routes.key) return;
   routes.key = key;
@@ -181,6 +181,12 @@ export function draw(now: number): void {
       on = L.court.includes(id);
     let p: Pt | null = on ? lerp((cur.poses[i][id] as { p: Pt }).p, (cur.poses[i + 1][id] as { p: Pt }).p, u) : cur.bench[id] || null;
     if (id === asked) p = (q.p as Pt | null) || VB.BENCH;
+    // the player who uses this device ("who are you" in the Team sheet): a ring of their own while on court
+    // (not while a quiz puck waits on the bench to be placed: there the ring would run off the board)
+    const me = on && id === store.me && !(id === asked && !q.p);
+    node.me.setAttribute('opacity', me ? '1' : '0');
+    if (me) node.g.setAttribute('data-me', 'true');
+    else node.g.removeAttribute('data-me');
     if (!p || (q.on && !q.res && id !== asked)) {
       node.g.setAttribute('display', 'none');
       continue;

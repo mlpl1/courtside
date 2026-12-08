@@ -6,7 +6,7 @@ import type { Id, Lang, LogEntry, Scenario } from '../core.js';
 import type { SheetName } from './types.ts';
 import { store, mutate, save } from './state.ts';
 import { editSetup } from './edit.ts';
-import { ui, setUi, isWide } from './uiState.ts';
+import { ui, frozen, setUi, isWide } from './uiState.ts';
 import { changeScript, resetTimeline, showHint, kick } from './engine.ts';
 import { t, nameOf, lang } from './text.ts';
 import { LANGS } from './i18n/catalogs.ts';
@@ -76,7 +76,7 @@ export function leaveQuiz(): void {
   });
 }
 export function showSheet(name: SheetName | null): void {
-  const wasQuiz = ui.quiz.on && name !== 'quiz';
+  const wasQuiz = frozen() && name !== 'quiz';
   const prev = ui.sheet,
     focusInside = !!prev && !!document.getElementById('sheet-' + prev)?.contains(document.activeElement);
   // from one sheet straight to another, neither slides (styles.css); the mark goes once the change is drawn
@@ -101,7 +101,7 @@ export function toggleSheet(name: SheetName): void {
 }
 export function onWide(wide: boolean): void {
   if (wide && !ui.sheet) showSheet('rally');
-  else if (!wide && ui.sheet && !ui.quiz.on) showSheet(null);
+  else if (!wide && ui.sheet && !frozen()) showSheet(null);
 }
 
 // A destructive button asks to be tapped again within 4 s. One timer for all of them: each tap cancels the last one's,

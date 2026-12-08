@@ -28,6 +28,7 @@ export const verdict = {
     dragServer: 'The server stays behind the end line until the ball is hit.',
     savedW: 'Saved for {rot}, {phase}.',
     savedP: 'Saved for every rotation.',
+    player: 'Player view: spots can’t be moved.',
     locked: '{name} carries on from the moment before. Move that spot instead.'
   }
 };

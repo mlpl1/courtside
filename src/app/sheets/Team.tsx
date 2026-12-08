@@ -1,11 +1,12 @@
-// Team sheet: names, libero, serve rule, game plans, sharing and loading a setup code, reset.
+// Team sheet: names, libero, serve rule, game plans, sharing and loading a setup code, reset. In player view (a team
+// link's plans, view only): the plans to switch between, who you are, loading a code and leaving player view.
 import { For, Show, createMemo, createSignal } from 'solid-js';
 import VB from '../../core.js';
-import type { ServeMode } from '../../core.js';
+import type { Id, ServeMode } from '../../core.js';
 import { store, storageOk } from '../state.ts';
-import { editSetup, today } from '../edit.ts';
+import { editSetup, viewChange, today } from '../edit.ts';
 import { ui, setUi } from '../uiState.ts';
-import { t, code, planName, dayText } from '../text.ts';
+import { t, code, pickName, planName, dayText } from '../text.ts';
 import { setName, resetAll, armed } from '../actions.ts';
 import { doImport } from '../hash.ts';
 import { SheetHead, Field, FIELD, FIELD_LABEL, Seg, Btn, Toggle, syncValue } from './bits.tsx';
@@ -20,6 +21,42 @@ const TAG: Record<string, string> = {
   OPP: 'bg-r-opp text-r-opp-ink',
   L: 'bg-r-l text-r-l-ink'
 };
+
+// who uses this device: a view choice, so it stays open in player view
+function Me() {
+  return (
+    <>
+      <Field label={t('team.me.title')}>
+        <select
+          id="meWho"
+          aria-label={t('team.me.title')}
+          aria-describedby="meNote"
+          onChange={e => {
+            const v = e.currentTarget.value as Id | '';
+            viewChange(d => {
+              d.me = v || null;
+            }, 'quiet');
+            setUi(u => {
+              u.quiz.who = v || 'any';
+            });
+          }}
+        >
+          <option value="" selected={!store.me}>
+            {t('team.me.none')}
+          </option>
+          {VB.IDS.map(id => (
+            <option value={id} selected={store.me === id}>
+              {pickName(id)}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <p class="muted" id="meNote">
+        {t('team.me.note')}
+      </p>
+    </>
+  );
+}
 
 export default function Team() {
   const open = () => VB.openPlan(store);
@@ -55,6 +92,26 @@ export default function Team() {
     }
     setNote(t('team.linked'));
   };
+  // the link for the team: a view-only copy of the plans, shared today. Where the clipboard refuses, the page address carries it.
+  const teamLink = () => {
+    const code = VB.encodeSetup(store, today(), true);
+    const fail = () => {
+      setUi(u => {
+        u.hashSeen = code;
+      });
+      try {
+        location.hash = code;
+      } catch {
+        /* nothing more to try */
+      }
+      setNote(t('team.player.copyFail'));
+    };
+    try {
+      navigator.clipboard.writeText(location.href.split('#')[0] + '#' + code).then(() => setNote(t('team.player.copied')), fail);
+    } catch {
+      fail();
+    }
+  };
   const read = () =>
     setUi(u => {
       u.imp.res = VB.decodeSetup(u.imp.text);
@@ -69,76 +126,87 @@ export default function Team() {
   return (
     <>
       <SheetHead title={t('team.players')} />
-      <div class="mt-2.5 grid grid-cols-2 gap-2">
-        {VB.IDS.map(id => (
-          <label class="flex min-w-0 items-center gap-2">
-            <span
-              class={`grid h-7.5 w-10.5 flex-none place-items-center rounded-full border-[1.5px] border-puck-rim font-bold text-sm ${TAG[VB.roleOfId(id)]}`}
-            >
-              {code(id)}
-            </span>
-            <input
-              ref={e => syncValue(e, () => store.names[id] || '')}
-              type="text"
-              id={'name-' + id}
-              data-name={id}
-              maxlength={VB.NAME_MAX}
-              autocomplete="off"
-              autocapitalize="words"
-              spellcheck={false}
-              placeholder={t(`player.role.${id}`)}
-              aria-label={t('team.nameFor', { role: t(`player.role.${id}`) })}
-              onInput={e => setName(id, e.currentTarget.value)}
-            />
-          </label>
-        ))}
-      </div>
-      <div class="row">
-        <Toggle
-          act="libero"
-          label={t('team.libero')}
-          on={store.set.libero}
-          onClick={() => {
-            editSetup(d => {
-              d.set.libero = !d.set.libero;
-            }, 'rally');
-          }}
-        />
-      </div>
-      <Field label={t('team.liberoZone')}>
-        <Seg
-          act="libZone"
-          values={[5, 6] as const}
-          label={z => t(`team.z${z}`)}
-          on={z => store.set.liberoZone === z}
-          pick={z => {
-            editSetup(d => {
-              d.set.liberoZone = z;
-            }, 'details');
-          }}
-        />
-      </Field>
-      <div class={FIELD} role="radiogroup" aria-label={t('team.serve.title')}>
-        <span class={FIELD_LABEL}>{t('team.serve.title')}</span>
-        {MODES.map(mo => (
-          <label class="flex min-h-11 items-start gap-2.5 py-[9px] text-base">
-            <input
-              class="m-0 size-5.5 flex-none accent-ink"
-              type="radio"
-              name="serveMode"
-              id={'serve-' + mo}
-              value={mo}
-              checked={store.set.serveMode === mo}
-              onChange={() => {
-                editSetup(d => {
-                  d.set.serveMode = mo;
-                }, 'rally');
-              }}
-            />
-            <span>{t(`team.serve.${mo}`)}</span>
-          </label>
-        ))}
-      </div>
+      <Show when={store.player}>
+        <div class="note" id="playerNote">
+          <p>{t('team.player.mode')}</p>
+          <Show when={store.from > 0}>
+            <p>{t('team.player.from', { date: dayText(store.from) })}</p>
+          </Show>
+        </div>
+      </Show>
+      <Show when={!store.player}>
+        <div class="mt-2.5 grid grid-cols-2 gap-2">
+          {VB.IDS.map(id => (
+            <label class="flex min-w-0 items-center gap-2">
+              <span
+                class={`grid h-7.5 w-10.5 flex-none place-items-center rounded-full border-[1.5px] border-puck-rim font-bold text-sm ${TAG[VB.roleOfId(id)]}`}
+              >
+                {code(id)}
+              </span>
+              <input
+                ref={e => syncValue(e, () => store.names[id] || '')}
+                type="text"
+                id={'name-' + id}
+                data-name={id}
+                maxlength={VB.NAME_MAX}
+                autocomplete="off"
+                autocapitalize="words"
+                spellcheck={false}
+                placeholder={t(`player.role.${id}`)}
+                aria-label={t('team.nameFor', { role: t(`player.role.${id}`) })}
+                onInput={e => setName(id, e.currentTarget.value)}
+              />
+            </label>
+          ))}
+        </div>
+        <Me />
+        <div class="row">
+          <Toggle
+            act="libero"
+            label={t('team.libero')}
+            on={store.set.libero}
+            onClick={() => {
+              editSetup(d => {
+                d.set.libero = !d.set.libero;
+              }, 'rally');
+            }}
+          />
+        </div>
+        <Field label={t('team.liberoZone')}>
+          <Seg
+            act="libZone"
+            values={[5, 6] as const}
+            label={z => t(`team.z${z}`)}
+            on={z => store.set.liberoZone === z}
+            pick={z => {
+              editSetup(d => {
+                d.set.liberoZone = z;
+              }, 'details');
+            }}
+          />
+        </Field>
+        <div class={FIELD} role="radiogroup" aria-label={t('team.serve.title')}>
+          <span class={FIELD_LABEL}>{t('team.serve.title')}</span>
+          {MODES.map(mo => (
+            <label class="flex min-h-11 items-start gap-2.5 py-[9px] text-base">
+              <input
+                class="m-0 size-5.5 flex-none accent-ink"
+                type="radio"
+                name="serveMode"
+                id={'serve-' + mo}
+                value={mo}
+                checked={store.set.serveMode === mo}
+                onChange={() => {
+                  editSetup(d => {
+                    d.set.serveMode = mo;
+                  }, 'rally');
+                }}
+              />
+              <span>{t(`team.serve.${mo}`)}</span>
+            </label>
+          ))}
+        </div>
+      </Show>
       <h3>{t('team.plans.title')}</h3>
       <Field label={t('team.plans.pick')}>
         <select
@@ -146,7 +214,7 @@ export default function Team() {
           aria-label={t('team.plans.pick')}
           onChange={e => {
             const id = e.currentTarget.value;
-            editSetup(d => VB.choosePlan(d, id), 'details');
+            viewChange(d => VB.choosePlan(d, id), 'details');
           }}
         >
           <For each={store.plans}>
@@ -158,67 +226,82 @@ export default function Team() {
           </For>
         </select>
       </Field>
-      <Field label={t('team.plans.name')}>
-        <input
-          ref={e => syncValue(e, () => open().name)}
-          type="text"
-          id="planNameInput"
-          maxlength={VB.PLAN_NAME_MAX}
-          autocomplete="off"
-          spellcheck={false}
-          placeholder={t('team.plans.unnamed')}
-          aria-label={t('team.plans.name')}
-          onInput={e => {
-            const v = e.currentTarget.value,
-              id = open().id;
-            editSetup(d => VB.renamePlan(d, id, v), 'quiet', true);
-          }}
-        />
-      </Field>
+      <Show when={!store.player}>
+        <Field label={t('team.plans.name')}>
+          <input
+            ref={e => syncValue(e, () => open().name)}
+            type="text"
+            id="planNameInput"
+            maxlength={VB.PLAN_NAME_MAX}
+            autocomplete="off"
+            spellcheck={false}
+            placeholder={t('team.plans.unnamed')}
+            aria-label={t('team.plans.name')}
+            onInput={e => {
+              const v = e.currentTarget.value,
+                id = open().id;
+              editSetup(d => VB.renamePlan(d, id, v), 'quiet', true);
+            }}
+          />
+        </Field>
+      </Show>
       <Show when={open().at > 0}>
         <p class="muted" id="planChanged">
           {t('team.plans.changed', { date: dayText(open().at) })}
         </p>
       </Show>
-      <div class="row">
-        <Btn
-          act="addPlan"
-          label={t('team.plans.add')}
-          onClick={() => {
-            const name = VB.nextPlanName(store, planName(open()));
-            editSetup(d => VB.addPlan(d, name, today()), 'details');
-          }}
-        />
-        <Btn
-          act="removePlan"
-          label={ui.armed === 'removePlan:' + open().id ? t('app.confirm') : t('team.plans.remove')}
-          look="danger"
-          disabled={store.plans.length < 2}
-          onClick={() => {
-            if (!armed('removePlan:' + open().id)) return;
-            const id = open().id;
-            editSetup(d => VB.removePlan(d, id), 'details');
-          }}
-        />
-      </div>
-      <h3>{t('team.share')}</h3>
-      <p class="muted">{t('team.shareText')}</p>
-      <div class={FIELD}>
-        <textarea
-          ref={e => {
-            shareBox = e;
-          }}
-          id="shareCode"
-          readonly
-          rows="3"
-          aria-label={t('team.share')}
-          value={shareCode()}
-        ></textarea>
-      </div>
-      <div class="row">
-        <Btn act="copy" label={t('team.copy')} look="primary" onClick={copy} />
-        <Btn act="link" label={t('team.link')} onClick={link} />
-      </div>
+      <Show when={!store.player}>
+        <div class="row">
+          <Btn
+            act="addPlan"
+            label={t('team.plans.add')}
+            onClick={() => {
+              const name = VB.nextPlanName(store, planName(open()));
+              editSetup(d => VB.addPlan(d, name, today()), 'details');
+            }}
+          />
+          <Btn
+            act="removePlan"
+            label={ui.armed === 'removePlan:' + open().id ? t('app.confirm') : t('team.plans.remove')}
+            look="danger"
+            disabled={store.plans.length < 2}
+            onClick={() => {
+              if (!armed('removePlan:' + open().id)) return;
+              const id = open().id;
+              editSetup(d => VB.removePlan(d, id), 'details');
+            }}
+          />
+        </div>
+      </Show>
+      <Show when={store.player}>
+        <Me />
+      </Show>
+      <Show when={!store.player}>
+        <h3>{t('team.share')}</h3>
+        <p class="muted">{t('team.shareText')}</p>
+        <div class={FIELD}>
+          <textarea
+            ref={e => {
+              shareBox = e;
+            }}
+            id="shareCode"
+            readonly
+            rows="3"
+            aria-label={t('team.share')}
+            value={shareCode()}
+          ></textarea>
+        </div>
+        <div class="row">
+          <Btn act="copy" label={t('team.copy')} look="primary" onClick={copy} />
+          <Btn act="link" label={t('team.link')} onClick={link} />
+        </div>
+        <p class="muted" id="teamLinkText">
+          {t('team.player.teamLinkText')}
+        </p>
+        <div class="row">
+          <Btn act="teamLink" label={t('team.player.teamLink')} onClick={teamLink} />
+        </div>
+      </Show>
       {/* status regions are always in the page, so screen readers announce what appears in them */}
       <div role="status">
         <Show when={note()}>
@@ -282,16 +365,39 @@ export default function Team() {
       <Show when={!storageOk()}>
         <p class="note bad">{t('team.storeOff')}</p>
       </Show>
-      <div class="row">
-        <Btn
-          act="resetAll"
-          label={ui.armed === 'resetAll:' + open().id ? t('app.confirm') : t('team.resetAll')}
-          look="danger"
-          onClick={() => {
-            if (armed('resetAll:' + open().id)) resetAll();
-          }}
-        />
-      </div>
+      <Show
+        when={!store.player}
+        fallback={
+          <>
+            <div class="row">
+              <Btn
+                act="leavePlayer"
+                label={ui.armed === 'leavePlayer' ? t('app.confirm') : t('team.player.leave')}
+                onClick={() => {
+                  if (!armed('leavePlayer')) return;
+                  viewChange(d => {
+                    d.player = false;
+                  }, 'quiet');
+                }}
+              />
+            </div>
+            <p class="muted" id="leaveNote">
+              {t('team.player.leaveNote')}
+            </p>
+          </>
+        }
+      >
+        <div class="row">
+          <Btn
+            act="resetAll"
+            label={ui.armed === 'resetAll:' + open().id ? t('app.confirm') : t('team.resetAll')}
+            look="danger"
+            onClick={() => {
+              if (armed('resetAll:' + open().id)) resetAll();
+            }}
+          />
+        </div>
+      </Show>
     </>
   );
 }

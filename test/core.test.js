@@ -748,7 +748,8 @@ const setupOf = s => ({
   wf: s.wf,
   pat: s.pat,
   plans: s.plans,
-  plan: s.plan
+  plan: s.plan,
+  player: false
 });
 
 // the framing of a setup code, copied from encodeSetup so the tests can build and open payloads of their own
@@ -837,7 +838,7 @@ test('a version 1 code made by an earlier build still decodes, as one plan', () 
     pat = Object.fromEntries(Object.entries(s.pat).filter(([k]) => !VB.isPlanKey(k)));
   assert.deepEqual(VB.decodeSetup(V1.code), {
     ok: true,
-    setup: { names: s.names, set: s.set, wf: s.wf, pat, plans: [{ id: 'p1', name: '', at: 0, def, lanes: s.lanes }], plan: 'p1', day: 0 }
+    setup: { names: s.names, set: s.set, wf: s.wf, pat, plans: [{ id: 'p1', name: '', at: 0, def, lanes: s.lanes }], plan: 'p1', day: 0, player: false }
   });
 });
 test('a version 1 code with a defence spot loads it into the plan, not the team spots', () => {
@@ -888,6 +889,47 @@ test('a code survives being pasted with spaces, line breaks, or inside a link', 
 // A code made by an earlier build, frozen in test/fixtures/setup-v1.json: names, settings, formations, spots early,
 // middle and last in the anchor list, and lanes. If this fails, codes people have already shared no longer import.
 const V1 = JSON.parse(readFileSync(new URL('./fixtures/setup-v1.json', import.meta.url), 'utf8'));
+test('a view-only code carries the flag; an owner code and a version 1 code do not', () => {
+  const store = randomSetup(rng(21));
+  assert.equal(VB.decodeSetup(VB.encodeSetup(store, 20500, true)).setup.player, true);
+  assert.equal(VB.decodeSetup(VB.encodeSetup(store, 20500)).setup.player, false);
+  assert.equal(VB.decodeSetup(V1.code).setup.player, false);
+});
+test('applying a setup keeps me and the open plan by name, and records the share day', () => {
+  const owner = VB.defaultStore();
+  VB.renamePlan(owner, 'p1', 'vs Team A');
+  VB.addPlan(owner, 'Training', 1);
+  const mine = VB.defaultStore();
+  mine.me = 'OH2';
+  VB.applySetup(mine, VB.decodeSetup(VB.encodeSetup(owner, 20500, true)).setup);
+  assert.equal(mine.player, true);
+  assert.equal(mine.from, 20500);
+  VB.choosePlan(mine, mine.plans.find(p => p.name === 'vs Team A').id);
+  VB.addPlan(owner, 'Final', 2); // the owner's newer link opens 'Final'
+  VB.applySetup(mine, VB.decodeSetup(VB.encodeSetup(owner, 20501, true)).setup);
+  assert.equal(mine.me, 'OH2');
+  assert.equal(VB.openPlan(mine).name, 'vs Team A');
+  assert.equal(mine.from, 20501);
+});
+test('player view is sticky: a team link turns it on, an owner code does not turn it off', () => {
+  const owner = randomSetup(rng(22));
+  const mine = VB.defaultStore();
+  VB.applySetup(mine, VB.decodeSetup(VB.encodeSetup(owner, 20500, true)).setup);
+  assert.equal(mine.player, true);
+  VB.applySetup(mine, VB.decodeSetup(VB.encodeSetup(owner, 20501)).setup);
+  assert.equal(mine.player, true); // only "Leave player view" turns it off
+  const editor = VB.defaultStore();
+  VB.applySetup(editor, VB.decodeSetup(VB.encodeSetup(owner, 20500)).setup);
+  assert.equal(editor.player, false);
+});
+test('a store saved by step 1 loads with player view off and nobody highlighted', () => {
+  const s = VB.sanitizeStore({ v: 2, plans: [{ id: 'p1', name: '', at: 0, def: {}, lanes: {} }], plan: 'p1' });
+  assert.equal(s.player, false);
+  assert.equal(s.me, null);
+  assert.equal(s.from, 0);
+  const junk = VB.sanitizeStore({ v: 2, plans: [], player: 'yes', me: 'ZZ', from: -3 });
+  assert.deepEqual([junk.player, junk.me, junk.from], [false, null, 0]);
+});
 test('every spot is in the anchor list of the setup code, which only grows at the end', () => {
   const listed = new Set(VB.SETUP_ANCHORS);
   assert.deepEqual(

@@ -6,7 +6,7 @@ import type { Id } from '../../core.js';
 import type { CourtRefs, PuckNodes } from '../types.ts';
 import { V, U, fitPlanName } from './geometry.ts';
 import { court, resize, kick, script } from '../engine.ts';
-import { ui } from '../uiState.ts';
+import { ui, frozen } from '../uiState.ts';
 import { store } from '../state.ts';
 import { t, code, nameOf, planName } from '../text.ts';
 import { wireDrag } from './drag.ts';
@@ -28,6 +28,15 @@ function Puck(props: { id: Id; node: PuckNodes }) {
       data-id={id}
       aria-label={t(`player.role.${id}`)}
     >
+      {/* "who are you": four heavy arcs outside the passer/hitter ring, open at the sides, top and bottom (the name sits there) */}
+      <circle
+        ref={e => {
+          n.me = e;
+        }}
+        class="me-ring"
+        stroke-width="10"
+        opacity="0"
+      />
       <circle
         ref={e => {
           n.ring = e;
@@ -115,11 +124,11 @@ export default function Court() {
   const w = (V.x1 - V.x0) * U,
     h = (V.y1 - V.y0) * U;
   const refs = { layers: {}, nodes: {}, courtText: {} } as CourtRefs;
-  const placing = () => ui.quiz.on && !!ui.quiz.q; // a quiz question is open: the court takes keys
+  const placing = () => frozen() && !!ui.quiz.q; // a quiz question is open: the court takes keys
   for (const id of VB.IDS) refs.nodes[id] = {} as PuckNodes;
   let wrap!: HTMLDivElement;
   const lines = { class: 'c-line', 'stroke-width': 5 };
-  const bench = () => (script().L.bench.length || ui.quiz.on ? t('court.label.bench') : '');
+  const bench = () => (script().L.bench.length || frozen() ? t('court.label.bench') : '');
 
   // the plan's name follows the open plan and the language ("Opponent" beside it changes length too)
   createEffect(
