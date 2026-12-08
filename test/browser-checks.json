@@ -326,6 +326,7 @@
     "calls: in player view the chips switch but nothing else changes",
     "calls: dragging a defender saves it in the call on screen",
     "calls: New call copies the one on screen, is named Call 2, and can be renamed and noted",
+    "calls: from a rally start, New call shows their attack with it, and a drag saves into the new call",
     "calls: delete needs a second tap, is off for the last call, and the plan using it falls back",
     "calls: at 8 calls New call is off and says why",
     "calls: a link dated before a call was edited here says it’s older",

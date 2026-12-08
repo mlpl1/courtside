@@ -80,13 +80,14 @@ function Calls() {
             const id = e.currentTarget.value;
             viewChange(d => {
               d.view.call = id === VB.planCall(d, d.view.side).id ? null : id; // the plan's call is never a pick of its own
+              d.view.scenario = 'attack'; // their attack, against the call just picked: the next drag edits that one
             }, 'rally');
           }}
         >
           <For each={store.calls}>
             {c => (
               <option value={c.id} selected={c.id === shown().id}>
-                {callNameOf(c.id)}
+                {callNameOf(c.id) + (c.id === VB.planCall(store, store.view.side).id ? ' · ' + t('rally.callPlan') : '')}
               </option>
             )}
           </For>
@@ -129,7 +130,12 @@ function Calls() {
           act="newCall"
           label={t('team.calls.add')}
           disabled={full()}
-          onClick={() => editSetup(d => VB.addCall(d, VB.nextCallName(d, t('team.calls.base')), today()), 'rally')}
+          onClick={() =>
+            editSetup(d => {
+              // the new call goes on screen in their attack (a rally start shows no defence), so the next drag edits it
+              if (VB.addCall(d, VB.nextCallName(d, t('team.calls.base')), today())) d.view.scenario = 'attack';
+            }, 'rally')
+          }
         />
         <Btn
           act="removeCall"

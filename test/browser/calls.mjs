@@ -259,7 +259,7 @@ export default async function () {
         st.calls[1].name === T('team.calls.base') + ' 2' &&
         JSON.stringify(st.calls[1].def) === JSON.stringify({ 'defR.FL': MOVED }) &&
         made.pick === st.calls[1].id &&
-        made.options.join('|') === [C1, T('team.calls.base') + ' 2'].join('|') &&
+        made.options.join('|') === [C1 + ' · ' + T('rally.callPlan'), T('team.calls.base') + ' 2'].join('|') &&
         made.name === T('team.calls.base') + ' 2' &&
         st2.calls[1].name === C2 &&
         st2.calls[1].note === NOTE &&
@@ -268,6 +268,39 @@ export default async function () {
         c.note === NOTE &&
         errors.length === 0,
       { block, first, made, calls: st.calls, renamed: st2?.calls, c, errors }
+    );
+  }
+
+  /* ----- Team sheet: from a rally start, a new call puts their attack with it on screen, so a drag edits it ----- */
+  {
+    const store = VB.defaultStore(); // the rally start on screen, one call
+    const { page, errors } = await open({ w: 360, h: 640, dpr: 3, mobile: true, store });
+    const scen = () => page.evaluate(() => document.querySelector('#scen button[aria-pressed="true"]')?.dataset.scen ?? null);
+    const start = await scen();
+    await tapIf(page, '#tab-team', 450);
+    await tapIf(page, '[data-act="newCall"]');
+    await closeSheet(page);
+    await tapIf(page, '#btnNext', 1200); // scrub one moment on: base defence -> block
+    const s = await state(page);
+    const block = s.title === T('rally.stage.block');
+    const shown = await scen();
+    const script = VB.buildScript(store, { step: s.rot, weServe: s.serve, scenario: 'attack', side: 'R' });
+    const pose = script.poses[script.stages.findIndex(x => x.id === 'block')];
+    const BR = Object.keys(pose).find(id => pose[id].key === 'defR.BR');
+    const before = (await puck(page, BR)).p;
+    await dragPuckTo(page, BR, [before[0] - 0.8, before[1] + 1.4]);
+    await sleep(300); // the board saves 200 ms after a change
+    const st = await saved(page);
+    check(
+      'calls: from a rally start, New call shows their attack with it, and a drag saves into the new call',
+      start === 'start' &&
+        shown === 'attack' &&
+        block &&
+        st.calls.length === 2 &&
+        !!st.calls[1].def['defR.BR'] &&
+        JSON.stringify(st.calls[0].def) === JSON.stringify(store.calls[0].def) &&
+        errors.length === 0,
+      { start, shown, block, title: s.title, BR, before, calls: st?.calls, errors }
     );
   }
 
