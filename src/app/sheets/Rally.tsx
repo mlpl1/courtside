@@ -40,6 +40,7 @@ export default function Rally() {
             pick={s =>
               edit(d => {
                 d.view.side = s;
+                d.view.call = null; // another attack opens on the plan's call
               })
             }
           />
@@ -95,7 +96,7 @@ export default function Rally() {
                     pick={(l: LaneCode) => {
                       const L = cur().L,
                         ctx = cur().ctx;
-                      editSetup(d => VB.setLane(d, L, ctx, role, l), 'details', true);
+                      editSetup(d => VB.setLane(d, L, ctx, role, l), 'details', 'plan');
                     }}
                   />
                 </Field>
@@ -127,7 +128,15 @@ export default function Rally() {
               editSetup(d => VB.resetWhistle(d, L.step, L.weServe), 'details');
             }}
           />
-          <Btn act="resetP" label={t('rally.resetP')} disabled={!VB.hasOwnSpots(store)} onClick={() => editSetup(d => VB.resetAnchors(d), 'details', true)} />
+          <Btn
+            act="resetP"
+            label={t('rally.resetP')}
+            disabled={!VB.hasOwnSpots(store, cur().scenario === 'attack')}
+            onClick={() => {
+              const withCall = cur().scenario === 'attack'; // their attack on screen: the call on screen's spots too
+              editSetup(d => VB.resetAnchors(d, undefined, withCall), 'details', 'plan');
+            }}
+          />
           <Show when={hasAttack()}>
             <Btn
               act="resetL"
@@ -136,7 +145,7 @@ export default function Rally() {
               onClick={() => {
                 const L = cur().L,
                   ctx = cur().ctx;
-                editSetup(d => VB.resetLanes(d, L, ctx), 'details', true);
+                editSetup(d => VB.resetLanes(d, L, ctx), 'details', 'plan');
               }}
             />
           </Show>

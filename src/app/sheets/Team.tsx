@@ -214,7 +214,9 @@ export default function Team() {
           aria-label={t('team.plans.pick')}
           onChange={e => {
             const id = e.currentTarget.value;
-            viewChange(d => VB.choosePlan(d, id), 'details');
+            viewChange(d => {
+              if (VB.choosePlan(d, id)) d.view.call = null; // the new plan opens on its own call
+            }, 'details');
           }}
         >
           <For each={store.plans}>
@@ -240,7 +242,7 @@ export default function Team() {
             onInput={e => {
               const v = e.currentTarget.value,
                 id = open().id;
-              editSetup(d => VB.renamePlan(d, id, v), 'quiet', true);
+              editSetup(d => VB.renamePlan(d, id, v), 'quiet', 'plan');
             }}
           />
         </Field>

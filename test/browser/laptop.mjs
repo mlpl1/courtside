@@ -3,8 +3,13 @@ import VB from '../../src/core.js';
 import { format } from '../../src/app/i18n/catalogs.ts';
 import { check, sleep, open, mapper, puck, state, saved, near } from './lib.mjs';
 
+// a fresh board whose plan uses a second block call, so the reset at the end has a call to clear
+const withCall = VB.defaultStore();
+withCall.calls.push({ id: 'c2', name: '0', note: '', at: 0, def: { 'defR.BL': [2.6, 7.0] } });
+withCall.plans[0].use = { R: 'c2' };
+
 export default async function () {
-  const { ctx, page, errors } = await open({ w: 1280, h: 800 });
+  const { ctx, page, errors } = await open({ w: 1280, h: 800, store: withCall });
   const all = async () => {
     const out = {};
     for (const id of VB.IDS) out[id] = await puck(page, id);
@@ -219,12 +224,13 @@ export default async function () {
   await sleep(900);
   const after = await saved(page);
   check(
-    'reset: needs a second tap, then clears names, formations, spots and lanes',
+    'reset: needs a second tap, then clears names, formations, spots, block calls and lanes',
     /again/.test(armed) &&
       Object.keys(after.names).length === 0 &&
       Object.keys(after.wf).length === 0 &&
       Object.keys(after.pat).length === 0 &&
-      Object.keys(after.plans.find(p => p.id === after.plan).def).length === 0 &&
+      after.calls.length === 1 &&
+      Object.keys(after.calls[0].def).length === 0 &&
       Object.keys(after.plans.find(p => p.id === after.plan).lanes).length === 0 &&
       after.set.serveMode === 'free',
     { armed, names: after.names }

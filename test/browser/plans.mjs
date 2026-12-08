@@ -2,11 +2,10 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import { format } from '../../src/app/i18n/catalogs.ts';
-import { root, shots, check, sleep, open, puck, state, saved, dragPuckTo, near } from './lib.mjs';
+import { root, shots, check, sleep, open, puck, state, saved, near } from './lib.mjs';
 
 const T = (k, p) => format('en', k, p);
 const SPOT = [2.6, 7.0]; // where the saved board has its zone-5 defender against their zone 4
-const MOVED = [1.2, 8.3]; // where the new plan puts him, well away from SPOT
 
 // a board saved before game plans: the defence spot sits with the team spots, the lanes at the top level
 const legacy = JSON.parse(fs.readFileSync(path.join(root, 'test/fixtures/legacy-store.json'), 'utf8'));
@@ -54,6 +53,11 @@ export default async function () {
     await sleep(900);
   };
   const openPlan = st => st.plans.find(p => p.id === st.plan);
+  const rally = async () => {
+    await page.tap('#tab-rally');
+    await sleep(350);
+  };
+  const pressed = () => page.evaluate(() => [...document.querySelectorAll('[data-act="lane"][aria-pressed="true"]')].map(b => b.dataset.v));
 
   /* ----- a board saved before plans ----- */
   await page.tap('#scen button[data-scen="attack"]');
@@ -62,50 +66,64 @@ export default async function () {
   await sleep(1200);
   const s = await state(page);
   const atBlock = s.title === T('rally.stage.block') && /zone 4/.test(s.text);
-  let L = (await puck(page, 'L')).p;
+  const L = (await puck(page, 'L')).p;
   let board = await plansOn(page);
+  let st = await saved(page);
+  const call = st.calls.find(c => c.id === openPlan(st).use.R); // the moved spot became a team call the plan uses
   await team();
   let sheet = await plansOn(page);
   check(
-    'plans: a board saved before plans opens as one plan, "My plan", with its moved defence spot',
+    'plans: a board saved before plans opens as one plan, "My plan", with its moved defence spot in a call the plan uses',
     atBlock &&
       board.label === T('team.plans.unnamed') &&
       shownIn(board.labelBox, board.court) &&
       sheet.options?.length === 1 &&
       sheet.options[0] === T('team.plans.unnamed') &&
-      near(L, SPOT, 0.25),
-    { title: s.title, L, board, options: sheet.options }
+      near(L, SPOT, 0.25) &&
+      st.calls.length === 2 &&
+      !!call &&
+      near(call.def['defR.BL'], SPOT, 0.01),
+    { title: s.title, L, board, options: sheet.options, calls: st.calls, use: openPlan(st).use }
   );
 
-  /* ----- a new plan is a copy; moving a defender in it leaves the first plan alone ----- */
+  /* ----- a new plan is a copy; changing a lane in it leaves the first plan alone ----- */
   await act('addPlan');
   const copyName = T('team.plans.unnamed') + ' 2';
   sheet = await plansOn(page);
-  let st = await saved(page);
+  st = await saved(page);
   const added = sheet.options?.length === 2 && sheet.options[1] === copyName && sheet.value === st.plan && sheet.label === copyName;
   await close();
-  const copied = near((await puck(page, 'L')).p, SPOT, 0.25);
-  await dragPuckTo(page, 'L', MOVED);
+  const copied = near((await puck(page, 'L')).p, SPOT, 0.25); // the copy uses the same call
+  await rally();
+  const before = await pressed();
+  await page.tap('[data-act="lane"][data-v="OH:L"]', { timeout: 1000 }).catch(() => {});
   await sleep(600);
+  const changed = await pressed();
   st = await saved(page);
-  const moved = near((await puck(page, 'L')).p, MOVED, 0.3) && near(openPlan(st).def['defR.BL'], MOVED, 0.3);
+  const laneMoved = before.includes('OH:C') && changed.includes('OH:L') && openPlan(st).lanes['0t']?.OH === 'L';
+  await close();
   await page.screenshot({ path: path.join(shots, 'plans-phone.png') });
   await team();
   await page.selectOption('#planPick', { index: 0 }, { timeout: 1000 }).catch(() => {});
   await sleep(1200);
-  L = (await puck(page, 'L')).p;
   board = await plansOn(page);
+  await close();
+  await rally();
+  const firstLanes = await pressed();
+  await close();
+  await team();
   st = await saved(page);
   check(
-    'plans: a new plan starts as a copy; a defender moved in it stays put in the first plan',
+    'plans: a new plan starts as a copy; a lane changed in it stays put in the first plan',
     added &&
       copied &&
-      moved &&
-      near(L, SPOT, 0.25) &&
+      laneMoved &&
+      firstLanes.includes('OH:C') &&
+      openPlan(st).lanes['0t']?.OH === 'C' &&
       board.label === T('team.plans.unnamed') &&
       board.value === st.plan &&
       (await state(page)).title === T('rally.stage.block'),
-    { added, copied, moved, L, board }
+    { added, copied, before, changed, firstLanes, board }
   );
 
   /* ----- rename, on the board; the share link ----- */

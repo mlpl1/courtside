@@ -4,25 +4,30 @@
  * @typedef {import('../core.d.ts').Pt} Pt
  * @typedef {import('../core.d.ts').Decoded} Decoded
  * @typedef {import('../core.d.ts').Setup} Setup
+ * @typedef {import('../core.d.ts').Call} Call
+ * @typedef {import('../core.d.ts').Plan} Plan
+ * @typedef {import('../core.d.ts').LegacyPlan} LegacyPlan
+ * @typedef {import('../core.d.ts').Side} Side
  */
 /** @param {import('../core.d.ts').CoreInternal} VB */
 export default function (VB) {
   /* ---------- the one object the page saves ---------- */
   VB.defaultStore = function () {
     return {
-      v: 2,
+      v: 3,
       lang: null, // 'en' | 'it'; null = follow the browser
       names: {}, // { S: 'Marta', ... }
       set: { serveMode: 'free', liberoZone: 5, libero: true, lines: true },
       wf: {}, // whistle formations: { '3r': { OH2: [x, y] } }
-      pat: {}, // team spots after the whistle: { 'base.BL': [x, y] } (defence spots live in the plans)
-      plans: [{ id: 'p1', name: '', at: 0, def: {}, lanes: {} }], // game plans: defence spots { 'defR.BL': [x, y] } and attack lanes { '0r': { OH, MB, OPP, OHb } }
+      pat: {}, // team spots after the whistle: { 'base.BL': [x, y] } (defence spots live in the calls)
+      calls: [{ id: 'c1', name: '', note: '', at: 0, def: {} }], // the team's block calls: defence spots { 'defR.BL': [x, y] }
+      plans: [{ id: 'p1', name: '', at: 0, use: {}, lanes: {} }], // game plans: the call used per attack side { R: 'c2' } and attack lanes { '0r': { OH, MB, OPP, OHb } }
       plan: 'p1', // the open plan
       player: false, // view-only: the board shows the plans of a shared link and cannot change them
       me: null, // the player the view highlights (device only, never in a setup code)
       from: 0, // the day the plans last loaded were shared (device only)
       match: VB.newMatch({}),
-      view: { scenario: 'start', side: 'R', setTo: 'OH', passer: null }
+      view: { scenario: 'start', side: 'R', setTo: 'OH', passer: null, call: null } // call: picked on screen (device only), null = the plan's
     };
   };
 
@@ -31,6 +36,8 @@ export default function (VB) {
   const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
   const isPos = p => Array.isArray(p) && p.length === 2 && Number.isFinite(p[0]) && Number.isFinite(p[1]);
   const ROLES = ['OH', 'MB', 'OPP', 'OHb'];
+  const SIDES = /** @type {Side[]} */ (['R', 'C', 'L']);
+  const CALLS_KEPT = 64; // a hard cap on what storage or a code can bring in; "New call" stops at VB.CALLS_MAX
   const LANES = ['L', 'C', 'R', 'BC', 'BR', '-'];
   const SERVE_MODES = ['free', 'order', 'old'];
   VB.NAME_MAX = 14;
@@ -78,20 +85,58 @@ export default function (VB) {
         }
     return out;
   }
-  const planKeys = (o, want) => Object.fromEntries(Object.entries(o).filter(([k]) => VB.isPlanKey(k) === want));
-  function cleanPlans(raw) {
+  const callKeys = (o, want) => Object.fromEntries(Object.entries(o).filter(([k]) => VB.isCallKey(k) === want));
+  const okPlan = (p, out) => isObj(p) && typeof p.id === 'string' && /^p\d{1,4}$/.test(p.id) && !out.some(q => q.id === p.id);
+  /** @returns {Call[]} at least one */
+  function cleanCalls(raw) {
+    const out = [];
+    for (const c of Array.isArray(raw) ? raw : []) {
+      if (out.length >= CALLS_KEPT) break;
+      if (!isObj(c) || typeof c.id !== 'string' || !/^c\d{1,4}$/.test(c.id) || out.some(q => q.id === c.id)) continue;
+      out.push({
+        id: c.id,
+        name: VB.cleanPlanName(c.name),
+        note: VB.cleanCallNote(c.note),
+        at: isInt(c.at, 0, 1e6) ? c.at : 0,
+        def: callKeys(cleanPat(c.def), true)
+      });
+    }
+    return out.length ? out : VB.defaultStore().calls;
+  }
+  // calls: the cleaned calls; a choice of any other id is dropped, so the plan uses the first call there
+  /** @returns {Plan[]} */
+  function cleanPlans(raw, calls) {
     const out = [];
     for (const p of Array.isArray(raw) ? raw : []) {
-      if (!isObj(p) || typeof p.id !== 'string' || !/^p\d{1,4}$/.test(p.id) || out.some(q => q.id === p.id)) continue;
+      if (!okPlan(p, out)) continue;
+      const use = {};
+      if (isObj(p.use)) for (const side of SIDES) if (calls.some(c => c.id === p.use[side])) use[side] = p.use[side];
+      out.push({ id: p.id, name: VB.cleanPlanName(p.name), at: isInt(p.at, 0, 1e6) ? p.at : 0, use, lanes: cleanLanes(p.lanes) });
+    }
+    return out;
+  }
+  // plans as stores and codes kept them before block calls, each with its own defence spots
+  /** @returns {LegacyPlan[]} */
+  function cleanLegacyPlans(raw) {
+    const out = [];
+    for (const p of Array.isArray(raw) ? raw : []) {
+      if (!okPlan(p, out)) continue;
       out.push({
         id: p.id,
         name: VB.cleanPlanName(p.name),
         at: isInt(p.at, 0, 1e6) ? p.at : 0,
-        def: planKeys(cleanPat(p.def), true),
+        def: callKeys(cleanPat(p.def), true),
         lanes: cleanLanes(p.lanes)
       });
     }
     return out;
+  }
+  // The team's calls and the plans, from either shape; no plans at all gives the default ones.
+  /** @returns {{ calls: Call[], plans: Plan[] }} */
+  function callsAndPlans(o) {
+    if (o.legacy) return o.legacy.length ? VB.callsFromPlans(o.legacy) : { calls: VB.defaultStore().calls, plans: VB.defaultStore().plans };
+    const plans = cleanPlans(o.plans, o.calls);
+    return { calls: o.calls, plans: plans.length ? plans : VB.defaultStore().plans };
   }
   function cleanLanes(raw) {
     const out = {};
@@ -182,18 +227,18 @@ export default function (VB) {
     if (isObj(raw.set) && typeof raw.set.lines === 'boolean') s.set.lines = raw.set.lines;
     s.wf = cleanWf(raw.wf);
     const pat = cleanPat(raw.pat);
-    s.pat = planKeys(pat, false);
-    if (typeof raw.v === 'number' && raw.v >= 2 && Array.isArray(raw.plans)) {
-      const plans = cleanPlans(raw.plans);
-      if (plans.length) {
-        s.plans = plans;
-        s.plan = plans.some(p => p.id === raw.plan) ? raw.plan : plans[0].id;
-      }
-    } else {
-      // a board saved before plans: its defence spots and lanes become the one plan
-      s.plans[0].def = planKeys(pat, true);
-      s.plans[0].lanes = cleanLanes(raw.lanes);
-    }
+    s.pat = callKeys(pat, false);
+    const ver = typeof raw.v === 'number' ? raw.v : 0;
+    const { calls, plans } = callsAndPlans(
+      ver >= 3
+        ? { calls: cleanCalls(raw.calls), plans: raw.plans }
+        : ver >= 2 && Array.isArray(raw.plans)
+          ? { legacy: cleanLegacyPlans(raw.plans) } // step 1 and 2: each plan with its own defence spots
+          : { legacy: [{ id: 'p1', name: '', at: 0, def: callKeys(pat, true), lanes: cleanLanes(raw.lanes) }] } // before plans: one plan
+    );
+    s.calls = calls;
+    s.plans = plans;
+    s.plan = plans.some(p => p.id === raw.plan) ? raw.plan : plans[0].id;
     s.player = raw.player === true;
     if (VB.IDS.includes(raw.me)) s.me = raw.me;
     if (isInt(raw.from, 0, 1e6)) s.from = raw.from;
@@ -204,11 +249,12 @@ export default function (VB) {
       if (v.side === 'C' || v.side === 'L') s.view.side = v.side;
       if (ROLES.includes(v.setTo)) s.view.setTo = v.setTo;
       if (VB.IDS.includes(v.passer)) s.view.passer = v.passer;
+      if (calls.some(c => c.id === v.call)) s.view.call = v.call;
     }
     return s;
   };
 
-  /* ---------- setup code: names, settings, formations, spots and every game plan as letters and digits ---------- */
+  /* ---------- setup code: names, settings, formations, spots, the block calls and every game plan as letters and digits ---------- */
   const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
   // Custom spots travel in a code as their index in this list, so its order is part of the code format: append new
   // anchors at the end, never reorder or rename (a test checks every anchor is listed). It does not follow VB.ANCHORS.
@@ -322,6 +368,8 @@ export default function (VB) {
   };
   const part = o => (Object.keys(o).length ? o : 0);
 
+  // Version 3: [names|0, flags, wf|0, team spots|0, plans, open, day, player, calls], where a plan is
+  // [name, at, [call R, call C, call L], lanes|0] (index into calls, -1 = not set) and a call is [name, note, at, spots|0].
   // open: the index of the plan the code says is open; sameSetup passes 0 so that which plan is open does not count
   function encode(store, day, open, player = false) {
     const names = VB.IDS.map(id => store.names[id] || '');
@@ -329,8 +377,10 @@ export default function (VB) {
     const wf = {};
     for (const key of Object.keys(store.wf)) wf[key] = VB.STARTERS.map(id => (store.wf[key][id] ? cm(store.wf[key][id]) : 0));
     const flags = SERVE_MODES.indexOf(store.set.serveMode) * 4 + (store.set.liberoZone === 6 ? 2 : 0) + (store.set.libero ? 1 : 0);
-    const plans = store.plans.map(p => [p.name, p.at, part(spotsOf(p.def)), part(lanesOf(p.lanes))]);
-    const bytes = utf8(JSON.stringify([names.length ? names : 0, flags, part(wf), part(spotsOf(store.pat)), plans, open, day, player ? 1 : 0]));
+    const calls = store.calls.map(c => [c.name, c.note, c.at, part(spotsOf(c.def))]);
+    const callAt = id => store.calls.findIndex(c => c.id === id);
+    const plans = store.plans.map(p => [p.name, p.at, SIDES.map(side => callAt(p.use[side])), part(lanesOf(p.lanes))]);
+    const bytes = utf8(JSON.stringify([names.length ? names : 0, flags, part(wf), part(spotsOf(store.pat)), plans, open, day, player ? 1 : 0, calls]));
     let n = BigInt(
       '0x01' +
         bytes
@@ -343,7 +393,7 @@ export default function (VB) {
       out = B62[Number(n % 62n)] + out;
       n /= 62n;
     }
-    return 'vrb2' + out;
+    return 'vrb3' + out;
   }
   VB.encodeSetup = (store, day = 0, player = false) => encode(store, day, Math.max(0, store.plans.indexOf(VB.openPlan(store))), player);
 
@@ -352,8 +402,8 @@ export default function (VB) {
     if (typeof text !== 'string') return { ok: false, error: 'format' };
     const found = text.replace(/\s+/g, '').match(/vrb(\d)([0-9A-Za-z]*)$/);
     if (!found) return { ok: false, error: 'format' };
-    if (found[1] !== '1' && found[1] !== '2') return { ok: false, error: 'version' };
-    const v2 = found[1] === '2';
+    const ver = ['1', '2', '3'].indexOf(found[1]) + 1;
+    if (!ver) return { ok: false, error: 'version' };
     /** @type {Decoded} */
     const bad = { ok: false, error: 'damaged' };
     let n = 0n;
@@ -371,8 +421,8 @@ export default function (VB) {
     } catch {
       return bad;
     }
-    // version 2 may grow at the end (step 2 appends a field): elements past the share day are ignored
-    if (!Array.isArray(p) || p.length < (v2 ? 7 : 5) || (!v2 && p.length !== 5) || !isInt(p[1], 0, 11)) return bad;
+    // versions 2 and 3 may grow at the end (step 2 appended the player flag to version 2): unknown elements are ignored
+    if (!Array.isArray(p) || p.length < [5, 7, 9][ver - 1] || (ver === 1 && p.length !== 5) || !isInt(p[1], 0, 11)) return bad;
     const names = {},
       wf = {};
     if (Array.isArray(p[0]))
@@ -388,31 +438,42 @@ export default function (VB) {
           });
       }
     const pat = cleanPat(spotsFrom(p[3]));
-    let plans, open, day;
-    if (v2) {
-      const rawPlans = Array.isArray(p[4]) ? p[4] : [];
-      plans = cleanPlans(
-        rawPlans.map((q, i) => (Array.isArray(q) ? { id: 'p' + (i + 1), name: q[0], at: q[1], def: spotsFrom(q[2]), lanes: lanesFrom(q[3]) } : null))
-      );
-      open = 'p' + (isInt(p[5], 0, 1e4) ? p[5] + 1 : 1);
-      day = isInt(p[6], 0, 1e6) ? p[6] : 0;
-    } else {
-      plans = cleanPlans([{ id: 'p1', name: '', at: 0, def: planKeys(pat, true), lanes: lanesFrom(p[4]) }]);
-      open = 'p1';
-      day = 0;
-    }
-    if (!plans.length) plans = VB.defaultStore().plans;
+    const rows = raw => (Array.isArray(raw) ? raw : []);
+    const plan = (q, i, more) => (Array.isArray(q) ? { id: 'p' + (i + 1), name: q[0], at: q[1], lanes: lanesFrom(q[3]), ...more(q) } : null);
+    const useFrom = raw => {
+      const out = {}; // -1 or junk: not set; an index past the calls is dropped with the unknown ids
+      if (Array.isArray(raw))
+        SIDES.forEach((side, i) => {
+          if (isInt(raw[i], 0, 1e4)) out[side] = 'c' + (raw[i] + 1);
+        });
+      return out;
+    };
+    const { calls, plans } = callsAndPlans(
+      ver === 3
+        ? {
+            calls: cleanCalls(
+              rows(p[8]).map((q, i) => (Array.isArray(q) ? { id: 'c' + (i + 1), name: q[0], note: q[1], at: q[2], def: spotsFrom(q[3]) } : null))
+            ),
+            plans: rows(p[4]).map((q, i) => plan(q, i, q => ({ use: useFrom(q[2]) })))
+          }
+        : ver === 2
+          ? { legacy: cleanLegacyPlans(rows(p[4]).map((q, i) => plan(q, i, q => ({ def: spotsFrom(q[2]) })))) }
+          : { legacy: cleanLegacyPlans([{ id: 'p1', name: '', at: 0, def: callKeys(pat, true), lanes: lanesFrom(p[4]) }]) }
+    );
+    const open = ver === 1 ? 'p1' : 'p' + (isInt(p[5], 0, 1e4) ? p[5] + 1 : 1),
+      day = ver > 1 && isInt(p[6], 0, 1e6) ? p[6] : 0;
     return {
       ok: true,
       setup: {
         names: cleanNames(names),
         set: cleanSetup({ serveMode: SERVE_MODES[p[1] >> 2], liberoZone: p[1] & 2 ? 6 : 5, libero: !!(p[1] & 1) }),
         wf: cleanWf(wf),
-        pat: planKeys(pat, false),
+        pat: callKeys(pat, false),
+        calls,
         plans,
         plan: plans.some(q => q.id === open) ? open : plans[0].id,
         day,
-        player: v2 && p[7] === 1
+        player: ver > 1 && p[7] === 1
       }
     };
   };
@@ -422,6 +483,8 @@ export default function (VB) {
     Object.assign(store.set, setup.set);
     store.wf = setup.wf;
     store.pat = setup.pat;
+    store.calls = setup.calls;
+    store.view.call = null; // the plan's call for the side, from the new calls
     const keep = VB.openPlan(store).name; // an unnamed plan has no name to follow
     store.plans = setup.plans;
     store.plan = ((keep && setup.plans.find(p => p.name === keep)) || setup.plans.find(p => p.id === setup.plan) || setup.plans[0]).id;
@@ -431,7 +494,7 @@ export default function (VB) {
   VB.setupSummary = setup => ({
     names: Object.keys(setup.names).length,
     formations: Object.keys(setup.wf).length,
-    spots: Object.keys(setup.pat).length + setup.plans.reduce((n, p) => n + Object.keys(p.def).length, 0),
+    spots: Object.keys(setup.pat).length + setup.calls.reduce((n, c) => n + Object.keys(c.def).length, 0),
     plans: setup.plans.length
   });
   VB.sameSetup = function (store, setup) {

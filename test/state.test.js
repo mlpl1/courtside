@@ -21,8 +21,33 @@ test('loads a store saved by the legacy app', () => {
   const isDef = k => /^def[RCL]\./.test(k),
     pick = (o, want) => Object.fromEntries(Object.entries(o).filter(([k]) => isDef(k) === want));
   assert.deepEqual(snapshot().pat, pick(fixture.pat, false), 'moved team spots load unchanged');
-  assert.deepEqual(VB.openPlan(snapshot()).def, pick(fixture.pat, true), 'moved defence spots load into the open plan');
+  assert.deepEqual(VB.planCall(snapshot(), 'R').def, pick(fixture.pat, true), 'moved defence spots load into the call the open plan uses');
   assert.equal(store.names.S, 'Marta');
+});
+
+test('a store saved by step 2 loads as version 3, with the defence of its plans in calls', () => {
+  const v2 = JSON.parse(fs.readFileSync(new URL('./fixtures/setup-v2.json', import.meta.url), 'utf8')).store;
+  globalThis.localStorage = memory();
+  localStorage.setItem('vrb3', JSON.stringify(v2));
+  loadStore();
+  assert.equal(store.v, 3);
+  assert.deepEqual(
+    snapshot().calls.map(c => [c.id, c.name, c.def]),
+    [
+      ['c1', '', {}],
+      ['c2', 'vs Team A', v2.plans[0].def],
+      ['c3', 'vs Team B', v2.plans[2].def]
+    ]
+  );
+  assert.deepEqual(
+    snapshot().plans.map(p => [p.id, p.use.C]),
+    [
+      ['p1', 'c2'],
+      ['p2', 'c2'],
+      ['p3', 'c3']
+    ]
+  );
+  assert.deepEqual(snapshot().plans[2].lanes, v2.plans[2].lanes);
 });
 
 test('mutate runs core functions unchanged and can be read at once', () => {
@@ -32,7 +57,7 @@ test('mutate runs core functions unchanged and can be read at once', () => {
   const e = mutate(d => VB.rally(d.match, true, d.set));
   assert.equal(store.match.us, fixture.match.us + 1);
   assert.equal(e.us, store.match.us);
-  assert.equal(store.v, 2, 'the returned log entry did not replace the store');
+  assert.equal(store.v, 3, 'the returned log entry did not replace the store');
 });
 
 test('saveNow writes vrb3', () => {
@@ -91,7 +116,7 @@ test('an import copies the setup: the saved board and the UI state share no obje
     // a change to the saved board does not reach the UI's copy...
     mutate(s => {
       s.names.S = 'Changed';
-      for (const o of [s.wf, s.pat, ...s.plans.flatMap(p => [p.def, p.lanes])]) for (const key of Object.keys(o)) delete o[key];
+      for (const o of [s.wf, s.pat, ...s.calls.map(c => c.def), ...s.plans.flatMap(p => [p.use, p.lanes])]) for (const key of Object.keys(o)) delete o[key];
     });
     assert.equal(JSON.stringify(shown), kept, path + ': the UI copy is untouched by changes to the saved board');
     // ...and, if the UI kept its copy after the import, a change to it would not reach the saved board
@@ -103,7 +128,9 @@ test('an import copies the setup: the saved board and the UI state share no obje
       const p = u.pending;
       p.names.OH1 = 'Leak';
       for (const k of ['wf', 'pat']) p[k].leak = 1;
-      p.plans[0].def.leak = 1;
+      p.calls[0].def.leak = 1;
+      p.calls[0].note = 'Leak';
+      p.plans[0].use.leak = 1;
       p.plans[0].lanes.leak = 1;
       u.pending = null;
     });
@@ -111,7 +138,7 @@ test('an import copies the setup: the saved board and the UI state share no obje
   }
 });
 
-test('editSetup stamps the open plan only for plan edits and saves', async () => {
+test('editSetup stamps the open plan for plan edits, the call on screen for call edits, and saves', async () => {
   globalThis.requestAnimationFrame ??= () => 0;
   const { editSetup, today } = await import('../src/app/edit.ts');
   globalThis.localStorage = memory();
@@ -120,8 +147,11 @@ test('editSetup stamps the open plan only for plan edits and saves', async () =>
     d.names.S = 'Marta';
   }, 'quiet');
   assert.equal(VB.openPlan(snapshot()).at, 0, 'a team edit leaves the plan date alone');
-  editSetup(d => VB.setLane(d, VB.lineup(0, false, d.set), 'r', 'OHb', 'BC'), 'details', true);
+  editSetup(d => VB.setLane(d, VB.lineup(0, false, d.set), 'r', 'OHb', 'BC'), 'details', 'plan');
   assert.equal(VB.openPlan(snapshot()).at, today());
+  assert.equal(snapshot().calls[0].at, 0, 'a plan edit leaves the call date alone');
+  editSetup(d => VB.setAnchor(d, 'defR.BL', [1, 9]), 'quiet', 'call');
+  assert.equal(snapshot().calls[0].at, today());
   saveNow();
   assert.equal(JSON.parse(localStorage.getItem('vrb3')).names.S, 'Marta');
 });
@@ -137,9 +167,9 @@ test('editSetup does nothing in player view; viewChange still works', async () =
   editSetup(d => {
     d.names.S = 'Marta';
   }, 'quiet');
-  editSetup(d => VB.setAnchor(d, 'defR.BL', [1, 9]), 'details', true);
+  editSetup(d => VB.setAnchor(d, 'defR.BL', [1, 9]), 'details', 'call');
   assert.equal(store.names.S, undefined);
-  assert.deepEqual(VB.openPlan(snapshot()).def, {});
+  assert.deepEqual(snapshot().calls[0].def, {});
   viewChange(d => {
     d.set.lines = false;
   }, 'quiet');

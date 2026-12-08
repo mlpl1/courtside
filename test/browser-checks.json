@@ -97,7 +97,7 @@
     "new set mid-set: the second tap starts the new set",
     "new set after a finished set: one tap starts it",
     "share: \"Put it in the link\" writes the code to the page address without re-importing it",
-    "reset: needs a second tap, then clears names, formations, spots and lanes",
+    "reset: needs a second tap, then clears names, formations, spots, block calls and lanes",
     "laptop flow: no script errors",
     "reset: armed again right after a confirm, it stays armed for its own 4 s"
   ],
@@ -297,8 +297,8 @@
     "breakpoints: on either side of each layout edge, the CSS layout and the board agree"
   ],
   "plans": [
-    "plans: a board saved before plans opens as one plan, \"My plan\", with its moved defence spot",
-    "plans: a new plan starts as a copy; a defender moved in it stays put in the first plan",
+    "plans: a board saved before plans opens as one plan, \"My plan\", with its moved defence spot in a call the plan uses",
+    "plans: a new plan starts as a copy; a lane changed in it stays put in the first plan",
     "plans: the share link carries every plan into a fresh browser",
     "plans: renaming shows on the board; delete needs a second tap and is off for the last plan",
     "plans: a delete armed on one plan does not delete another plan picked before the second tap"

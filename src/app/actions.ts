@@ -54,6 +54,7 @@ export function chooseScenario(sc: Scenario): void {
     const v = s.view;
     if (sc === 'attack' && v.scenario === 'attack') v.side = ({ R: 'C', C: 'L', L: 'R' } as const)[v.side]; // tapping again moves their attack along the net
     v.scenario = sc;
+    v.call = null; // a new attack opens on the plan's call
   });
   changeScript();
 }
@@ -183,11 +184,12 @@ export function resetAll(): void {
       s.set = d.set;
       s.wf = {};
       s.pat = {};
-      const plan = VB.openPlan(s);
-      plan.def = {};
-      plan.lanes = {};
+      s.calls = d.calls; // the team's calls go back to the one standard call
+      for (const p of s.plans) p.use = {}; // ids are reused: no plan may keep a choice of a call that is gone
+      VB.openPlan(s).lanes = {};
+      s.view.call = null;
     },
     'rally',
-    true
+    'plan'
   );
 }

@@ -155,7 +155,7 @@ export function wireDrag(svg: SVGSVGElement): () => void {
         }
       }
     } else if (d.moved) {
-      editSetup(() => {}, 'quiet', VB.isPlanKey(d.key));
+      editSetup(() => {}, 'quiet', VB.isCallKey(d.key) ? 'call' : undefined);
       showHint(d.key === 'w' ? t('verdict.hint.savedW', { rot: rotName(cur.L.step), phase: phaseName(cur.L.weServe) }) : t('verdict.hint.savedP'), 2200);
     }
     kick();
