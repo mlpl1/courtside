@@ -331,5 +331,19 @@
     "calls: at 8 calls New call is off and says why",
     "calls: a link dated before a call was edited here says it’s older",
     "calls: player view shows no Block calls section"
+  ],
+  "quiz calls": [
+    "quiz calls: the question names the side, the call and the player, and only the asked puck is shown",
+    "quiz calls: the court shows their attack at the block, with the ball at their hitter",
+    "quiz calls: the ball is shown at their hitter during a calls question",
+    "quiz calls: a puck placed on the call's spot is right",
+    "quiz calls: a puck 3 m away is wrong, and the dashed circle shows the team's spot",
+    "quiz calls: a plan question names the plan, never the call, and the answer says which call the plan uses",
+    "quiz calls: calls question and answer texts read without placeholders in both languages",
+    "quiz calls: answering never changes a call's spots",
+    "quiz calls: leaving the quiz brings back the board as it was",
+    "quiz calls: the ball is hidden during a whistle question",
+    "quiz calls: no script errors",
+    "quiz calls: in player view, calls questions work and change nothing"
   ]
 }

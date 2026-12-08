@@ -15,6 +15,7 @@ const SECTIONS = [
   'phone light',
   'quiz',
   'quiz keyboard',
+  'quiz calls',
   'laptop',
   'sheet taps',
   'sizes',
