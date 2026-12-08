@@ -1364,3 +1364,28 @@ test('a setup carries the calls: applying it replaces them and shows the plan ca
   assert.equal(mine.view.call, null);
   assert.equal(VB.setupSummary(setup).spots, 1 + 2 + 1, 'one team spot, two in "vs Team A", one in "vs Team B"');
 });
+test('the upgrade obeys the 64-call cap on every path, so the next load changes nothing', () => {
+  const at = k => VB.SETUP_ANCHORS.indexOf(k);
+  const legacy = Array.from({ length: 70 }, (_, i) => ({
+    id: 'p' + (i + 1),
+    name: 'vs ' + i,
+    at: 0,
+    def: { 'defR.FL': [1 + i * 0.1, 2] },
+    lanes: {}
+  }));
+  const once = VB.sanitizeStore({ v: 2, plans: legacy, plan: 'p1' });
+  assert.equal(once.calls.length, 64);
+  assert.deepEqual(once.plans[62].use, { R: 'c64', C: 'c64', L: 'c64' }, 'the last call that fits is kept');
+  assert.deepEqual(once.plans[63].use, {}, 'a plan whose call is past the cap loses that choice');
+  assert.ok(
+    once.plans.every(p => Object.values(p.use).every(id => once.calls.some(c => c.id === id))),
+    'no plan points at a call that is gone'
+  );
+  assert.deepEqual(VB.sanitizeStore(JSON.parse(JSON.stringify(once))), once, 'idempotent');
+  const code = frame([0, 1, 0, 0, legacy.map(p => [p.name, 0, { [at('defR.FL')]: [Math.round(p.def['defR.FL'][0] * 100), 200] }, 0]), 0, 0]);
+  const setup = VB.decodeSetup(code).setup;
+  assert.equal(setup.calls.length, 64, 'a version 2 code');
+  const store = VB.defaultStore();
+  VB.applySetup(store, setup);
+  assert.deepEqual(VB.sanitizeStore(JSON.parse(JSON.stringify(store))), store);
+});

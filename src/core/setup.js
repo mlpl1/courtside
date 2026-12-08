@@ -131,12 +131,15 @@ export default function (VB) {
     }
     return out;
   }
-  // The team's calls and the plans, from either shape; no plans at all gives the default ones.
+  // The team's calls and the plans, from either shape; no plans at all gives the default ones. Upgraded calls obey the
+  // same cap as saved ones (a plan whose call is past it loses that choice), so the next load changes nothing.
   /** @returns {{ calls: Call[], plans: Plan[] }} */
   function callsAndPlans(o) {
-    if (o.legacy) return o.legacy.length ? VB.callsFromPlans(o.legacy) : { calls: VB.defaultStore().calls, plans: VB.defaultStore().plans };
-    const plans = cleanPlans(o.plans, o.calls);
-    return { calls: o.calls, plans: plans.length ? plans : VB.defaultStore().plans };
+    if (o.legacy && !o.legacy.length) return { calls: VB.defaultStore().calls, plans: VB.defaultStore().plans };
+    const up = o.legacy ? VB.callsFromPlans(o.legacy) : null,
+      calls = up ? up.calls.slice(0, CALLS_KEPT) : o.calls,
+      plans = cleanPlans(up ? up.plans : o.plans, calls);
+    return { calls, plans: plans.length ? plans : VB.defaultStore().plans };
   }
   function cleanLanes(raw) {
     const out = {};
