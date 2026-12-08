@@ -274,7 +274,9 @@ export function draw(now: number): void {
 
   const b = lerp(cur.ball[i], cur.ball[i + 1], u),
     lift = cur.arcs[i] * 4 * u * (1 - u),
-    hide = q.on ? 0 : clamp01((mRaw - 0.6) / 0.4); // hidden while the pucks glide to a new rally, fading in as they arrive
+    // the quiz hides the ball too, except at a block question, where it shows which side they attack from
+    blockQ = q.on && !!q.q?.kind && q.q.kind !== 'whistle',
+    hide = q.on && !blockQ ? 0 : clamp01((mRaw - 0.6) / 0.4); // hidden while the pucks glide to a new rally, fading in as they arrive
   const s = tl.ballR / 10;
   refs.ballShadow.setAttribute('cx', String(b[0] * U));
   refs.ballShadow.setAttribute('cy', String(b[1] * U + 4));
