@@ -15,7 +15,7 @@ t(`rally.stage.${stage}`);
 t(`score.log.${code}`);
 t(`team.error.${error}`);
 t(`verdict.fault.${kind}`);
-t(`rally.explain.block.${side}`);
+t(`rally.explain.def.open.${side}`);
 t(`rally.scenario.${scen}`);
 
 // @ts-expect-error a key that does not exist
@@ -44,3 +44,6 @@ t('verdict.more', { n: 2 });
 t('verdict.more');
 // @ts-expect-error the count is a number
 t('quiz.score', { right: 'one', total: 3 });
+t('rally.explain.def.block', { who: 'Ann', n: 1 });
+// @ts-expect-error a counted defence text needs the names it counts
+t('rally.explain.def.block', { n: 1 });

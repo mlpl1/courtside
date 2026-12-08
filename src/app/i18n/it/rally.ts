@@ -1,5 +1,6 @@
 // Italian: the rally: scenarios, their attack side, the moments and their explanation, attack lanes, the Rally sheet. Must match ../en/rally.ts.
 import type { Catalog } from '../types.ts';
+import { plural } from '../fill.ts';
 
 export const rally: Catalog['rally'] = {
   scenario: { start: 'Inizio azione', attack: 'Attaccano loro', free: 'Free ball' },
@@ -34,15 +35,21 @@ export const rally: Catalog['rally'] = {
       old: 'Regola pre-2025: tutti tranne chi batte restano in ordine di rotazione finché la palla non viene colpita.'
     },
     base: "Difesa base mentre loro costruiscono l'attacco.",
-    block: {
-      R: 'Attaccano dal loro posto 4, alla vostra destra. {FR} e {FM} a muro, {FL} si stacca dentro i 3 metri per il pallonetto. {BR} sul lungolinea, {BL} sulla diagonale, {BM} resta profondo.',
-      L: 'Attaccano dal loro posto 2, alla vostra sinistra. {FL} e {FM} a muro, {FR} si stacca dentro i 3 metri per il pallonetto. {BL} sul lungolinea, {BR} sulla diagonale, {BM} resta profondo.',
-      C: 'Il loro centrale attacca un primo tempo. {FM} e {FL} a muro, {FR} si stacca da rete. {BL} e {BR} difendono ai lati, {BM} resta profondo.'
-    },
-    blockOwn: {
-      R: 'Attaccano dal loro posto 4, alla vostra destra. Questo piano ha una difesa propria: guardate dove va ognuno.',
-      L: 'Attaccano dal loro posto 2, alla vostra sinistra. Questo piano ha una difesa propria: guardate dove va ognuno.',
-      C: 'Il loro centrale attacca un primo tempo. Questo piano ha una difesa propria: guardate dove va ognuno.'
+    def: {
+      open: {
+        R: 'Attaccano dal loro posto 4, alla vostra destra.',
+        L: 'Attaccano dal loro posto 2, alla vostra sinistra.',
+        C: 'Il loro centrale attacca un primo tempo.'
+      },
+      call: '{call}:',
+      block: p => plural('it', p.n, { one: '{who} a muro.', other: '{who} a muro.' }, p),
+      blockNone: 'Nessuno a muro.',
+      tip: p => plural('it', p.n, { one: '{who} sul pallonetto, dentro i 3 metri.', other: '{who} sul pallonetto, dentro i 3 metri.' }, p),
+      line: p => plural('it', p.n, { one: '{who} sul lungolinea.', other: '{who} sul lungolinea.' }, p),
+      cross: p => plural('it', p.n, { one: '{who} sulla diagonale.', other: '{who} sulla diagonale.' }, p),
+      left: p => plural('it', p.n, { one: '{who} difende il lato sinistro.', other: '{who} difendono il lato sinistro.' }, p),
+      right: p => plural('it', p.n, { one: '{who} difende il lato destro.', other: '{who} difendono il lato destro.' }, p),
+      deep: '{who} resta profondo.'
     },
     dig: '{digger} difende alta verso il centro del campo. {S} sta già andando in zona di alzata.',
     free: {
@@ -58,6 +65,7 @@ export const rally: Catalog['rally'] = {
     BC: 'da seconda linea, al centro',
     '-': 'da nessuna parte'
   },
+  callDefault: 'Difesa standard',
   serveTo: 'La battuta va su',
   setTo: 'Alzata per',
   from: 'Da dove attaccano',

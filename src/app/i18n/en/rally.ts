@@ -1,4 +1,7 @@
 // The rally: scenarios, their attack side, the moments and their explanation, attack lanes, the Rally sheet. Keys start with `rally.`; see ./index.ts.
+import { plural } from '../fill.ts';
+
+type Who = { who: string; n: number }; // the players named in one group of the defence, and how many
 
 export const rally = {
   scenario: { start: 'Rally start', attack: 'They attack', free: 'Free ball' },
@@ -33,15 +36,22 @@ export const rally = {
       old: 'Pre-2025 rule: everyone except the server holds rotation order until the ball is hit.'
     },
     base: 'Base defence while they build their attack.',
-    block: {
-      R: 'They attack from their zone 4, on your right. {FR} and {FM} block, {FL} drops inside the 3 m line for the tip. {BR} takes the line, {BL} the cross-court ball, {BM} stays deep.',
-      L: 'They attack from their zone 2, on your left. {FL} and {FM} block, {FR} drops inside the 3 m line for the tip. {BL} takes the line, {BR} the cross-court ball, {BM} stays deep.',
-      C: 'Their middle hits a quick. {FM} and {FL} block, {FR} comes off the net. {BL} and {BR} defend the sides, {BM} stays deep.'
-    },
-    blockOwn: {
-      R: 'They attack from their zone 4, on your right. This plan has its own defence: watch where everyone goes.',
-      L: 'They attack from their zone 2, on your left. This plan has its own defence: watch where everyone goes.',
-      C: 'Their middle hits a quick. This plan has its own defence: watch where everyone goes.'
+    // block and defence: written from where the pucks stand (VB.readDefence), so it never contradicts them
+    def: {
+      open: {
+        R: 'They attack from their zone 4, on your right.',
+        L: 'They attack from their zone 2, on your left.',
+        C: 'Their middle hits a quick.'
+      },
+      call: '{call}:',
+      block: (p: Who) => plural('en', p.n, { one: '{who} blocks.', other: '{who} block.' }, p),
+      blockNone: 'Nobody blocks.',
+      tip: (p: Who) => plural('en', p.n, { one: '{who} takes the tip.', other: '{who} take the tip.' }, p),
+      line: (p: Who) => plural('en', p.n, { one: '{who} takes the line.', other: '{who} take the line.' }, p),
+      cross: (p: Who) => plural('en', p.n, { one: '{who} takes the cross-court ball.', other: '{who} take the cross-court ball.' }, p),
+      left: (p: Who) => plural('en', p.n, { one: '{who} defends the left side.', other: '{who} defend the left side.' }, p),
+      right: (p: Who) => plural('en', p.n, { one: '{who} defends the right side.', other: '{who} defend the right side.' }, p),
+      deep: '{who} stays deep.' // only one player is ever "deep"
     },
     dig: '{digger} digs the ball high towards the middle of the court. {S} is already on the way to the target.',
     free: {
@@ -57,6 +67,7 @@ export const rally = {
     BC: 'from the back row in the middle',
     '-': 'nowhere'
   },
+  callDefault: 'Standard defence', // the first block call while it has no name of its own
   serveTo: 'Serve goes to',
   setTo: 'Set goes to',
   from: 'They attack from',

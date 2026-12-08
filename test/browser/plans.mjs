@@ -2,9 +2,11 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import { format } from '../../src/app/i18n/catalogs.ts';
-import { root, shots, check, sleep, open, puck, state, saved, near } from './lib.mjs';
+import { root, shots, check, sleep, open, puck, state, saved, near, dragPuckTo } from './lib.mjs';
 
 const T = (k, p) => format('en', k, p);
+const IDS = ['S', 'OH1', 'MB1', 'OPP', 'OH2', 'MB2', 'L'];
+const listOf = items => new Intl.ListFormat('en-GB', { style: 'long', type: 'conjunction' }).format(items);
 const SPOT = [2.6, 7.0]; // where the saved board has its zone-5 defender against their zone 4
 
 // a board saved before game plans: the defence spot sits with the team spots, the lanes at the top level
@@ -206,5 +208,49 @@ export default async function () {
     'plans: a delete armed on one plan does not delete another plan picked before the second tap',
     armedOn.remove?.text === T('app.confirm') && other.options?.length === 2 && other.remove?.text === T('app.confirm') && fresh.errors.length === 0,
     { armedOn: armedOn.remove, other, errors: fresh.errors }
+  );
+
+  /* ----- the sentence under the court is read from where the pucks stand ----- */
+  const def = await open({ w: 360, h: 640, dpr: 3, mobile: true });
+  // the whole text is in the Rally sheet; on a phone the sheet covers the court, so it closes again before a drag
+  const fullText = async () => {
+    await def.page.tap('#tab-rally');
+    await sleep(350);
+    const text = await def.page.evaluate(() => document.getElementById('rallyText')?.textContent ?? '');
+    await def.page.tap('.sheet.open [data-act="close"]', { timeout: 1000 }).catch(() => {});
+    await sleep(350);
+    return text;
+  };
+  // the player standing on a court point at the block stage (their attack from zone 4)
+  const at = async spot => {
+    for (const id of IDS) {
+      const pk = await puck(def.page, id);
+      if (pk.shown && near(pk.p, spot, 0.05)) return { ...pk, id };
+    }
+    return null;
+  };
+  await def.page.tap('#scen button[data-scen="attack"]');
+  await sleep(900);
+  await def.page.tap('#btnNext');
+  await sleep(1200);
+  const fl = await at([3.4, 2.9]),
+    fm = await at([7.25, 0.45]),
+    fr = await at([8.3, 0.45]);
+  const tipBefore = await fullText();
+  const FL_TIP = fl ? T('rally.explain.def.tip', { who: fl.label, n: 1 }) : '?';
+  if (fl) await dragPuckTo(def.page, fl.id, [3.0, 0.5]);
+  await sleep(400);
+  const landed = fl ? (await puck(def.page, fl.id)).p : null;
+  const after = await fullText();
+  const THREE = fl && fm && fr ? T('rally.explain.def.block', { who: listOf([fl.label, fm.label, fr.label]), n: 3 }) : '?';
+  check(
+    'defence: the sentence under the court follows a dragged defender',
+    (await state(def.page)).title === T('rally.stage.block') &&
+      tipBefore.includes(FL_TIP) &&
+      near(landed, [3.0, 0.5], 0.25) &&
+      after.includes(THREE) &&
+      !after.includes(FL_TIP) &&
+      def.errors.length === 0,
+    { fl: fl?.label, landed, tipBefore, after, errors: def.errors }
   );
 }

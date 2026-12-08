@@ -138,6 +138,31 @@ export default function (VB) {
       for (const k of Object.keys(bag)) if (!prefix || k.indexOf(prefix) === 0) delete bag[k];
   };
 
+  // Who does what in a block-stage pose, read only from where each player stands (y from the net, x across our court),
+  // so the sentence under the court can never say something the pucks don't show. Each group runs left to right.
+  const NET = 1.0, // at the net: blocking
+    TIP = 4.0, // off the net, in front of or near the 3 m line: the tip
+    DEEP = 7.0, // the deepest of the rest, if this far back, "stays deep" (only one player does)
+    MID = 4.5; // the rest defend the left or the right side
+  VB.readDefence = function (pose, _side) {
+    const all = Object.entries(pose).map(([id, { p }]) => ({ id: /** @type {Id} */ (id), x: p[0], y: p[1] }));
+    const rest = all.filter(a => a.y >= TIP);
+    const deepest = rest.reduce((d, a) => (!d || a.y > d.y ? a : d), /** @type {(typeof rest)[number] | null} */ (null));
+    const deep = deepest && deepest.y >= DEEP ? deepest : null;
+    const ids = keep =>
+      all
+        .filter(keep)
+        .sort((a, b) => a.x - b.x)
+        .map(a => a.id);
+    return {
+      block: ids(a => a.y <= NET),
+      tip: ids(a => a.y > NET && a.y < TIP),
+      left: ids(a => a.y >= TIP && a !== deep && a.x < MID),
+      right: ids(a => a.y >= TIP && a !== deep && a.x >= MID),
+      deep: deep ? [deep.id] : []
+    };
+  };
+
   // Who takes which slot once the ball is in play.
   // Libero (or the back-row middle he replaces) in zone 5, back-row outside in zone 6, unless the team plays libero 6.
   // House rule: a serving middle always takes zone 5 and the outside zone 6.

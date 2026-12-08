@@ -1,6 +1,7 @@
 // Browser checks: phone, light.
 import path from 'node:path';
 import VB from '../../src/core.js';
+import { format } from '../../src/app/i18n/catalogs.ts';
 import { shots, check, sleep, open, mapper, puck, state, saved, dragPuckTo, near } from './lib.mjs';
 
 export default async function () {
@@ -220,8 +221,8 @@ export default async function () {
   );
   const full = await page.evaluate(() => document.getElementById('rallyText').textContent);
   check(
-    'edit after the whistle: once the plan has its own defence, the text stops saying who does what',
-    /its own defence/.test(full) && !/drops inside the 3 m line/.test(full),
+    'edit after the whistle: after a defender is dragged, the text still says who does what, from where each one stands',
+    full.includes(format('en', 'rally.explain.def.cross', { who: pk.L.label, n: 1 })) && !/its own defence/.test(full),
     full
   );
   await page.tap('#rots button[data-step="3"]');

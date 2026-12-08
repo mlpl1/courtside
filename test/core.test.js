@@ -12,10 +12,10 @@ const BOTH = [true, false];
 test('own defence is read from the call on screen, own lanes from the open plan', () => {
   const s = VB.defaultStore();
   const L = VB.lineup(2, false, s.set);
+  const callSpots = () => Object.keys(VB.shownCall(s, 'L', s.view.call).def);
   assert.equal(VB.hasOwnSpots(s, true), false);
   VB.setAnchor(s, 'defL.FM', [1.7, 0.5]);
-  assert.equal(VB.hasOwnDefence(s, 'L'), true);
-  assert.equal(VB.hasOwnDefence(s, 'R'), false);
+  assert.deepEqual(callSpots(), ['defL.FM']);
   assert.equal(VB.hasOwnSpots(s), false, 'a call spot is not a team spot');
   assert.equal(VB.hasOwnSpots(s, true), true);
   VB.setLane(s, L, 't', 'OHb', 'BC');
@@ -26,9 +26,9 @@ test('own defence is read from the call on screen, own lanes from the open plan'
   VB.choosePlan(s, 'p1');
   assert.equal(VB.hasOwnLanes(s, L, 't'), true, 'the reset in plan B left plan A alone');
   VB.resetAnchors(s);
-  assert.equal(VB.hasOwnDefence(s, 'L'), true, 'a reset without the call leaves the call alone');
+  assert.deepEqual(callSpots(), ['defL.FM'], 'a reset without the call leaves the call alone');
   VB.resetAnchors(s, undefined, true);
-  assert.equal(VB.hasOwnDefence(s, 'L'), false);
+  assert.deepEqual(callSpots(), []);
 });
 
 test('step 0 is the starting order', () => {
@@ -1388,4 +1388,59 @@ test('the upgrade obeys the 64-call cap on every path, so the next load changes 
   const store = VB.defaultStore();
   VB.applySetup(store, setup);
   assert.deepEqual(VB.sanitizeStore(JSON.parse(JSON.stringify(store))), store);
+});
+
+/* ---------- the sentence under the court: who does what, read from where the pucks stand ---------- */
+const blockPose = (store, side) => {
+  const s = VB.buildScript(store, { step: 0, weServe: false, scenario: 'attack', side });
+  return { pose: s.poses[s.stages.findIndex(x => x.id === 'block')], slots: s.slots };
+};
+const GROUPS = ['block', 'tip', 'left', 'right', 'deep'];
+// every player on court lands in exactly one group
+const onceEach = (read, pose, what) => {
+  const all = GROUPS.flatMap(g => read[g]);
+  assert.equal(all.length, 6, what + ': six players in the groups');
+  assert.deepEqual(all.slice().sort(), Object.keys(pose).sort(), what + ': each court id exactly once');
+};
+test('readDefence: the default defence reads as the old sentences did', () => {
+  const st = VB.defaultStore();
+  let { pose, slots } = blockPose(st, 'R');
+  assert.deepEqual(VB.readDefence(pose, 'R'), { block: [slots.FM, slots.FR], tip: [slots.FL], left: [slots.BL], right: [slots.BR], deep: [slots.BM] });
+  ({ pose, slots } = blockPose(st, 'L'));
+  assert.deepEqual(VB.readDefence(pose, 'L'), { block: [slots.FL, slots.FM], tip: [slots.FR], left: [slots.BL], right: [slots.BR], deep: [slots.BM] });
+  ({ pose, slots } = blockPose(st, 'C'));
+  assert.deepEqual(VB.readDefence(pose, 'C'), { block: [slots.FL, slots.FM], tip: [slots.FR], left: [slots.BL], right: [slots.BR], deep: [slots.BM] });
+});
+test('readDefence follows a moved puck, and every player lands in exactly one group', () => {
+  const moved = spots => {
+    const st = VB.defaultStore();
+    for (const [k, p] of Object.entries(spots)) assert.ok(VB.setAnchor(st, k, p));
+    return blockPose(st, 'R');
+  };
+  // FL to the net: three blockers, nobody on the tip
+  let { pose, slots } = moved({ 'defR.FL': [3.0, 0.5] });
+  let read = VB.readDefence(pose, 'R');
+  assert.deepEqual(read.block, [slots.FL, slots.FM, slots.FR]);
+  assert.deepEqual(read.tip, []);
+  onceEach(read, pose, 'FL at the net');
+  // FM and FR off the net: nobody blocks, all three front-row players on the tip, left to right
+  ({ pose, slots } = moved({ 'defR.FM': [7.25, 2.0], 'defR.FR': [8.3, 2.0] }));
+  read = VB.readDefence(pose, 'R');
+  assert.deepEqual(read.block, []);
+  assert.deepEqual(read.tip, [slots.FL, slots.FM, slots.FR]);
+  onceEach(read, pose, 'front row off the net');
+  // BL deeper than BM: BL is the one deep, BM (x 5.2) joins the right side, left of BR
+  ({ pose, slots } = moved({ 'defR.BL': [1.0, 8.5] }));
+  read = VB.readDefence(pose, 'R');
+  assert.deepEqual(read.deep, [slots.BL]);
+  assert.deepEqual(read.left, []);
+  assert.deepEqual(read.right, [slots.BM, slots.BR]);
+  onceEach(read, pose, 'BL deepest');
+  // nobody far enough back: no one is deep, the back row splits by side
+  ({ pose, slots } = moved({ 'defR.BM': [4.0, 6.5] }));
+  read = VB.readDefence(pose, 'R');
+  assert.deepEqual(read.deep, []);
+  assert.deepEqual(read.left, [slots.BL, slots.BM]);
+  assert.deepEqual(read.right, [slots.BR]);
+  onceEach(read, pose, 'nobody deep');
 });

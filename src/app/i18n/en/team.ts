@@ -23,6 +23,9 @@ export const team = {
     remove: 'Delete this plan',
     changed: 'Changed {date}'
   },
+  calls: {
+    base: 'Call' // a block call with no name of its own is "Call 2", "Call 3"…
+  },
   share: 'Share this setup',
   shareText: 'This code carries the names, settings, formations, spots and every game plan. Paste it in the team chat.',
   copy: 'Copy the code',

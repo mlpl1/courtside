@@ -24,6 +24,9 @@ export const team: Catalog['team'] = {
     remove: 'Elimina questo piano',
     changed: 'Modificato: {date}'
   },
+  calls: {
+    base: 'Chiamata'
+  },
   share: "Condividi l'impostazione",
   shareText: 'Questo codice contiene nomi, impostazioni, formazioni, posti e tutti i piani di gioco. Incollalo nella chat di squadra.',
   copy: 'Copia il codice',

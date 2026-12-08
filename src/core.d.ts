@@ -226,6 +226,8 @@ export interface Core {
   clampWhistle(L: Lineup, cid: Id, p: Pt): Pt;
   attackers(L: Lineup): Attacker[];
   buildScript(store: Store, view: ScriptView): Script;
+  // who blocks, takes the tip, defends the left or right side or stays deep, from where each stands; each id once, left to right
+  readDefence(pose: Partial<Record<Id, { p: Pt }>>, side: Side): { block: Id[]; tip: Id[]; left: Id[]; right: Id[]; deep: Id[] };
   setWhistle(store: Store, L: Lineup, cid: Id, p: Pt): void;
   resetWhistle(store: Store, step: number, weServe: boolean): void;
   hasWhistle(store: Store, step: number, weServe: boolean): boolean;
@@ -243,7 +245,6 @@ export interface Core {
   openPlan(store: Pick<Store, 'plans' | 'plan'>): Plan;
   hasOwnSpots(store: Store, withCall?: boolean): boolean;
   hasOwnLanes(store: Store, L: Lineup, ctx: Ctx): boolean;
-  hasOwnDefence(store: Store, side: Side): boolean;
   nextPlanName(store: Store, shown: string): string;
   addPlan(store: Store, name: string, day: number): Plan;
   removePlan(store: Store, id: string): boolean;

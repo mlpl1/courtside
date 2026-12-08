@@ -29,7 +29,6 @@ export default function (VB) {
   VB.hasOwnSpots = (store, withCall = false) =>
     Object.keys(store.pat).length > 0 || (withCall && Object.keys(VB.shownCall(store, store.view.side, store.view.call).def).length > 0);
   VB.hasOwnLanes = (store, L, ctx) => !!VB.openPlan(store).lanes[L.step + ctx];
-  VB.hasOwnDefence = (store, side) => Object.keys(VB.shownCall(store, side, store.view.call).def).some(k => k.startsWith('def' + side + '.'));
 
   VB.nextPlanName = (store, shown) =>
     nextName(
