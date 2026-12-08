@@ -1,9 +1,9 @@
 // Quiz sheet: "where do you stand in P4 on receive?" Place the puck on the court, then check.
 import { Show } from 'solid-js';
 import VB from '../../core.js';
-import type { Id } from '../../core.js';
+import type { Id, QuizKinds } from '../../core.js';
 import { ui, setUi } from '../uiState.ts';
-import { t, pickName, nameOf, rotName, phaseName, pairText, metres } from '../text.ts';
+import { t, pickName, nameOf, quizAsk, pairText, metres } from '../text.ts';
 import { infoModel } from '../court/draw.ts';
 import { quizStart, quizNext, quizCheck, quizStop } from '../actions.ts';
 import { SheetHead, Field, Btn } from './bits.tsx';
@@ -19,6 +19,24 @@ export default function Quiz() {
         fallback={
           <>
             <p>{t('quiz.intro')}</p>
+            <Field label={t('quiz.kinds')}>
+              <select
+                id="quizKinds"
+                aria-label={t('quiz.kinds')}
+                onChange={e => {
+                  const v = e.currentTarget.value as QuizKinds;
+                  setUi(u => {
+                    u.quiz.kinds = v;
+                  });
+                }}
+              >
+                {(['whistle', 'calls', 'both'] as const).map(v => (
+                  <option value={v} selected={q().kinds === v}>
+                    {t(`quiz.kind.${v}`)}
+                  </option>
+                ))}
+              </select>
+            </Field>
             <Field label={t('quiz.about')}>
               <select
                 id="quizWho"
@@ -44,7 +62,7 @@ export default function Quiz() {
         }
       >
         <p class="long" id="quizQ">
-          {t('quiz.q', { rot: rotName(q().q!.step), phase: phaseName(q().q!.weServe), name: nameOf(q().q!.id) })}
+          {quizAsk(q().q!)}
         </p>
         <Show
           when={q().res}

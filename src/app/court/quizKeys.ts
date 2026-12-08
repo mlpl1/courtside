@@ -27,9 +27,8 @@ export function quizKey(e: KeyboardEvent): void {
   e.preventDefault();
   const d = e.shiftKey ? FINE : STEP;
   const at: Pt = q.p ? [r2(q.p[0] + dir[0] * d), r2(q.p[1] + dir[1] * d)] : START;
-  const id = q.q.id;
   setUi(u => {
-    u.quiz.p = VB.clampWhistle(cur.L, id, at);
+    u.quiz.p = VB.clampQuiz(cur.L, ui.quiz.q!, at);
   });
   kick();
 }

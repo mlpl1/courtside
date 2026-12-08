@@ -81,7 +81,12 @@ export const script = (): Script => {
 
 export function view(): ScriptView {
   const q = ui.quiz;
-  if (q.on && q.q) return { step: q.q.step, weServe: q.q.weServe, scenario: 'start' };
+  if (q.on && q.q) {
+    const k = q.q;
+    // a block question is frozen at the block stage of their attack; a whistle question at the whistle
+    if (k.kind && k.kind !== 'whistle') return { step: k.step, weServe: k.weServe, scenario: 'attack', side: k.side, call: k.call };
+    return { step: k.step, weServe: k.weServe, scenario: 'start' };
+  }
   const m = store.match,
     v = store.view;
   return { step: m.step, weServe: m.weServe, scenario: v.scenario, side: v.side, setTo: v.setTo, passer: v.passer, call: v.call };
@@ -215,11 +220,11 @@ export function refreshScript(): void {
   kick();
 }
 // A new rally that starts frozen at the whistle (quiz questions).
-export function resetTimeline() {
+export function resetTimeline(at = 0) {
   setPlaying(false);
   tl.tween = null;
   tl.morph = null;
-  tl.t = 0;
+  tl.t = at;
   rebuild();
   kick();
 }

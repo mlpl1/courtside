@@ -131,15 +131,14 @@ export function armed(name: string): boolean {
 /* ---------- quiz ---------- */
 export function quizNext(): void {
   const prev = ui.quiz.q ? { ...ui.quiz.q } : null;
-  let q = VB.quizQuestion(plain(store), Math.random, ui.quiz.who);
-  for (let i = 1; i < 6 && prev && q.step === prev.step && q.weServe === prev.weServe && q.id === prev.id; i++)
-    q = VB.quizQuestion(plain(store), Math.random, ui.quiz.who);
+  let q = VB.quizQuestion(plain(store), Math.random, ui.quiz.who, ui.quiz.kinds);
+  for (let i = 1; i < 6 && VB.sameQuestion(prev, q); i++) q = VB.quizQuestion(plain(store), Math.random, ui.quiz.who, ui.quiz.kinds);
   setUi(u => {
     u.quiz.q = q;
     u.quiz.p = null;
     u.quiz.res = null;
   });
-  resetTimeline();
+  resetTimeline(q.kind && q.kind !== 'whistle' ? 1 : 0); // stage 1 is the block of their attack
 }
 export function quizStart(): void {
   setUi(u => {

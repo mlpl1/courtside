@@ -1,5 +1,5 @@
 // Types shared by the app modules (the core's own types live in src/core.d.ts).
-import type { Id, Pt, QuizQuestion, QuizResult, Decoded, Setup } from '../core.js';
+import type { Id, Pt, QuizKinds, QuizQuestion, QuizResult, Decoded, Setup } from '../core.js';
 
 export type SheetName = 'rally' | 'score' | 'team' | 'quiz' | 'rules';
 export type VerdictState = 'play' | 'free' | 'clear' | 'level' | 'fault' | 'softok' | 'softoff';
@@ -65,6 +65,7 @@ export interface CourtRefs {
 export interface QuizState {
   on: boolean;
   who: string;
+  kinds: QuizKinds;
   q: QuizQuestion | null;
   p: Pt | null;
   res: QuizResult | null;

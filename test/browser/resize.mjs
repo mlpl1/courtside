@@ -32,6 +32,7 @@ export default async function () {
   check('resize: narrow to wide with no sheet open, the Rally sheet opens', s.sheet === 'sheet-rally' && !s.scrim && s.verdictTab === -1, s);
   await page.click('#tab-quiz');
   await sleep(400);
+  await page.selectOption('#quizKinds', 'whistle');
   await page.click('[data-act="quizStart"]');
   await sleep(500);
   s = await size(390, 740);

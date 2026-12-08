@@ -5,7 +5,7 @@ import type { UiState } from './types.ts';
 
 const [ui, setUiStore] = createStore<UiState>({
   sheet: null,
-  quiz: { on: false, who: 'any', q: null, p: null, res: null, right: 0, total: 0 },
+  quiz: { on: false, who: 'any', kinds: 'both', q: null, p: null, res: null, right: 0, total: 0 },
   newSet: { step: 0, weServe: true, target: 25 },
   imp: { text: '', res: null, done: false },
   armed: null,

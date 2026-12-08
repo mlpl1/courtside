@@ -6,6 +6,7 @@ export default async function () {
   const { ctx, page, errors } = await open({ w: 390, h: 740, dpr: 3, mobile: true });
   await page.tap('#tab-quiz');
   await sleep(350);
+  await page.selectOption('#quizKinds', 'whistle');
   await page.tap('[data-act="quizStart"]');
   await sleep(500);
   const vis = () =>

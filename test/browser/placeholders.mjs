@@ -65,6 +65,7 @@ export default async function () {
     await tap('#tab-quiz');
     await sleep(300);
     await look('quiz sheet');
+    await page.selectOption('#quizKinds', 'whistle');
     await tap('#sheet-quiz [data-act="quizStart"]');
     await sleep(300);
     await look('quiz question');
