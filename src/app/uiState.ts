@@ -1,6 +1,7 @@
 // State that is not saved: which sheet is open, the quiz, the new-set form, the import box, armed confirmations,
 // a setup found in the address waiting for a decision. Changed only through setUi(), applied at once like mutate().
 import { createStore, createSignal, flush } from 'solid-js';
+import type { QuizQuestion } from '../core.js';
 import type { UiState } from './types.ts';
 
 const [ui, setUiStore] = createStore<UiState>({
@@ -15,6 +16,8 @@ const [ui, setUiStore] = createStore<UiState>({
 export { ui };
 // the quiz is on: the board shows one frozen moment and nothing on it can be played or changed
 export const frozen = (): boolean => ui.quiz.on;
+// a question about a block call or a plan's choice of call (not the whistle): frozen at their attack's block, ball shown
+export const isCallsQuestion = (q: QuizQuestion | null | undefined): boolean => q?.kind === 'call' || q?.kind === 'plan';
 export function setUi(fn: (draft: UiState) => void): void {
   flush(() =>
     setUiStore(d => {

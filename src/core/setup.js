@@ -523,8 +523,7 @@ export default function (VB) {
     /** @type {Partial<import('../core.d.ts').QuizQuestion>} */
     let extra = { kind: 'whistle' };
     if (kinds === 'calls' || kinds === 'both') {
-      if (kinds === 'both' && rnd() < 0.5) extra = { kind: 'whistle' };
-      else {
+      if (!(kinds === 'both' && rnd() < 0.5)) {
         const choices = VB.quizPlanChoices(store);
         if (choices.length && rnd() < 0.5) {
           const c = choices[Math.floor(rnd() * choices.length)];
@@ -562,7 +561,8 @@ export default function (VB) {
       a.plan === b.plan
     );
   };
-  // Right = no positional fault against the saved formation and within a metre of the saved spot.
+  // Right = no positional fault, and within a metre of the saved spot: the whistle formation, or, for a calls question,
+  // the spot the asked call gives that player at the block of their attack.
   VB.quizCheck = function (store, q, p) {
     const L = VB.lineup(q.step, q.weServe, store.set);
     if (q.kind === 'call' || q.kind === 'plan') {

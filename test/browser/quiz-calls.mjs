@@ -5,7 +5,8 @@ import { check, sleep, open, mapper, state, saved, near } from './lib.mjs';
 
 const T = (k, p) => format('en', k, p);
 const PLAN = 'vs Team A';
-const TRIES = 40; // questions are random: Next at most this many times to reach the kind a check needs
+const TRIES = 40; // Next at most this many times to reach the kind a check needs
+const SEED = 7; // the contexts seed Math.random, so the same questions come up every run and the search is deterministic
 
 // call "1" moves every defender against their zone 4, so whoever is asked, its spot is far from call "0"'s
 const MOVED = {
@@ -104,7 +105,7 @@ const store0 = board();
 const bad = p => [p[0], p[1] < 6 ? p[1] + 3 : p[1] - 3]; // 3 m from the spot, still on the court
 
 export default async function () {
-  const { ctx, page, errors } = await open({ w: 390, h: 740, dpr: 3, mobile: true, store: store0 });
+  const { ctx, page, errors } = await open({ w: 390, h: 740, dpr: 3, mobile: true, seed: SEED, store: store0 });
   const calls0 = JSON.stringify((await saved(page)).calls);
   await page.tap('#scen button[data-scen="free"]');
   await sleep(900);
@@ -114,7 +115,13 @@ export default async function () {
         .filter(g => g.getAttribute('display') !== 'none')
         .map(g => g.dataset.id)
         .sort(),
-      scen: document.querySelector('#scen [aria-pressed="true"]')?.dataset.scen
+      scen: document.querySelector('#scen [aria-pressed="true"]')?.dataset.scen,
+      // what the court draws: where each visible puck stands, and the stage the strip names
+      at: [...document.querySelectorAll('#court g.puck')]
+        .filter(g => g.getAttribute('display') !== 'none')
+        .map(g => g.dataset.id + g.getAttribute('transform'))
+        .sort(),
+      title: document.getElementById('stageTitle').textContent
     }));
   const before = { ...(await shownNow()), rot: (await state(page)).rot };
   await startQuiz(page);
@@ -196,13 +203,20 @@ export default async function () {
     return out;
   };
   const en = await texts(page);
-  const ita = await open({ w: 390, h: 740, dpr: 3, mobile: true, store: { ...store0, lang: 'it' } });
+  const ita = await open({ w: 390, h: 740, dpr: 3, mobile: true, seed: SEED, store: { ...store0, lang: 'it' } });
   await startQuiz(ita.page);
   const it = (await state(ita.page)).lang === 'it' ? await texts(ita.page) : null;
+  const itErrors = ita.errors;
   await ita.ctx.close();
   check(
     'quiz calls: calls question and answer texts read without placeholders in both languages',
-    !!en && !!it && en.every(x => x && !x.includes('{')) && it.every(x => x && !x.includes('{')) && en[0] !== it[0],
+    !!en &&
+      !!it &&
+      en.every(x => x && !x.includes('{')) &&
+      it.every(x => x && !x.includes('{')) &&
+      /Dove sta/.test(it[0]) &&
+      /piano/.test(it[2]) &&
+      !/Dove sta|piano/.test(en[0] + en[2]),
     { en, it }
   );
   const calls1 = JSON.stringify((await saved(page)).calls);
@@ -213,7 +227,11 @@ export default async function () {
   const after = { ...(await shownNow()), rot: (await state(page)).rot };
   check(
     'quiz calls: leaving the quiz brings back the board as it was',
-    before.pucks.length >= 6 && JSON.stringify(before) === JSON.stringify(after) && before.scen === 'free',
+    before.pucks.length >= 6 &&
+      before.at.length === before.pucks.length &&
+      !!before.title &&
+      JSON.stringify(before) === JSON.stringify(after) &&
+      before.scen === 'free',
     { before, after }
   );
 
@@ -223,11 +241,10 @@ export default async function () {
   check('quiz calls: the ball is hidden during a whistle question', w.ballOpacity === 0 && w.shadowOpacity === 0, w);
   await tap(page, 'quizStop', 700);
 
-  check('quiz calls: no script errors', errors.length === 0, errors);
   await ctx.close();
 
   // player view: the same questions, nothing changes
-  const pv = await open({ w: 390, h: 740, dpr: 3, mobile: true, store: board(true) });
+  const pv = await open({ w: 390, h: 740, dpr: 3, mobile: true, seed: SEED, store: board(true) });
   const pCalls0 = JSON.stringify((await saved(pv.page)).calls);
   await startQuiz(pv.page);
   const pq = await nextUntil(pv.page, isCall);
@@ -242,5 +259,24 @@ export default async function () {
     res: pa.res,
     player: st.player
   });
+  const pvErrors = pv.errors;
   await pv.ctx.close();
+  check('quiz calls: no script errors', errors.length + itErrors.length + pvErrors.length === 0, { errors, itErrors, pvErrors });
+
+  // the court's plan label names the asked plan during a plan question about another plan
+  const two = { ...board(), plans: [...board().plans, { id: 'p2', name: 'vs Team B', at: 0, use: { R: 'c2' }, lanes: {} }] };
+  const lab = await open({ w: 390, h: 740, dpr: 3, mobile: true, seed: SEED, store: two });
+  const label = () => lab.page.evaluate(() => document.getElementById('planName').dataset.name);
+  const openLabel = await label();
+  await startQuiz(lab.page);
+  const other = await nextUntil(lab.page, q => q.includes('vs Team B'));
+  const asked = await label();
+  await tap(lab.page, 'quizStop', 700);
+  const backLabel = await label();
+  await lab.ctx.close();
+  check(
+    "quiz calls: the court's plan label names the asked plan during a plan question about another plan",
+    openLabel === PLAN && !!other && asked === 'vs Team B' && backLabel === PLAN,
+    { openLabel, q: other?.q, asked, backLabel }
+  );
 }

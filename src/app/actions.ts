@@ -6,7 +6,7 @@ import type { Id, Lang, LogEntry, Scenario } from '../core.js';
 import type { SheetName } from './types.ts';
 import { store, mutate, save } from './state.ts';
 import { editSetup } from './edit.ts';
-import { ui, frozen, setUi, isWide } from './uiState.ts';
+import { ui, frozen, setUi, isWide, isCallsQuestion } from './uiState.ts';
 import { changeScript, resetTimeline, showHint, kick } from './engine.ts';
 import { t, nameOf, lang } from './text.ts';
 import { LANGS } from './i18n/catalogs.ts';
@@ -138,7 +138,7 @@ export function quizNext(): void {
     u.quiz.p = null;
     u.quiz.res = null;
   });
-  resetTimeline(q.kind && q.kind !== 'whistle' ? 1 : 0); // stage 1 is the block of their attack
+  resetTimeline(isCallsQuestion(q) ? 1 : 0); // stage 1 is the block of their attack
 }
 export function quizStart(): void {
   setUi(u => {

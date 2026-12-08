@@ -5,7 +5,7 @@ import VB from '../core.js';
 import type { Id, Pt, Script, ScriptView } from '../core.js';
 import type { Timeline, CourtRefs, Info } from './types.ts';
 import { store, save } from './state.ts';
-import { ui, frozen } from './uiState.ts';
+import { ui, frozen, isCallsQuestion } from './uiState.ts';
 import { draw, routes } from './court/draw.ts';
 import { applyScale, clamp01, easeOut, U } from './court/geometry.ts';
 
@@ -82,10 +82,10 @@ export const script = (): Script => {
 export function view(): ScriptView {
   const q = ui.quiz;
   if (q.on && q.q) {
-    const k = q.q;
-    // a block question is frozen at the block stage of their attack; a whistle question at the whistle
-    if (k.kind && k.kind !== 'whistle') return { step: k.step, weServe: k.weServe, scenario: 'attack', side: k.side, call: k.call };
-    return { step: k.step, weServe: k.weServe, scenario: 'start' };
+    const asked = q.q;
+    // a calls question is frozen at the block stage of their attack; a whistle question at the whistle
+    if (isCallsQuestion(asked)) return { step: asked.step, weServe: asked.weServe, scenario: 'attack', side: asked.side, call: asked.call };
+    return { step: asked.step, weServe: asked.weServe, scenario: 'start' };
   }
   const m = store.match,
     v = store.view;
@@ -219,7 +219,7 @@ export function refreshScript(): void {
   save();
   kick();
 }
-// A new rally that starts frozen at the whistle (quiz questions).
+// A new rally that starts frozen: at the whistle (stage 0), or at the block of their attack for calls questions (stage 1).
 export function resetTimeline(at = 0) {
   setPlaying(false);
   tl.tween = null;

@@ -343,7 +343,8 @@
     "quiz calls: answering never changes a call's spots",
     "quiz calls: leaving the quiz brings back the board as it was",
     "quiz calls: the ball is hidden during a whistle question",
+    "quiz calls: in player view, calls questions work and change nothing",
     "quiz calls: no script errors",
-    "quiz calls: in player view, calls questions work and change nothing"
+    "quiz calls: the court's plan label names the asked plan during a plan question about another plan"
   ]
 }

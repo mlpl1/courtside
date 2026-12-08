@@ -1047,15 +1047,13 @@ test('calls questions ask about a player on court, on a call of the team, agains
   const rnd = rng(5),
     store = VB.defaultStore();
   VB.addCall(store, '1', 1); // a second call
-  const kinds = new Set(),
-    sides = new Set(),
+  const sides = new Set(),
     calls = new Set();
   for (let i = 0; i < 300; i++) {
     const q = VB.quizQuestion(store, rnd, 'any', 'calls');
     assert.equal(q.kind, 'call'); // no plan has a choice yet
     assert.ok(VB.lineup(q.step, q.weServe, store.set).court.includes(q.id), JSON.stringify(q));
     assert.ok(store.calls.some(c => c.id === q.call));
-    kinds.add(q.kind);
     sides.add(q.side);
     calls.add(q.call);
   }
