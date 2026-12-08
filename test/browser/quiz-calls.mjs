@@ -7,12 +7,22 @@ const T = (k, p) => format('en', k, p);
 const PLAN = 'vs Team A';
 const TRIES = 40; // questions are random: Next at most this many times to reach the kind a check needs
 
+// call "1" moves every defender against their zone 4, so whoever is asked, its spot is far from call "0"'s
+const MOVED = {
+  'defR.FL': [1.0, 1.5],
+  'defR.FM': [4.0, 3.5],
+  'defR.FR': [8.6, 2.5],
+  'defR.BL': [4.0, 7.5],
+  'defR.BM': [1.0, 8.4],
+  'defR.BR': [5.5, 5.2]
+};
+
 // two calls, "0" (the standard one) and "1" (front-left defender moved); the open plan uses "1" against their zone 4
 const board = (player = false) => ({
   ...VB.defaultStore(),
   calls: [
     { id: 'c1', name: '0', note: '', at: 0, def: {} },
-    { id: 'c2', name: '1', note: '', at: 0, def: { 'defR.FL': [2.2, 4.4] } }
+    { id: 'c2', name: '1', note: '', at: 0, def: MOVED }
   ],
   plans: [{ id: 'p1', name: PLAN, at: 0, use: { R: 'c2' }, lanes: {} }],
   plan: 'p1',
@@ -72,9 +82,13 @@ const startQuiz = async (page, kinds = 'calls') => {
 };
 // the spot the Rally sheet draws for the asked puck: the question's rotation and phase are read from its text, the puck
 // from the court, the call from the text (a call question) or from the plan's choice (a plan question)
-const targetOf = r => {
+const targetOf = (r, standard = false) => {
   const side = sideOf(r.q),
-    call = isPlan(r.q) ? store0.plans[0].use[side] : store0.calls.find(c => r.q.endsWith(`calls ${c.name}. Where does ${nameOfId(r.shown[0])} stand?`))?.id;
+    call = standard
+      ? store0.calls[0].id
+      : isPlan(r.q)
+        ? store0.plans[0].use[side]
+        : store0.calls.find(c => r.q.endsWith(`calls ${c.name}. Where does ${nameOfId(r.shown[0])} stand?`))?.id;
   for (let step = 0; step < 6; step++)
     for (const weServe of [true, false]) {
       const head = `${T('court.rotation', { z: VB.ROT_ZONES[step] })}, ${T(weServe ? 'court.phase.serve' : 'court.phase.recv')}`;
@@ -128,14 +142,17 @@ export default async function () {
   );
 
   // a call question: the right spot, then a wrong one
-  r = await nextUntil(page, isCall);
+  // always call "1" against their zone 4, so the spot is not the one call "0" gives the same player (asserted)
+  const far = (t, std) => !!t && !!std && Math.hypot(t[0] - std[0], t[1] - std[1]) > 1.5;
+  r = await nextUntil(page, q => /zone 4 and the MB calls 1\./.test(q));
   let target = r && targetOf(r);
+  const std = r && targetOf(r, true);
   if (target) {
     await placeAt(page, target);
     await tap(page, 'quizCheck');
   }
   let a = await read(page);
-  check("quiz calls: a puck placed on the call's spot is right", !!r && !!target && /^Right/.test(a.res ?? ''), { q: r?.q, target, a });
+  check("quiz calls: a puck placed on the call's spot is right", !!r && far(target, std) && /^Right/.test(a.res ?? ''), { q: r?.q, target, std, a });
   r = await nextUntil(page, isCall);
   target = r && targetOf(r);
   if (target) {
@@ -152,16 +169,18 @@ export default async function () {
   // a plan question
   r = await nextUntil(page, isPlan);
   let planA = null;
-  if (r) {
-    await placeAt(page, [4.5, 5.0]);
+  const planSpot = r && targetOf(r),
+    planStd = r && targetOf(r, true);
+  if (planSpot) {
+    await placeAt(page, planSpot);
     await tap(page, 'quizCheck');
     planA = await read(page);
   }
   const uses = T('quiz.planCall.R', { plan: PLAN, call: '1' });
   check(
     'quiz calls: a plan question names the plan, never the call, and the answer says which call the plan uses',
-    !!r && r.q.includes(PLAN) && !r.q.includes('calls 1') && !!planA?.res && planA.res.includes(uses),
-    { q: r?.q, res: planA?.res, uses }
+    !!r && r.q.includes(PLAN) && !r.q.includes('calls 1') && far(planSpot, planStd) && /^Right/.test(planA?.res ?? '') && planA.res.includes(uses),
+    { q: r?.q, res: planA?.res, uses, planSpot, planStd }
   );
   // texts of both kinds, answered, read in full in English and then in Italian
   const texts = async page => {
@@ -187,7 +206,7 @@ export default async function () {
     { en, it }
   );
   const calls1 = JSON.stringify((await saved(page)).calls);
-  check("quiz calls: answering never changes a call's spots", calls0 === calls1 && calls0.includes('2.2'), { calls0, calls1 });
+  check("quiz calls: answering never changes a call's spots", calls0 === calls1 && calls0.includes('8.4'), { calls0, calls1 });
 
   // leave the quiz: the board as it was
   await tap(page, 'quizStop', 700);
