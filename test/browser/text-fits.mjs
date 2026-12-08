@@ -30,6 +30,8 @@ export default async function () {
       server: LONG,
       mb: LONG,
       name: LONG,
+      plan: LONG,
+      call: LONG,
       passers: [LONG, LONG, LONG, LONG].join(', '),
       za: format(lang, 'court.zone', { z: 1 }),
       zb: format(lang, 'court.zone', { z: 2 }),
@@ -60,8 +62,18 @@ export default async function () {
       ['quiz question', T('quiz.q') + ' ' + T('quiz.how')],
       ['quiz fault', T('quiz.fault') + ' ' + first(T('verdict.fault.col'))],
       ['quiz far', T('quiz.far')],
-      ['quiz ok', T('quiz.ok')]
+      ['quiz ok', T('quiz.ok')],
+      ['quiz farCall', T('quiz.farCall')]
     );
+    // calls questions show only the question in the strip (no quiz.how), and answers add the plan's call to quiz.ok / quiz.farCall
+    for (const side of ['R', 'C', 'L']) {
+      strip.push(
+        ['quiz.qCall.' + side, T('quiz.qCall.' + side)],
+        ['quiz.qPlan.' + side, T('quiz.qPlan.' + side)],
+        ['quiz.planCall.' + side + ' after quiz.ok', T('quiz.ok') + ' ' + T('quiz.planCall.' + side)],
+        ['quiz.planCall.' + side + ' after quiz.farCall', T('quiz.farCall') + ' ' + T('quiz.planCall.' + side)]
+      );
+    }
     const titles = Object.keys(catalogs.en)
       .filter(k => /^rally\.stage\./.test(k))
       .map(k => [T(k), '']);

@@ -1,7 +1,7 @@
 // Texts in the page's language. They read the store, so anything shown with them follows a language or name change.
 import { translator, missingKeyAsPath } from '@solid-primitives/i18n';
 import VB from '../core.js';
-import type { Call, Id, Lang, LaneCode, Pair, Plan, Script, StageId } from '../core.js';
+import type { Call, Id, QuizQuestion, Lang, LaneCode, Pair, Plan, Script, StageId } from '../core.js';
 import { store } from './state.ts';
 import { catalogs, fill, LANGS, LOCALES, type Flat } from './i18n/catalogs.ts';
 
@@ -24,6 +24,11 @@ export function listOf(items: string[]): string {
   }
 }
 export const planName = (p: Plan): string => p.name || t('team.plans.unnamed'); // a plan with no name of its own
+// the same, by id (an unknown id reads as an unnamed plan)
+export const planNameOf = (id: string): string => {
+  const p = store.plans.find(x => x.id === id);
+  return p ? planName(p) : t('team.plans.unnamed');
+};
 // a block call with no name of its own, by its place in the team's list: the first is the standard defence
 export const callName = (c: Call, i: number): string => c.name || (i === 0 ? t('rally.callDefault') : t('team.calls.base') + ' ' + (i + 1));
 // the same, by id (a script's call ids are always the team's; anything else reads as the first call)
@@ -38,6 +43,15 @@ export const dayText = (day: number): string =>
 export const metres = (v: number): string => v.toLocaleString(LOCALES[lang()], { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 /* ---------- what the court and the strip under it say ---------- */
+// the quiz question: at the whistle, about a block call, or about a plan's choice of call
+export function quizAsk(q: QuizQuestion): string {
+  const base = { rot: rotName(q.step), phase: phaseName(q.weServe), name: nameOf(q.id) };
+  if (q.kind === 'call' && q.side) return t(`quiz.qCall.${q.side}`, { ...base, call: callNameOf(q.call!) });
+  if (q.kind === 'plan' && q.side) {
+    return t(`quiz.qPlan.${q.side}`, { ...base, plan: planNameOf(q.plan!) });
+  }
+  return t('quiz.q', base);
+}
 export const firstSentence = (s: string): string => {
   const i = s.indexOf('. ');
   return i < 0 ? s : s.slice(0, i + 1);

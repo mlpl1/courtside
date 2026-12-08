@@ -4,9 +4,9 @@ import VB from '../../core.js';
 import type { Id, Pt, Overlap } from '../../core.js';
 import type { Info } from '../types.ts';
 import { store } from '../state.ts';
-import { ui, frozen } from '../uiState.ts';
+import { ui, frozen, isCallsQuestion } from '../uiState.ts';
 import { tl, court, cur, lastStage, stageNow, atWhistle, setDrawn, setInfo, liftNow, settleNow } from '../engine.ts';
-import { t, nameOf, rotName, phaseName, metres, firstSentence, pairText, stageTitle, stageText } from '../text.ts';
+import { t, nameOf, quizAsk, planNameOf, callNameOf, metres, firstSentence, pairText, stageTitle, stageText } from '../text.ts';
 import { U, ease, easeOut, lerp, dist, clamp01, el } from './geometry.ts';
 
 // What the strip under the court says: the verdict at the whistle, the play after it.
@@ -14,16 +14,20 @@ export function infoModel(res: Overlap | null): Info {
   const q = ui.quiz,
     st = cur.stages[stageNow()].id;
   if (q.on && q.q) {
-    const who = nameOf(q.q.id);
     const title = t('app.tab.quiz') + (q.total ? ' ' + q.right + '/' + q.total : '');
-    const ask = t('quiz.q', { rot: rotName(q.q.step), phase: phaseName(q.q.weServe), name: who });
-    if (!q.res) return { state: 'play', badge: '', title, text: tl.hint || ask + ' ' + t('quiz.how') };
+    const ask = quizAsk(q.q);
+    const calls = isCallsQuestion(q.q);
+    // a calls question is longer than a whistle one: the strip shows only the question (the Quiz sheet says how to answer)
+    if (!q.res) return { state: 'play', badge: '', title, text: tl.hint || (calls ? ask : ask + ' ' + t('quiz.how')) };
     const d = metres(q.res.dist);
     if (!q.res.legal)
       return { state: 'fault', badge: t('verdict.badge.fault'), title, text: t('quiz.fault') + ' ' + firstSentence(pairText('fault', q.res.faults[0])) };
-    return q.res.ok
-      ? { state: 'clear', badge: t('verdict.badge.clear'), title, text: t('quiz.ok', { dist: d }) }
-      : { state: 'level', badge: '', title, text: t('quiz.far', { dist: d }) };
+    const wrong = calls ? t('quiz.farCall', { dist: d }) : t('quiz.far', { dist: d });
+    let text = q.res.ok ? t('quiz.ok', { dist: d }) : wrong;
+    if (q.q.kind === 'plan' && q.q.side) {
+      text += ' ' + t(`quiz.planCall.${q.q.side}`, { plan: planNameOf(q.q.plan!), call: callNameOf(q.q.call!) });
+    }
+    return q.res.ok ? { state: 'clear', badge: t('verdict.badge.clear'), title, text } : { state: 'level', badge: '', title, text };
   }
   const title = stageTitle(cur, st);
   if (!res) return { state: 'play', badge: '', title, text: tl.hint || firstSentence(stageText(cur, st)) };
@@ -270,7 +274,9 @@ export function draw(now: number): void {
 
   const b = lerp(cur.ball[i], cur.ball[i + 1], u),
     lift = cur.arcs[i] * 4 * u * (1 - u),
-    hide = q.on ? 0 : clamp01((mRaw - 0.6) / 0.4); // hidden while the pucks glide to a new rally, fading in as they arrive
+    // the quiz hides the ball too, except at a block question, where it shows which side they attack from
+    blockQ = q.on && isCallsQuestion(q.q),
+    hide = q.on && !blockQ ? 0 : clamp01((mRaw - 0.6) / 0.4); // hidden while the pucks glide to a new rally, fading in as they arrive
   const s = tl.ballR / 10;
   refs.ballShadow.setAttribute('cx', String(b[0] * U));
   refs.ballShadow.setAttribute('cy', String(b[1] * U + 4));

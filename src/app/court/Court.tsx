@@ -8,7 +8,7 @@ import { V, U, fitPlanName } from './geometry.ts';
 import { court, resize, kick, script } from '../engine.ts';
 import { ui, frozen } from '../uiState.ts';
 import { store } from '../state.ts';
-import { t, code, nameOf, planName } from '../text.ts';
+import { t, code, nameOf, planName, planNameOf } from '../text.ts';
 import { wireDrag } from './drag.ts';
 import { quizKey } from './quizKeys.ts';
 
@@ -130,9 +130,9 @@ export default function Court() {
   const lines = { class: 'c-line', 'stroke-width': 5 };
   const bench = () => (script().L.bench.length || frozen() ? t('court.label.bench') : '');
 
-  // the plan's name follows the open plan and the language ("Opponent" beside it changes length too)
+  // the plan's name follows the open plan (the asked plan during a plan question) and the language ("Opponent" beside it changes length too)
   createEffect(
-    () => [planName(VB.openPlan(store)), t('court.label.them')],
+    () => [ui.quiz.on && ui.quiz.q?.kind === 'plan' ? planNameOf(ui.quiz.q.plan!) : planName(VB.openPlan(store)), t('court.label.them')],
     ([name]) => {
       if (refs.courtText.plan) fitPlanName(refs.courtText, name);
     }

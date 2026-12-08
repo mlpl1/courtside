@@ -6,6 +6,7 @@ export default async function () {
   await page.click('#tab-quiz');
   await sleep(350);
   await page.selectOption('#quizWho', 'L'); // the libero never serves, so the court's edges are the only limit on the puck
+  await page.selectOption('#quizKinds', 'whistle');
   await page.click('[data-act="quizStart"]');
   await sleep(500);
   let at = null;

@@ -111,7 +111,7 @@ export function wireDrag(svg: SVGSVGElement): () => void {
     if (d.key === 'quiz') {
       const L = cur.L;
       setUi(u => {
-        u.quiz.p = VB.clampWhistle(L, d.id, at);
+        u.quiz.p = VB.clampQuiz(L, ui.quiz.q!, at);
       });
     } else if (d.key === 'w') {
       const L = cur.L;
@@ -157,7 +157,7 @@ export function wireDrag(svg: SVGSVGElement): () => void {
         if (p) {
           const L = cur.L;
           setUi(u => {
-            u.quiz.p = VB.clampWhistle(L, d.id, p);
+            u.quiz.p = VB.clampQuiz(L, ui.quiz.q!, p);
           });
         }
       }

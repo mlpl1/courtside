@@ -150,6 +150,7 @@ async function whoAreYou() {
   await page.tap('#tab-quiz');
   await sleep(450);
   const about = await page.evaluate(() => document.getElementById('quizWho').value);
+  await page.selectOption('#quizKinds', 'whistle');
   await page.tap('[data-act="quizStart"]');
   await sleep(500);
   const q = await page.evaluate(() => document.getElementById('quizQ')?.textContent ?? '');

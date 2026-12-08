@@ -18,7 +18,7 @@
 - **Rally animations** from the whistle through pass, set, attack and defence, for a rally start, their attack or a
   free ball, in every rotation, each moment explained in a sentence.
 - **Score and rotation tracking** through a set, with the libero and the serve following the score.
-- **A quiz** that asks where a player stands, to learn the rotations by heart.
+- **A quiz** that asks where a player stands, at the whistle or on a block call, to learn the rotations and the calls by heart.
 - **Game plans**: keep several plans, one per opponent or training focus, each with its own attack lanes and the
   block call it uses against each attack; switch between them in a tap.
 - **Block calls**: the team's calls (0, 1, 5…) with where everyone stands against each attack; each plan picks its

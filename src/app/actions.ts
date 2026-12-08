@@ -6,7 +6,7 @@ import type { Id, Lang, LogEntry, Scenario } from '../core.js';
 import type { SheetName } from './types.ts';
 import { store, mutate, save } from './state.ts';
 import { editSetup } from './edit.ts';
-import { ui, frozen, setUi, isWide } from './uiState.ts';
+import { ui, frozen, setUi, isWide, isCallsQuestion } from './uiState.ts';
 import { changeScript, resetTimeline, showHint, kick } from './engine.ts';
 import { t, nameOf, lang } from './text.ts';
 import { LANGS } from './i18n/catalogs.ts';
@@ -131,15 +131,14 @@ export function armed(name: string): boolean {
 /* ---------- quiz ---------- */
 export function quizNext(): void {
   const prev = ui.quiz.q ? { ...ui.quiz.q } : null;
-  let q = VB.quizQuestion(plain(store), Math.random, ui.quiz.who);
-  for (let i = 1; i < 6 && prev && q.step === prev.step && q.weServe === prev.weServe && q.id === prev.id; i++)
-    q = VB.quizQuestion(plain(store), Math.random, ui.quiz.who);
+  let q = VB.quizQuestion(plain(store), Math.random, ui.quiz.who, ui.quiz.kinds);
+  for (let i = 1; i < 6 && VB.sameQuestion(prev, q); i++) q = VB.quizQuestion(plain(store), Math.random, ui.quiz.who, ui.quiz.kinds);
   setUi(u => {
     u.quiz.q = q;
     u.quiz.p = null;
     u.quiz.res = null;
   });
-  resetTimeline();
+  resetTimeline(isCallsQuestion(q) ? 1 : 0); // stage 1 is the block of their attack
 }
 export function quizStart(): void {
   setUi(u => {

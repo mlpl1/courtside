@@ -508,20 +508,71 @@ export default function (VB) {
 
   /* ---------- quiz: "where do you stand in S4 on receive?" ---------- */
   VB.QUIZ_RADIUS = 1.0;
-  VB.quizQuestion = function (store, rnd, who) {
+  // Every plan and side that chooses a call that still exists: what a plan question can be about.
+  VB.quizPlanChoices = function (store) {
+    const out = [];
+    for (const plan of store.plans)
+      for (const side of /** @type {const} */ (['R', 'C', 'L'])) {
+        const call = plan.use[side];
+        if (call && store.calls.some(c => c.id === call)) out.push({ plan: plan.id, side, call });
+      }
+    return out;
+  };
+  // kinds: 'whistle' (default), 'calls' (call and plan questions) or 'both'. The kind is drawn only on the last two.
+  VB.quizQuestion = function (store, rnd, who, kinds) {
+    /** @type {Partial<import('../core.d.ts').QuizQuestion>} */
+    let extra = { kind: 'whistle' };
+    if (kinds === 'calls' || kinds === 'both') {
+      if (!(kinds === 'both' && rnd() < 0.5)) {
+        const choices = VB.quizPlanChoices(store);
+        if (choices.length && rnd() < 0.5) {
+          const c = choices[Math.floor(rnd() * choices.length)];
+          extra = { kind: 'plan', side: c.side, call: c.call, plan: c.plan };
+        } else
+          extra = {
+            kind: 'call',
+            side: /** @type {const} */ (['R', 'C', 'L'])[Math.floor(rnd() * 3)],
+            call: store.calls[Math.floor(rnd() * store.calls.length)].id
+          };
+      }
+    }
     for (let i = 0; i < 400; i++) {
       const step = Math.floor(rnd() * 6),
         weServe = rnd() < 0.5;
       const L = VB.lineup(step, weServe, store.set);
-      if (!who || who === 'any') return { step, weServe, id: L.court[Math.floor(rnd() * 6)] };
+      if (!who || who === 'any') return { ...extra, step, weServe, id: L.court[Math.floor(rnd() * 6)] };
       const id = /** @type {Id} */ (who);
-      if (L.court.includes(id)) return { step, weServe, id };
+      if (L.court.includes(id)) return { ...extra, step, weServe, id };
     }
-    return { step: 0, weServe: false, id: 'S' };
+    return { ...extra, step: 0, weServe: false, id: 'S' };
   };
-  // Right = no positional fault against the saved formation and within a metre of the saved spot.
+  VB.clampQuiz = function (L, q, p) {
+    return !q.kind || q.kind === 'whistle' ? VB.clampWhistle(L, q.id, p) : /** @type {Pt} */ (VB.clampAnchor('defR.FL', p));
+  };
+  VB.sameQuestion = function (a, b) {
+    return (
+      !!a &&
+      (a.kind ?? 'whistle') === (b.kind ?? 'whistle') &&
+      a.step === b.step &&
+      a.weServe === b.weServe &&
+      a.id === b.id &&
+      a.side === b.side &&
+      a.call === b.call &&
+      a.plan === b.plan
+    );
+  };
+  // Right = no positional fault, and within a metre of the saved spot: the whistle formation, or, for a calls question,
+  // the spot the asked call gives that player at the block of their attack.
   VB.quizCheck = function (store, q, p) {
     const L = VB.lineup(q.step, q.weServe, store.set);
+    if (q.kind === 'call' || q.kind === 'plan') {
+      // The spot the Rally sheet draws for that block call; no overlap rule applies against their attack.
+      const view = /** @type {import('../core.d.ts').ScriptView} */ ({ step: q.step, weServe: q.weServe, scenario: 'attack', side: q.side, call: q.call });
+      const target = /** @type {Pt} */ (VB.buildScript(store, view).poses[1][q.id]?.p.slice());
+      const placed = VB.clampQuiz(L, q, p);
+      const d = Math.hypot(placed[0] - target[0], placed[1] - target[1]);
+      return { ok: d <= VB.QUIZ_RADIUS + 1e-9, legal: true, state: null, dist: VB.round2(d), target, placed, faults: [] };
+    }
     const wf = VB.whistle(store, q.step, q.weServe),
       pos = {};
     for (const c of L.court) pos[c] = wf[/** @type {import('../core.d.ts').Starter} */ (L.starterOf(c))];
